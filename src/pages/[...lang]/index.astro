@@ -3,6 +3,9 @@ import Base from '../../layouts/Base.astro';
 import Scene from '../../components/Scene.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import CtaBand from '../../components/CtaBand.astro';
+import SunRays from '../../components/SunRays.astro';
+import GoldDust from '../../components/GoldDust.astro';
+import Ornament from '../../components/Ornament.astro';
 import { href, langPaths, t } from '../../i18n/ui';
 import { SITE, type Lang } from '../../config';
 import type { SceneName } from '../../lib/scene';
@@ -106,13 +109,16 @@ const copy = {
       {/* Swap for real footage: add video="/media/hero.mp4" poster="/media/hero.jpg" */}
       <Scene name="dawn" seed={11} animate lang={lang} eager class="h-full w-full" />
     </div>
-    <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/25 to-forest-950/40"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/20 to-earth-800/40"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-forest-950/65 via-forest-950/15 to-transparent"></div>
+    <SunRays x="66%" y="44%" intensity={0.9} />
+    <GoldDust density={1.4} />
 
     <div class="container-x relative pt-40 pb-10 md:pb-14">
       <p class="eyebrow mb-8 flex items-center gap-4 text-bone/80" data-hero-fade>
-        <span class="h-px w-10 bg-gold"></span>{copy.eyebrow}
+        <span class="h-px w-12 bg-gradient-to-r from-transparent to-gold"></span>{copy.eyebrow}
       </p>
-      <h1 class="max-w-[13ch] text-[length:var(--text-display)] leading-[0.92] text-balance" data-split data-split-hero set:html={copy.hero} />
+      <h1 class="max-w-[13ch] text-[length:var(--text-display)] leading-[1] text-balance" data-split data-split-hero set:html={copy.hero} />
       <div class="mt-10 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
         <p class="max-w-md text-base leading-relaxed text-bone/75 md:text-lg" data-hero-fade>{copy.heroSub}</p>
         <div class="flex flex-wrap gap-3" data-hero-fade>
@@ -120,8 +126,8 @@ const copy = {
           <a href={href(lang, 'the-retreat')} class="btn btn-ghost" data-magnetic><span>{copy.explore}</span></a>
         </div>
       </div>
-      <ul class="mt-14 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-bone/15 pt-6 text-[0.7rem] font-medium tracking-[0.18em] text-bone/60 uppercase md:grid-cols-4" data-hero-fade>
-        {copy.facts.map((f) => <li class="flex items-center gap-3"><span class="h-1 w-1 rounded-full bg-gold"></span>{f}</li>)}
+      <ul class="mt-14 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-gold/25 pt-6 text-[0.7rem] font-medium tracking-[0.18em] text-bone/60 uppercase md:grid-cols-4" data-hero-fade>
+        {copy.facts.map((f) => <li class="flex items-center gap-3"><span class="h-1.5 w-1.5 rotate-45 bg-gold"></span>{f}</li>)}
       </ul>
     </div>
   </section>
@@ -145,13 +151,13 @@ const copy = {
   </section>
 
   <!-- MARQUEE -->
-  <section class="overflow-hidden border-y border-bone/10 py-8 md:py-12" aria-hidden="true" data-pagefind-ignore>
+  <section class="overflow-hidden border-y border-gold/20 bg-gradient-to-r from-earth-800/40 via-transparent to-earth-800/40 py-8 md:py-12" aria-hidden="true" data-pagefind-ignore>
     <div class="marquee flex w-max">
       {[0, 1].map(() => (
         <div class="flex shrink-0 items-center">
           {[...copy.marquee, ...copy.marquee].map((w) => (
-            <span class="flex items-center font-display text-6xl whitespace-nowrap text-bone/90 italic md:text-8xl">
-              {w}<span class="mx-10 inline-block h-2.5 w-2.5 rounded-full bg-gold/70 md:mx-16"></span>
+            <span class="gold-text flex items-center font-display text-6xl whitespace-nowrap italic md:text-8xl">
+              {w}<span class="mx-10 inline-block h-2.5 w-2.5 rotate-45 border border-gold md:mx-16"></span>
             </span>
           ))}
         </div>
@@ -185,8 +191,11 @@ const copy = {
     <div class="absolute inset-[-15%_0]" data-parallax="0.25">
       <Scene name="river" seed={14} lang={lang} class="h-full w-full" />
     </div>
-    <div class="absolute inset-0 bg-forest-950/45"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-forest-950/50 via-earth-800/30 to-forest-950/60"></div>
+    <SunRays x="36%" y="60%" intensity={1} />
+    <GoldDust density={1.2} />
     <div class="container-x relative text-center">
+      <Ornament class="mb-10" />
       <p class="mx-auto max-w-5xl font-display text-[length:var(--text-headline)] leading-[1.02] text-balance italic" data-split>{copy.quote}</p>
       <p class="eyebrow mt-10 text-bone/60" data-reveal>{copy.quoteBy}</p>
     </div>

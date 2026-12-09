@@ -10,9 +10,9 @@ interface Props {
 const { index, eyebrow, title, class: cls = '', tone = 'light', as: Tag = 'h2' } = Astro.props;
 ---
 <div class={cls}>
-  <div class:list={['mb-7 flex items-center gap-4', tone === 'light' ? 'text-bone/70' : 'text-ink/60']} data-reveal data-pagefind-ignore>
+  <div class:list={['mb-7 flex items-center gap-4', tone === 'light' ? 'text-gold-soft/80' : 'text-clay']} data-reveal data-pagefind-ignore>
     {index && <span class:list={['index-num', tone === 'light' ? 'text-gold' : 'text-clay']}>{index}</span>}
-    <span class="h-px w-10 bg-current opacity-50"></span>
+    <span class:list={['h-px w-12 bg-gradient-to-r to-transparent', tone === 'light' ? 'from-gold' : 'from-clay']}></span>
     <span class="eyebrow">{eyebrow}</span>
   </div>
   <Tag class="text-[length:var(--text-title)] text-balance" data-split set:html={title} />

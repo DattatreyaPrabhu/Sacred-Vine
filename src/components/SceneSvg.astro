@@ -42,6 +42,7 @@ const rays = p.rays
     })
   : [];
 const caption = sceneLabels[name][lang];
+const motes = p.fireflies ? [] : stars(seed * 31 + 9, 34, H).map((m) => ({ x: m.x, y: H * 0.25 + (m.y * 0.7), r: m.r * 1.6, o: m.o * 0.7 }));
 ---
 
 <svg
@@ -78,9 +79,14 @@ const caption = sceneLabels[name][lang];
       <stop offset="0.4" stop-color={p.glow} stop-opacity="0.25" />
       <stop offset="1" stop-color={p.glow} stop-opacity="0" />
     </radialGradient>
-    <radialGradient id={`${uid}-vig`} cx="0.5" cy="0.5" r="0.75">
+    <linearGradient id={`${uid}-gold`} x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#ffd98a" stop-opacity="0.55" />
+  <stop offset="0.5" stop-color="#d4a24c" stop-opacity="0.15" />
+  <stop offset="1" stop-color="#5c3c22" stop-opacity="0.45" />
+</linearGradient>
+<radialGradient id={`${uid}-vig`} cx="0.5" cy="0.5" r="0.75">
       <stop offset="0.55" stop-color="#000" stop-opacity="0" />
-      <stop offset="1" stop-color="#000" stop-opacity="0.55" />
+      <stop offset="1" stop-color="#1e140c" stop-opacity="0.55" />
     </radialGradient>
     <filter id={`${uid}-blur`} x="-20%" y="-50%" width="140%" height="200%">
       <feGaussianBlur stdDeviation="28" />
@@ -99,7 +105,15 @@ const caption = sceneLabels[name][lang];
   <rect width={W} height={H} fill={`url(#${uid}-sky)`} />
   <rect width={W} height={H} fill={`url(#${uid}-glow)`} />
 
-  {starSet.map((s) => <circle cx={s.x} cy={s.y} r={s.r} fill="#fff" opacity={s.o} />)}
+  {starSet.map((s) => <circle cx={s.x} cy={s.y} r={s.r} fill="#fff4d6" opacity={s.o} />)}
+{
+  p.sun && (
+    <g>
+      <circle cx={gx * W} cy={gy * H} r="150" fill={`url(#${uid}-warm)`} opacity="0.9" />
+      <circle cx={gx * W} cy={gy * H} r="46" fill="#fff6dc" opacity="0.95" filter={`url(#${uid}-soft)`} />
+    </g>
+  )
+}
 
   <g id={`${uid}-land`}>
     <path d={far} fill={p.far} filter={`url(#${uid}-soft)`} />
@@ -210,5 +224,7 @@ const caption = sceneLabels[name][lang];
     ))
   }
 
-  <rect width={W} height={H} fill={`url(#${uid}-vig)`} />
+  {motes.map((m) => <circle cx={m.x} cy={m.y} r={m.r} fill="#ffe2a0" opacity={m.o} filter={`url(#${uid}-ff)`} />)}
+<rect width={W} height={H} fill={`url(#${uid}-gold)`} style="mix-blend-mode:soft-light" />
+<rect width={W} height={H} fill={`url(#${uid}-vig)`} />
 </svg>

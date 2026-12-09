@@ -18,9 +18,12 @@ Goal: a high-end, calm, premium site with excellent UI/UX that builds trust with
 - Netlify Forms for enquiry/application forms (no backend needed)
 - If using Astro on Netlify: build command `npm run build`, publish directory `dist`
 
-## Design direction
-- Deep forest greens, warm earth tones, generous whitespace
-- Large Peruvian jungle photography, elegant serif headings with a clean sans body
+## Design direction: "Golden Amazon Luxury" (owner brief, current)
+- Richness of the rainforest with golden sunlight, warmth, natural beauty, elegant spiritual atmosphere
+- Palette: sunlit gold, warm ivory, amber, forest green, earth brown, golden light (tokens in src/styles/global.css)
+- Elements: golden sun rays (SunRays.astro), warm golden lighting, golden detailing, golden landscapes
+- Motion: subtle animated sunlight rays, gentle golden particles (GoldDust.astro), soft-light transitions between sections and pages
+- Type: Bodoni Moda (editorial serif headings, gold italic accents) + Jost (clean sans body)
 - Mobile-first, accessible, fast (target Lighthouse 90+)
 
 ## Pages (built)

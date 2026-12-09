@@ -38,7 +38,7 @@ const alt = {
     <link rel="alternate" hreflang="en" href={alt.en} />
     <link rel="alternate" hreflang="es" href={alt.es} />
     <link rel="alternate" hreflang="x-default" href={alt.en} />
-    <meta name="theme-color" content="#0e1712" />
+    <meta name="theme-color" content="#0f1e17" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:type" content="website" />
@@ -61,16 +61,18 @@ const alt = {
       {ui.skip}
     </a>
 
-    <!-- Intro: plays once per visit -->
-    <div id="intro" class="fixed inset-0 z-[90] flex items-center justify-center bg-ink" aria-hidden="true" transition:persist="intro">
-      <div class="text-center">
-        <p class="intro-word font-display text-5xl tracking-[0.02em] md:text-7xl">
+    <!-- Intro: a golden sunrise, plays once per visit -->
+    <div id="intro" class="fixed inset-0 z-[90] flex items-center justify-center overflow-hidden bg-ink" aria-hidden="true" transition:persist="intro">
+      <div class="intro-sun absolute left-1/2 top-[62%] h-[70vmax] w-[70vmax] -translate-x-1/2 -translate-y-1/2 rounded-full"></div>
+      <div class="intro-rays absolute inset-0"></div>
+      <div class="relative text-center">
+        <p class="intro-word font-display text-5xl tracking-[-0.01em] text-bone md:text-7xl">
           {'Sacred Vine'.split('').map((c, i) => (
-            <span class="inline-block" style={`--i:${i}`}>{c === ' ' ? ' ' : c}</span>
+            <span class="inline-block" style={`--i:${i}`}>{c === ' ' ? '\u00a0' : c}</span>
           ))}
         </p>
-        <span class="intro-line mx-auto mt-6 block h-px w-40 origin-left bg-gold/70"></span>
-        <p class="intro-sub eyebrow mt-6 text-bone/50">{SITE.tagline[lang]}</p>
+        <span class="intro-line mx-auto mt-6 block h-px w-48 origin-center"></span>
+        <p class="intro-sub eyebrow mt-6 text-gold-soft/80">{SITE.tagline[lang]}</p>
       </div>
     </div>
 
@@ -106,7 +108,21 @@ const alt = {
     overflow: hidden;
     padding-bottom: 0.1em;
   }
+  #intro .intro-sun {
+    background: radial-gradient(closest-side, #fff0c9 0%, #f2d697 12%, rgba(212, 162, 76, 0.55) 30%, rgba(201, 130, 43, 0.18) 55%, transparent 72%);
+    transform: translate(-50%, 10%) scale(0.6);
+    opacity: 0;
+    animation: intro-sunrise 2.6s var(--ease-silk) 0.1s forwards;
+  }
+  #intro .intro-rays {
+    background: repeating-conic-gradient(from 0deg at 50% 62%, rgba(255, 228, 160, 0) 0deg, rgba(255, 228, 160, 0.12) 2deg, rgba(255, 228, 160, 0) 5deg, rgba(255, 228, 160, 0) 10deg);
+    -webkit-mask-image: radial-gradient(circle at 50% 62%, #000, transparent 60%);
+    mask-image: radial-gradient(circle at 50% 62%, #000, transparent 60%);
+    opacity: 0;
+    animation: intro-fade 2s ease 0.8s forwards;
+  }
   #intro .intro-line {
+    background: linear-gradient(90deg, transparent, var(--color-gold-soft), transparent);
     transform: scaleX(0);
     animation: intro-line 1.4s var(--ease-cinema) 0.9s forwards;
   }
@@ -126,11 +142,16 @@ const alt = {
   @keyframes intro-line {
     to { transform: scaleX(1); }
   }
+  @keyframes intro-sunrise {
+    to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
   @keyframes intro-fade {
     to { opacity: 1; }
   }
   @keyframes intro-out {
-    to { clip-path: inset(0 0 100% 0); visibility: hidden; }
+    0% { opacity: 1; filter: brightness(1); }
+    40% { opacity: 1; filter: brightness(1.6); }
+    100% { opacity: 0; filter: brightness(2.2); visibility: hidden; }
   }
   @media (prefers-reduced-motion: reduce) {
     #intro { display: none; }
@@ -143,8 +164,8 @@ const alt = {
     width: 12px;
     height: 12px;
     border-radius: 999px;
-    background: var(--color-bone);
-    mix-blend-mode: difference;
+    background: var(--color-gold-soft);
+    box-shadow: 0 0 18px 4px rgba(242, 214, 151, 0.55);
     transition: transform 0.5s var(--ease-silk), opacity 0.3s;
     opacity: 0;
   }
@@ -157,7 +178,8 @@ const alt = {
   #cursor.is-media .cursor-dot {
     transform: scale(7.5);
     mix-blend-mode: normal;
-    background: color-mix(in oklab, var(--color-gold) 90%, transparent);
+    background: radial-gradient(circle, #fff0c9, var(--color-gold));
+    box-shadow: 0 0 40px 10px rgba(242, 214, 151, 0.35);
   }
   .cursor-label {
     position: absolute;

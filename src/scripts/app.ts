@@ -52,6 +52,25 @@ function setup() {
   );
   document.querySelectorAll('[data-reveal],[data-mask]').forEach((el) => observer!.observe(el));
 
+  // Soft wash of golden light as each section arrives
+  if (!reduced) {
+    const lightObs = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-lit');
+            lightObs.unobserve(e.target);
+          }
+        }
+      },
+      { threshold: 0.25 },
+    );
+    document.querySelectorAll('main > section').forEach((el, i) => i > 0 && lightObs.observe(el));
+    cleanups.push(() => lightObs.disconnect());
+  }
+
+  startGoldDust();
+
   ctx = gsap.context(() => {
     if (reduced) return;
 
@@ -157,6 +176,74 @@ function on(target: EventTarget, type: string, fn: (e: any) => void, opts?: AddE
 function on(target: EventTarget, type: string, fn: (e: any) => void, opts?: AddEventListenerOptions) {
   target.addEventListener(type, fn, opts);
   cleanups.push(() => target.removeEventListener(type, fn, opts));
+}
+
+/* ---------- Golden particles ---------- */
+type Mote = { x: number; y: number; r: number; vx: number; vy: number; tw: number; ph: number; hue: number };
+function startGoldDust() {
+  if (reduced) return;
+  document.querySelectorAll<HTMLCanvasElement>('canvas[data-gold-dust]').forEach((canvas) => {
+    const ctx2d = canvas.getContext('2d');
+    if (!ctx2d) return;
+    const density = parseFloat(canvas.dataset.goldDust || '1');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let w = 0, h = 0, motes: Mote[] = [], raf = 0, visible = false;
+
+    const seed = () => {
+      const count = Math.round(((w * h) / 26000) * density);
+      motes = Array.from({ length: Math.min(count, 140) }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 0.5 + Math.random() * 1.9,
+        vx: (Math.random() - 0.5) * 0.12,
+        vy: -0.08 - Math.random() * 0.28,
+        tw: 0.004 + Math.random() * 0.012,
+        ph: Math.random() * Math.PI * 2,
+        hue: Math.random(),
+      }));
+    };
+    const resize = () => {
+      const r = canvas.getBoundingClientRect();
+      w = r.width; h = r.height;
+      canvas.width = Math.max(1, w * dpr);
+      canvas.height = Math.max(1, h * dpr);
+      ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      seed();
+    };
+    const draw = () => {
+      ctx2d.clearRect(0, 0, w, h);
+      ctx2d.globalCompositeOperation = 'lighter';
+      for (const m of motes) {
+        m.x += m.vx + Math.sin(m.ph) * 0.08;
+        m.y += m.vy;
+        m.ph += m.tw;
+        if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; }
+        if (m.x < -10) m.x = w + 10;
+        if (m.x > w + 10) m.x = -10;
+        const a = 0.25 + (Math.sin(m.ph * 2) + 1) * 0.3;
+        const g = ctx2d.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 5);
+        const col = m.hue > 0.5 ? '255,226,150' : '242,190,100';
+        g.addColorStop(0, `rgba(${col},${a})`);
+        g.addColorStop(0.35, `rgba(${col},${a * 0.35})`);
+        g.addColorStop(1, `rgba(${col},0)`);
+        ctx2d.fillStyle = g;
+        ctx2d.beginPath();
+        ctx2d.arc(m.x, m.y, m.r * 5, 0, Math.PI * 2);
+        ctx2d.fill();
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      cancelAnimationFrame(raf);
+      if (visible) raf = requestAnimationFrame(draw);
+    });
+    const ro = new ResizeObserver(resize);
+    resize();
+    ro.observe(canvas);
+    io.observe(canvas);
+    cleanups.push(() => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); });
+  });
 }
 
 /* ---------- Header: solid on scroll, hide on scroll down ---------- */

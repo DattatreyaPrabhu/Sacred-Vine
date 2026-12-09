@@ -2,6 +2,8 @@
 import { SITE, type Lang } from '../config';
 import { href, nav, t } from '../i18n/ui';
 import Logo from './Logo.astro';
+import SunRays from './SunRays.astro';
+import GoldDust from './GoldDust.astro';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -9,8 +11,10 @@ const ui = t(lang);
 const year = new Date().getFullYear();
 ---
 
-<footer class="relative overflow-hidden bg-ink text-bone" data-pagefind-ignore>
-  <div class="container-x pt-24 pb-10 md:pt-36">
+<footer class="relative overflow-hidden bg-gradient-to-b from-earth-800 via-ink to-ink text-bone" data-pagefind-ignore>
+  <SunRays x="50%" y="108%" intensity={0.55} />
+  <GoldDust density={0.6} />
+  <div class="relative container-x pt-24 pb-10 md:pt-36">
     <div class="grid gap-16 lg:grid-cols-12">
       <div class="lg:col-span-5">
         <Logo class="mb-8 h-12 w-12 text-gold" />
@@ -48,7 +52,7 @@ const year = new Date().getFullYear();
       </div>
     </div>
 
-    <p class="footer-mark mt-24 font-display leading-[0.8] tracking-[-0.03em] text-bone/[0.07] select-none md:mt-32" aria-hidden="true">
+    <p class="footer-mark mt-24 font-display leading-[0.85] tracking-[-0.03em] select-none md:mt-32" aria-hidden="true">
       Sacred Vine
     </p>
 
@@ -61,7 +65,11 @@ const year = new Date().getFullYear();
 
 <style>
   .footer-mark {
-    font-size: clamp(4rem, 19vw, 22rem);
+    font-size: clamp(3.4rem, 16vw, 19rem);
     white-space: nowrap;
+    background: linear-gradient(180deg, rgba(242, 214, 151, 0.28), rgba(212, 162, 76, 0.04));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 </style>

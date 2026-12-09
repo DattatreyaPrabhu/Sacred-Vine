@@ -1,0 +1,6 @@
+---
+/** Gentle golden particles, drawn on a canvas. Animated by src/scripts/app.ts. */
+interface Props { density?: number; class?: string }
+const { density = 1, class: cls = '' } = Astro.props;
+---
+<canvas class:list={['pointer-events-none absolute inset-0 h-full w-full', cls]} data-gold-dust={density} aria-hidden="true"></canvas>

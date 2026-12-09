@@ -1,0 +1,18 @@
+---
+/** A small golden sun ornament flanked by fine rules. */
+interface Props { class?: string; tone?: 'light' | 'dark' }
+const { class: cls = '', tone = 'light' } = Astro.props;
+const c = tone === 'light' ? '#d4a24c' : '#9c5f1d';
+---
+<div class:list={['flex items-center justify-center gap-4', cls]} aria-hidden="true">
+  <span class="h-px w-16" style={`background:linear-gradient(90deg,transparent,${c})`}></span>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={c} stroke-width="1">
+    <circle cx="12" cy="12" r="3.6" fill={c} fill-opacity="0.25"></circle>
+    {Array.from({ length: 12 }, (_, i) => {
+      const a = (i / 12) * Math.PI * 2;
+      const r1 = 6, r2 = i % 2 ? 9 : 11.5;
+      return <line x1={12 + Math.cos(a) * r1} y1={12 + Math.sin(a) * r1} x2={12 + Math.cos(a) * r2} y2={12 + Math.sin(a) * r2} />;
+    })}
+  </svg>
+  <span class="h-px w-16" style={`background:linear-gradient(90deg,${c},transparent)`}></span>
+</div>

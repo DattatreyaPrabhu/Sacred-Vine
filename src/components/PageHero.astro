@@ -2,6 +2,8 @@
 import type { Lang } from '../config';
 import type { SceneName } from '../lib/scene';
 import Scene from './Scene.astro';
+import SunRays from './SunRays.astro';
+import GoldDust from './GoldDust.astro';
 import { t } from '../i18n/ui';
 
 interface Props {
@@ -25,12 +27,15 @@ const ui = t(lang);
   <div class="absolute inset-0" data-hero-media>
     <Scene name={scene} seed={seed} animate lang={lang} video={video} poster={poster} src={src} eager class="h-full w-full" />
   </div>
-  <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/35 to-forest-950/30"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/30 to-earth-800/30"></div>
+  <div class="absolute inset-0 bg-gradient-to-r from-forest-950/60 via-transparent to-transparent"></div>
+  <SunRays x="78%" y="-12%" />
+  <GoldDust />
 
   <div class="container-x relative pt-40 pb-16 md:pb-24">
     <div class="mb-8 flex items-center gap-4 text-bone/80" data-hero-fade data-pagefind-ignore>
       {index && <span class="index-num text-gold">{index}</span>}
-      <span class="h-px w-10 bg-bone/40"></span>
+      <span class="h-px w-12 bg-gradient-to-r from-gold to-transparent"></span>
       <span class="eyebrow">{eyebrow}</span>
     </div>
     <h1 class="max-w-[16ch] text-[length:var(--text-headline)] text-balance" data-split data-split-hero set:html={title} />
@@ -46,7 +51,7 @@ const ui = t(lang);
   <div class="absolute right-[clamp(1.25rem,4.5vw,4.5rem)] bottom-10 hidden items-center gap-4 md:flex" data-hero-fade aria-hidden="true">
     <span class="eyebrow text-bone/60">{ui.scroll}</span>
     <span class="relative block h-14 w-px overflow-hidden bg-bone/20">
-      <span class="scroll-cue absolute inset-x-0 top-0 h-1/2 bg-gold"></span>
+      <span class="scroll-cue absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-transparent via-gold-soft to-gold"></span>
     </span>
   </div>
 </section>

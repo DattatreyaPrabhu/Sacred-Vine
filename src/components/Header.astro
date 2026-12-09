@@ -3,6 +3,7 @@ import { SITE, type Lang } from '../config';
 import { href, nav, slugFromPath, t } from '../i18n/ui';
 import Logo from './Logo.astro';
 import Scene from './Scene.astro';
+import SunRays from './SunRays.astro';
 import type { SceneName } from '../lib/scene';
 
 interface Props {
@@ -23,7 +24,7 @@ const previews: SceneName[] = ['dawn', 'tambo', 'garden', 'maloca', 'river', 'mi
 >
   <div class="container-x flex h-20 items-center justify-between md:h-24">
     <a href={href(lang)} class="relative z-10 flex items-center gap-3" aria-label={`${SITE.name} — ${nav[0][lang]}`}>
-      <Logo class="h-9 w-9" />
+      <Logo class="h-9 w-9 text-gold" />
       <span class="font-display text-[1.6rem] leading-none tracking-[0.01em]">Sacred&nbsp;Vine</span>
     </a>
 
@@ -78,7 +79,8 @@ const previews: SceneName[] = ['dawn', 'tambo', 'garden', 'maloca', 'river', 'mi
   </div>
 </header>
 
-<div id="menu" class="menu fixed inset-0 z-40 bg-forest-950 text-bone" aria-hidden="true" data-pagefind-ignore>
+<div id="menu" class="menu fixed inset-0 z-40 bg-gradient-to-br from-forest-950 via-forest-900 to-earth-800 text-bone" aria-hidden="true" data-pagefind-ignore>
+  <SunRays x="20%" y="-15%" intensity={0.5} />
   <div class="absolute inset-0 hidden lg:left-[58%] lg:block" aria-hidden="true">
     {
       previews.map((s, i) => (
@@ -87,7 +89,7 @@ const previews: SceneName[] = ['dawn', 'tambo', 'garden', 'maloca', 'river', 'mi
         </div>
       ))
     }
-    <div class="absolute inset-0 bg-gradient-to-r from-forest-950 via-forest-950/20 to-transparent"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-forest-900 via-forest-900/10 to-transparent"></div>
   </div>
 
   <div class="container-x relative flex h-full flex-col justify-between pt-24 pb-6 md:pt-32 md:pb-8">
@@ -103,7 +105,7 @@ const previews: SceneName[] = ['dawn', 'tambo', 'garden', 'maloca', 'river', 'mi
                 aria-current={slug === n.slug ? 'page' : undefined}
               >
                 <span class="index-num w-8 text-gold">{String(i + 1).padStart(2, '0')}</span>
-                <span class="font-display text-[min(2.3rem,4.4vh)] leading-[1.12] transition duration-700 ease-[var(--ease-silk)] group-hover:translate-x-3 group-hover:italic group-hover:text-gold-soft group-aria-[current=page]:italic sm:text-5xl lg:text-[min(3.6rem,6.4vh)]">
+                <span class="font-display text-[min(2.1rem,4vh)] leading-[1.12] transition duration-700 ease-[var(--ease-silk)] group-hover:translate-x-3 group-hover:italic group-hover:text-gold-soft group-aria-[current=page]:italic sm:text-5xl lg:text-[min(3.6rem,6.4vh)]">
                   {n[lang]}
                 </span>
               </a>
@@ -137,8 +139,20 @@ const previews: SceneName[] = ['dawn', 'tambo', 'garden', 'maloca', 'river', 'mi
   #site-header[data-tone='dark']:not(.is-scrolled) {
     color: var(--color-ink);
   }
+  #site-header::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
+    opacity: 0;
+    transition: opacity 0.7s;
+  }
+  #site-header.is-scrolled::after {
+    opacity: 0.55;
+  }
   #site-header.is-scrolled {
-    background: color-mix(in oklab, var(--color-forest-950) 72%, transparent);
+    background: linear-gradient(180deg, color-mix(in oklab, var(--color-forest-950) 82%, transparent), color-mix(in oklab, var(--color-forest-900) 70%, transparent));
     backdrop-filter: blur(18px) saturate(1.2);
     -webkit-backdrop-filter: blur(18px) saturate(1.2);
   }

@@ -1,0 +1,13 @@
+---
+/**
+ * Animated golden sun rays. Place inside a positioned container.
+ * x / y set the light source (CSS lengths or percentages).
+ */
+interface Props { x?: string; y?: string; intensity?: number; class?: string }
+const { x = '72%', y = '-8%', intensity = 0.75, class: cls = '' } = Astro.props;
+---
+<div class:list={['sun-rays', cls]} style={`--sx:${x};--sy:${y};--ray-o:${intensity}`} aria-hidden="true">
+  <div class="sun-rays__glow"></div>
+  <div class="sun-rays__beams"></div>
+  <div class="sun-rays__beams-b"></div>
+</div>

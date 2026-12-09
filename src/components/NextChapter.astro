@@ -3,6 +3,7 @@ import type { Lang } from '../config';
 import type { SceneName } from '../lib/scene';
 import { href, nav, t } from '../i18n/ui';
 import Scene from './Scene.astro';
+import SunRays from './SunRays.astro';
 
 interface Props { lang: Lang; slug: string; scene: SceneName; seed?: number }
 const { lang, slug, scene, seed = 9 } = Astro.props;
@@ -13,7 +14,8 @@ const ui = t(lang);
   <div class="absolute inset-0 transition-transform duration-[2s] ease-[var(--ease-silk)] group-hover:scale-105">
     <Scene name={scene} seed={seed} lang={lang} label={false} class="h-full w-full" />
   </div>
-  <div class="absolute inset-0 bg-forest-950/55 transition-colors duration-1000 group-hover:bg-forest-950/30"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-forest-950/40 to-forest-950/30 transition-opacity duration-1000 group-hover:opacity-60"></div>
+  <SunRays x="85%" y="0%" intensity={0.6} class="opacity-70 transition-opacity duration-1000 group-hover:opacity-100" />
   <div class="container-x relative flex min-h-[60svh] flex-col justify-end py-16 md:min-h-[70svh] md:py-24">
     <p class="eyebrow mb-6 text-gold">{ui.nextChapter}</p>
     <p class="flex items-end justify-between gap-8">
