@@ -26,6 +26,7 @@ Goal: a high-end, calm, premium site with excellent UI/UX that builds trust with
 - Photo theme (owner-supplied references): golden-hour rainforest clearings, thatched tambos, wooden cabins, warm haze. All future photos/video should match.
 - Moving backdrop behind the whole site (Backdrop.astro: crossfading photos + Ken Burns + drifting mist) and drifting mist in every hero (Mist.astro)
 - Real photos/film passed to Scene get an automatic golden-hour grade (.media-grade/.media-glow in global.css)
+- Light ruby (bg-ruby-light, #eec3c6) for highlight sections: programmes, the "When you are ready" CTA band, and light sections on inner pages (owner request)
 - Type: Bodoni Moda (editorial serif headings, gold italic accents) + Jost (clean sans body)
 - Mobile-first, accessible, fast (target Lighthouse 90+)
 

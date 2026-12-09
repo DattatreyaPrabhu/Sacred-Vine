@@ -8,7 +8,7 @@ interface Props { lang: Lang; title: string; text?: string }
 const { lang, title, text } = Astro.props;
 const ui = t(lang);
 ---
-<section class="relative overflow-hidden bg-sand text-ink">
+<section class="relative overflow-hidden bg-ruby-light text-ink">
   <SunRays x="12%" y="-30%" intensity={0.9} class="!mix-blend-normal opacity-70" />
   <GoldDust density={0.5} class="opacity-80" />
   <div class="relative container-x grid items-end gap-10 py-24 md:py-32 lg:grid-cols-12">

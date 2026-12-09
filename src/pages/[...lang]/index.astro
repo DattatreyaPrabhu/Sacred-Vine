@@ -40,10 +40,10 @@ const copy = {
     pillarsTitle: 'Five threads of <em>one</em> journey',
     pillars: [
       { slug: 'the-retreat', scene: 'tambo', title: 'The Retreat', text: 'Private tambos, gardens and quiet spaces, built lightly into the forest.' },
-      { slug: 'ceremonies', scene: 'maloca', title: 'Our Ceremonies', text: 'Traditional ceremonies held with transparency, structure and care.' },
-      { slug: 'the-amazon', scene: 'river', title: 'The Amazon', text: 'One of the most biodiverse places on Earth, and our teacher.' },
-      { slug: 'the-journey', scene: 'mist', title: 'The Journey', text: 'From first conversation to integration, every step considered.' },
-      { slug: 'safety', scene: 'garden', title: 'Safety & Screening', text: 'Medical screening, clear contraindications and honest guidance.' },
+      { slug: 'ceremonies', scene: 'maloca', img: '/media/pillar-ceremonies.webp', srcset: '/media/pillar-ceremonies-600.webp 600w, /media/pillar-ceremonies.webp 864w', pos: '50% 45%', alt: 'Inside an empty round ceremonial space with a thatched roof, a radiating wooden floor and screened walls open to the forest', title: 'Our Ceremonies', text: 'Traditional ceremonies held with transparency, structure and care.' },
+      { slug: 'the-amazon', scene: 'river', img: '/media/pillar-amazon.webp', srcset: '/media/pillar-amazon-600.webp 600w, /media/pillar-amazon.webp 864w', pos: '40% 50%', alt: 'A green hummingbird hovering beside a red and orange heliconia flower in the rainforest', title: 'The Amazon', text: 'One of the most biodiverse places on Earth, and our teacher.' },
+      { slug: 'the-journey', scene: 'mist', img: '/media/pillar-journey.webp', srcset: '/media/pillar-journey-600.webp 600w, /media/pillar-journey.webp 864w', pos: '45% 55%', alt: 'A guest seated on a mattress receives a small cup from a man in embroidered clothing, beside a woman in traditional dress, inside a thatched space', title: 'The Journey', text: 'From first conversation to integration, every step considered.' },
+      { slug: 'safety', scene: 'garden', img: '/media/pillar-safety.webp', srcset: '', pos: '63% 50%', alt: 'Cupped hands holding a glowing glass sphere in golden evening light beneath rainforest leaves', title: 'Safety & Screening', text: 'Medical screening, clear contraindications and honest guidance.' },
     ],
     quote: '“The forest does not hurry, yet everything is accomplished.”',
     quoteBy: 'A saying often shared at the retreat',
@@ -87,10 +87,10 @@ const copy = {
     pillarsTitle: 'Cinco hilos de <em>un</em> mismo viaje',
     pillars: [
       { slug: 'the-retreat', scene: 'tambo', title: 'El Retiro', text: 'Tambos privados, jardines y espacios de silencio, construidos con suavidad en el bosque.' },
-      { slug: 'ceremonies', scene: 'maloca', title: 'Nuestras Ceremonias', text: 'Ceremonias tradicionales sostenidas con transparencia, estructura y cuidado.' },
-      { slug: 'the-amazon', scene: 'river', title: 'La Amazonía', text: 'Uno de los lugares más biodiversos de la Tierra, y nuestra maestra.' },
-      { slug: 'the-journey', scene: 'mist', title: 'El Viaje', text: 'De la primera conversación a la integración, cada paso pensado.' },
-      { slug: 'safety', scene: 'garden', title: 'Seguridad y Evaluación', text: 'Evaluación médica, contraindicaciones claras y orientación honesta.' },
+      { slug: 'ceremonies', scene: 'maloca', img: '/media/pillar-ceremonies.webp', srcset: '/media/pillar-ceremonies-600.webp 600w, /media/pillar-ceremonies.webp 864w', pos: '50% 45%', alt: 'Interior vacío de un espacio ceremonial redondo con techo de hoja, piso de madera radial y paredes de malla abiertas al bosque', title: 'Nuestras Ceremonias', text: 'Ceremonias tradicionales sostenidas con transparencia, estructura y cuidado.' },
+      { slug: 'the-amazon', scene: 'river', img: '/media/pillar-amazon.webp', srcset: '/media/pillar-amazon-600.webp 600w, /media/pillar-amazon.webp 864w', pos: '40% 50%', alt: 'Un colibrí verde suspendido junto a una flor de heliconia roja y naranja en la selva', title: 'La Amazonía', text: 'Uno de los lugares más biodiversos de la Tierra, y nuestra maestra.' },
+      { slug: 'the-journey', scene: 'mist', img: '/media/pillar-journey.webp', srcset: '/media/pillar-journey-600.webp 600w, /media/pillar-journey.webp 864w', pos: '45% 55%', alt: 'Una huésped sentada sobre un colchón recibe una pequeña taza de un hombre con ropa bordada, junto a una mujer con vestido tradicional, dentro de un espacio de hoja', title: 'El Viaje', text: 'De la primera conversación a la integración, cada paso pensado.' },
+      { slug: 'safety', scene: 'garden', img: '/media/pillar-safety.webp', srcset: '', pos: '63% 50%', alt: 'Manos que sostienen una esfera de vidrio luminosa bajo la luz dorada del atardecer, entre hojas de la selva', title: 'Seguridad y Evaluación', text: 'Evaluación médica, contraindicaciones claras y orientación honesta.' },
     ],
     quote: '“El bosque no se apresura, y sin embargo todo se cumple.”',
     quoteBy: 'Un dicho que solemos compartir en el retiro',
@@ -187,7 +187,11 @@ const copy = {
           <a href={href(lang, p.slug)} class="group block shrink-0 lg:w-[30vw] lg:max-w-[460px]" data-cursor={ui.discover}>
             <div class="relative aspect-[3/4] overflow-hidden">
               <div class="h-full transition-transform duration-[1.6s] ease-[var(--ease-silk)] group-hover:scale-[1.06]">
-                <Scene name={p.scene as SceneName} seed={20 + i} lang={lang} class="h-full w-full" />
+                {'img' in p && p.img ? (
+                  <Scene src={p.img} srcset={p.srcset || undefined} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" position={p.pos} alt={p.alt} lang={lang} class="h-full w-full" />
+                ) : (
+                  <Scene name={p.scene as SceneName} seed={20 + i} lang={lang} class="h-full w-full" />
+                )}
               </div>
               <span data-pagefind-ignore class="index-num absolute top-5 left-5 text-bone">{String(i + 1).padStart(2, '0')}</span>
             </div>
@@ -215,7 +219,7 @@ const copy = {
   </section>
 
   <!-- PROGRAMMES -->
-  <section class="bg-bone py-28 text-ink md:py-40">
+  <section class="bg-ruby-light py-28 text-ink md:py-40">
     <div class="container-x">
       <div class="flex flex-col justify-between gap-8 md:flex-row md:items-end">
         <SectionHead index="03" eyebrow={copy.progEyebrow} title={copy.progTitle} tone="dark" class="max-w-3xl" />
