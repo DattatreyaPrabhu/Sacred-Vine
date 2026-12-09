@@ -5,6 +5,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsApp from '../components/WhatsApp.astro';
 import Search from '../components/Search.astro';
+import Backdrop from '../components/Backdrop.astro';
 import { SITE, type Lang } from '../config';
 import { href, slugFromPath, t } from '../i18n/ui';
 
@@ -56,10 +57,12 @@ const alt = {
     </script>
     <ClientRouter fallback="animate" />
   </head>
-  <body class="min-h-dvh bg-forest-950 text-bone">
+  <body class="min-h-dvh text-bone">
     <a href="#main" class="sr-only z-[100] rounded-full bg-gold px-5 py-3 text-ink focus:not-sr-only focus:fixed focus:top-4 focus:left-4">
       {ui.skip}
     </a>
+
+    <Backdrop />
 
     <!-- Intro: a golden sunrise, plays once per visit -->
     <div id="intro" class="fixed inset-0 z-[90] flex items-center justify-center overflow-hidden bg-ink" aria-hidden="true" transition:persist="intro">

@@ -4,6 +4,7 @@ import type { SceneName } from '../lib/scene';
 import Scene from './Scene.astro';
 import SunRays from './SunRays.astro';
 import GoldDust from './GoldDust.astro';
+import Mist from './Mist.astro';
 import { t } from '../i18n/ui';
 
 interface Props {
@@ -17,18 +18,21 @@ interface Props {
   video?: string;
   poster?: string;
   src?: string;
+  photo?: string;
+  alt?: string;
   size?: 'full' | 'tall';
 }
-const { lang, scene, seed = 4, index, eyebrow, title, lede, video, poster, src, size = 'tall' } = Astro.props;
+const { lang, scene, seed = 4, index, eyebrow, title, lede, video, poster, src, photo, alt, size = 'tall' } = Astro.props;
 const ui = t(lang);
 ---
 
 <section class:list={['relative flex items-end overflow-hidden', size === 'full' ? 'min-h-[100svh]' : 'min-h-[88svh] md:min-h-[92svh]']}>
   <div class="absolute inset-0" data-hero-media>
-    <Scene name={scene} seed={seed} animate lang={lang} video={video} poster={poster} src={src} eager class="h-full w-full" />
+    <Scene name={scene} seed={seed} animate lang={lang} video={video} poster={poster} src={src} photo={photo} alt={alt} eager class="h-full w-full" />
   </div>
   <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/30 to-earth-800/30"></div>
   <div class="absolute inset-0 bg-gradient-to-r from-forest-950/60 via-transparent to-transparent"></div>
+  <Mist opacity={0.6} />
   <SunRays x="78%" y="-12%" />
   <GoldDust />
 

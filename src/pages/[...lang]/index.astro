@@ -4,6 +4,7 @@ import Scene from '../../components/Scene.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import SunRays from '../../components/SunRays.astro';
+import Mist from '../../components/Mist.astro';
 import GoldDust from '../../components/GoldDust.astro';
 import Ornament from '../../components/Ornament.astro';
 import { href, langPaths, t } from '../../i18n/ui';
@@ -55,6 +56,7 @@ const copy = {
     filmText: 'Short documentaries and trailers filmed at the retreat: the land, the people and the daily rhythm of a dieta.',
     filmCta: 'Watch the films',
     ctaTitle: 'When you are ready, we will <em>listen</em> first.',
+    heroAlt: 'A round thatched tambo in a rainforest clearing at golden hour',
     ctaText: 'Every stay begins with an application and a personal conversation with our team.',
   },
   es: {
@@ -97,6 +99,7 @@ const copy = {
     filmText: 'Documentales breves y tráilers filmados en el retiro: la tierra, las personas y el ritmo diario de una dieta.',
     filmCta: 'Ver las películas',
     ctaTitle: 'Cuando estés listo, primero te <em>escucharemos.</em>',
+    heroAlt: 'Un tambo redondo con techo de hoja en un claro de la selva, a la hora dorada',
     ctaText: 'Cada estadía comienza con una postulación y una conversación personal con nuestro equipo.',
   },
 }[lang];
@@ -106,11 +109,12 @@ const copy = {
   <!-- HERO: cinematic film slot -->
   <section class="relative flex min-h-[100svh] items-end overflow-hidden">
     <div class="absolute inset-0" data-hero-media>
-      {/* Swap for real footage: add video="/media/hero.mp4" poster="/media/hero.jpg" */}
-      <Scene name="dawn" seed={11} animate lang={lang} eager class="h-full w-full" />
+      {/* Swap for film: add video="/media/hero.mp4" poster="/media/hero.jpg" */}
+      <Scene photo="tambo-clearing" alt={copy.heroAlt} animate lang={lang} eager class="h-full w-full" />
     </div>
     <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/20 to-earth-800/40"></div>
     <div class="absolute inset-0 bg-gradient-to-r from-forest-950/65 via-forest-950/15 to-transparent"></div>
+    <Mist opacity={0.75} />
     <SunRays x="66%" y="44%" intensity={0.9} />
     <GoldDust density={1.4} />
 

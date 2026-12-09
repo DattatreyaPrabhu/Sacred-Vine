@@ -1,0 +1,30 @@
+---
+/**
+ * Site-wide moving background: slow crossfading photographs with a Ken Burns drift,
+ * a warm forest tint for legibility, golden light and drifting mist.
+ * Persisted across page transitions so it never restarts or reloads.
+ */
+import { BACKDROP_PHOTOS, photoSrc, photoSrcset } from '../lib/media';
+import Mist from './Mist.astro';
+import SunRays from './SunRays.astro';
+const n = BACKDROP_PHOTOS.length;
+---
+<div id="backdrop" class="backdrop" aria-hidden="true" transition:persist="backdrop" style={`--bd-n:${n}`}>
+  {BACKDROP_PHOTOS.map((p, i) => (
+    <div class="backdrop__photo" style={`--i:${i}`}>
+      <img
+        src={photoSrc(p, 1280)}
+        srcset={photoSrcset(p)}
+        sizes="100vw"
+        alt=""
+        decoding="async"
+        loading={i === 0 ? 'eager' : 'lazy'}
+        fetchpriority="low"
+        class="media-grade"
+      />
+    </div>
+  ))}
+  <div class="backdrop__tint"></div>
+  <SunRays x="82%" y="-10%" intensity={0.45} />
+  <Mist position="full" opacity={0.55} />
+</div>

@@ -48,3 +48,13 @@ Two forms: `application` (on `/apply`) and `enquiry` (on `/contact`). In the Net
 Search is powered by [Pagefind](https://pagefind.app). The index is built after `astro build`,
 so search only works on the built site (`npm run preview` or Netlify), not in `npm run dev`.
 Press `⌘K` / `Ctrl+K` to open it.
+
+## Photography theme and moving backdrop
+
+The visual reference is golden-hour rainforest: clearings, thatched tambos, wooden cabins, warm haze.
+
+- **Add a photo:** export it as `public/media/NAME-800.webp`, `NAME-1280.webp` and `NAME-2000.webp`, then use `<Scene photo="NAME" alt="…" />`. Add `animate` for a slow Ken Burns drift (heroes).
+- **Colour grade:** every real photo or video passed to `Scene` gets a golden-hour grade automatically, so new media sits inside the palette. Tune it in `.media-grade` / `.media-glow` in `src/styles/global.css`.
+- **Site backdrop:** the photos listed in `BACKDROP_PHOTOS` (`src/lib/media.ts`) crossfade slowly behind the whole site under a forest tint, with drifting mist. Timing assumes 3 photos (12s each); adjust `bd-fade` if you add more.
+- **Mist:** `<Mist />` (`src/components/Mist.astro`) adds drifting mist to any positioned container; textures are `public/media/mist-a.webp` / `mist-b.webp`.
+- Anyone with "reduce motion" enabled sees a still photo and still mist.

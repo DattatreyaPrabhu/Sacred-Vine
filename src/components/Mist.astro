@@ -1,0 +1,13 @@
+---
+/**
+ * Drifting golden mist. Two seamless textures slide sideways at different speeds.
+ * Place inside a positioned container. `opacity` scales the whole effect.
+ */
+interface Props { opacity?: number; class?: string; position?: 'low' | 'mid' | 'full' }
+const { opacity = 0.7, class: cls = '', position = 'low' } = Astro.props;
+---
+<div class:list={['mist', `mist--${position}`, cls]} style={`--mist-o:${opacity}`} aria-hidden="true">
+  <div class="mist__layer mist__layer--a"></div>
+  <div class="mist__layer mist__layer--b"></div>
+  <div class="mist__layer mist__layer--c"></div>
+</div>

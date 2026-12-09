@@ -70,17 +70,6 @@
     letter-spacing: 0.01em;
   }
   /* Ambient golden light behind every dark section */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(70vw 60vh at 88% 0%, color-mix(in oklab, var(--color-amber) 22%, transparent), transparent 70%),
-      radial-gradient(60vw 55vh at 0% 100%, color-mix(in oklab, var(--color-gold) 13%, transparent), transparent 70%),
-      linear-gradient(180deg, var(--color-forest-950), #13221a 60%, #1a2115);
-  }
   ::selection {
     background: var(--color-gold);
     color: var(--color-ink);
@@ -619,4 +608,122 @@ html.js [data-mask].is-in > * {
   .sun-rays {
     display: none;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Moving backdrop: crossfading photographs behind the whole site      */
+/* Timing assumes 3 photos at 12s each (36s loop).                     */
+/* ------------------------------------------------------------------ */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--color-forest-950);
+}
+.backdrop__photo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: bd-fade calc(var(--bd-n) * 12s) linear infinite;
+  animation-delay: calc(var(--i) * 12s - 3s);
+}
+.backdrop__photo:first-child {
+  opacity: 1;
+}
+.backdrop__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 60% 55%;
+  animation: kenburns 36s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -9s);
+}
+.backdrop__tint {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70vw 60vh at 88% 0%, rgba(201, 130, 43, 0.22), transparent 70%),
+    radial-gradient(60vw 55vh at 0% 100%, rgba(212, 162, 76, 0.12), transparent 70%),
+    linear-gradient(180deg, rgba(15, 30, 23, 0.7), rgba(15, 30, 23, 0.8) 55%, rgba(24, 30, 19, 0.88));
+}
+@keyframes bd-fade {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  33% { opacity: 1; }
+  42% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Drifting mist                                                       */
+/* ------------------------------------------------------------------ */
+.mist {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--mist-o, 0.7);
+  mix-blend-mode: screen;
+}
+.mist__layer {
+  position: absolute;
+  left: 0;
+  width: 200%;
+  background: url('/media/mist-a.webp') repeat-x 0 0 / 50% 100%;
+  will-change: transform;
+}
+.mist__layer--a {
+  bottom: -6%;
+  height: 52%;
+  animation: mist-drift 110s linear infinite;
+}
+.mist__layer--b {
+  bottom: 14%;
+  height: 62%;
+  background-image: url('/media/mist-b.webp');
+  animation: mist-drift 160s linear infinite reverse, mist-breathe 17s ease-in-out infinite alternate;
+}
+.mist__layer--c {
+  bottom: -2%;
+  height: 34%;
+  background-image: url('/media/mist-b.webp');
+  opacity: 0.6;
+  animation: mist-drift 70s linear infinite, mist-breathe 11s ease-in-out infinite alternate-reverse;
+}
+.mist--mid .mist__layer--a { bottom: 18%; }
+.mist--mid .mist__layer--b { bottom: 30%; }
+.mist--full .mist__layer--a { bottom: -4%; height: 48%; }
+.mist--full .mist__layer--b { bottom: 34%; height: 58%; }
+.mist--full .mist__layer--c { bottom: 18%; height: 40%; }
+@keyframes mist-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes mist-breathe {
+  from { opacity: 0.35; }
+  to { opacity: 0.95; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Golden-hour grade for real photographs and film                     */
+/* Keeps any supplied media in the Golden Amazon palette.              */
+/* ------------------------------------------------------------------ */
+.media-grade {
+  filter: sepia(0.14) saturate(1.12) contrast(1.05) brightness(0.97) hue-rotate(-4deg);
+}
+.media-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 70% at 75% 10%, rgba(255, 220, 150, 0.28), transparent 60%),
+    linear-gradient(180deg, rgba(201, 130, 43, 0.1), rgba(61, 40, 22, 0.25));
+  mix-blend-mode: soft-light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop__photo { animation: none; }
+  .backdrop__photo img, .mist__layer { animation: none !important; }
 }

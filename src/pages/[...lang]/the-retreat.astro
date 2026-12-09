@@ -18,6 +18,7 @@ const c = {
     desc: 'Private tambos, a ceremonial maloca, medicine gardens and riverside spaces in a private Amazon reserve.',
     eyebrow: 'The retreat',
     hero: 'Built <em>lightly,</em> held deeply',
+    heroAlt: 'A thatched tambo and a wooden cabin among rainforest trees in warm evening light',
     lede: 'A private reserve of rainforest and river, with a handful of tambos, a ceremonial maloca and gardens of medicinal plants, all designed to disappear into the forest.',
     stayEyebrow: 'Accommodation',
     stayTitle: 'Your own <em>tambo</em> in the trees',
@@ -53,6 +54,7 @@ const c = {
     desc: 'Tambos privados, una maloca ceremonial, jardines medicinales y espacios junto al río en una reserva amazónica privada.',
     eyebrow: 'El retiro',
     hero: 'Construido con <em>suavidad,</em> sostenido con profundidad',
+    heroAlt: 'Un tambo con techo de hoja y una cabaña de madera entre árboles de la selva, con luz cálida de atardecer',
     lede: 'Una reserva privada de selva y río, con unos pocos tambos, una maloca ceremonial y jardines de plantas medicinales, todo pensado para desaparecer en el bosque.',
     stayEyebrow: 'Alojamiento',
     stayTitle: 'Tu propio <em>tambo</em> entre los árboles',
@@ -87,7 +89,7 @@ const c = {
 ---
 
 <Base lang={lang} title={c.title} description={c.desc}>
-  <PageHero lang={lang} scene="tambo" seed={3} index="II" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
+  <PageHero lang={lang} scene="tambo" seed={3} photo="tambo-cabin" alt={c.heroAlt} index="II" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
 
   <section class="py-28 md:py-44">
     <div class="container-x grid gap-16 lg:grid-cols-12">

@@ -7,10 +7,15 @@
  * To swap in real assets later:
  *   <Scene src="/media/maloca.jpg" alt="…" />                     // photo
  *   <Scene video="/media/hero.mp4" poster="/media/hero.jpg" />    // film loop
+ *   <Scene photo="tambo-clearing" alt="…" />  // responsive /media/tambo-clearing-{800,1280,2000}.webp
+ *
+ * Real photos and film get a golden-hour grade (.media-grade + .media-glow) so they
+ * sit inside the Golden Amazon palette. With `animate`, photos drift (Ken Burns).
  */
 import type { Lang } from '../config';
 import { sceneLabels, sceneFile, type SceneName } from '../lib/scene';
 import SceneSvg from './SceneSvg.astro';
+import { photoSrc, photoSrcset } from '../lib/media';
 
 interface Props {
   name?: SceneName;
@@ -19,6 +24,8 @@ interface Props {
   label?: boolean;
   lang?: Lang;
   src?: string;
+  photo?: string;
+  sizes?: string;
   video?: string;
   poster?: string;
   alt?: string;
@@ -28,17 +35,29 @@ interface Props {
 
 const {
   name = 'canopy', seed = 7, animate = false, label = true, lang = 'en',
-  src, video, poster, alt = '', class: cls = '', eager = false,
+  src: srcProp, photo, sizes = '100vw', video, poster, alt = '', class: cls = '', eager = false,
 } = Astro.props;
 const caption = sceneLabels[name][lang];
+const src = srcProp ?? (photo ? photoSrc(photo) : undefined);
+const srcset = photo ? photoSrcset(photo) : undefined;
+const real = Boolean(src || video);
 ---
 
 <div class:list={['scene relative overflow-hidden bg-forest-900', cls]} data-scene={name}>
   {
     video ? (
-      <video class="absolute inset-0 h-full w-full object-cover" src={video} poster={poster} autoplay muted loop playsinline preload="metadata" aria-hidden="true" />
+      <video class="media-grade absolute inset-0 h-full w-full object-cover" src={video} poster={poster} autoplay muted loop playsinline preload="metadata" aria-hidden="true" />
     ) : src ? (
-      <img class="absolute inset-0 h-full w-full object-cover" src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      <img
+        class:list={['media-grade absolute inset-0 h-full w-full object-cover', animate && 'scene-kb']}
+        src={src}
+        srcset={srcset}
+        sizes={srcset ? sizes : undefined}
+        alt={alt}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : undefined}
+        decoding="async"
+      />
     ) : animate ? (
       <SceneSvg name={name} seed={seed} animate lang={lang} alt={alt} />
     ) : (
@@ -53,9 +72,10 @@ const caption = sceneLabels[name][lang];
       />
     )
   }
+  {real && <div class="media-glow" aria-hidden="true" />}
   <div class="grain pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true"></div>
   {
-    !src && !video && label && (
+    !real && label && (
       <span class="pointer-events-none absolute bottom-3 left-3 z-[2] rounded-full border border-white/15 bg-black/25 px-3 py-1 text-[0.6rem] tracking-[0.2em] text-white/70 uppercase backdrop-blur-sm">
         {lang === 'es' ? 'Marcador' : 'Placeholder'} · {caption}
       </span>
