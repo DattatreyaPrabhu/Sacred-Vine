@@ -25,6 +25,10 @@ interface Props {
   lang?: Lang;
   src?: string;
   photo?: string;
+  /** Explicit srcset for one-off photos, e.g. '/media/a-600.webp 600w, /media/a.webp 864w'. */
+  srcset?: string;
+  /** CSS object-position, to keep faces in frame when cropping. */
+  position?: string;
   sizes?: string;
   video?: string;
   poster?: string;
@@ -35,11 +39,11 @@ interface Props {
 
 const {
   name = 'canopy', seed = 7, animate = false, label = true, lang = 'en',
-  src: srcProp, photo, sizes = '100vw', video, poster, alt = '', class: cls = '', eager = false,
+  src: srcProp, photo, srcset: srcsetProp, position, sizes = '100vw', video, poster, alt = '', class: cls = '', eager = false,
 } = Astro.props;
 const caption = sceneLabels[name][lang];
 const src = srcProp ?? (photo ? photoSrc(photo) : undefined);
-const srcset = photo ? photoSrcset(photo) : undefined;
+const srcset = srcsetProp ?? (photo ? photoSrcset(photo) : undefined);
 const real = Boolean(src || video);
 ---
 
@@ -53,6 +57,7 @@ const real = Boolean(src || video);
         src={src}
         srcset={srcset}
         sizes={srcset ? sizes : undefined}
+        style={position ? `object-position:${position}` : undefined}
         alt={alt}
         loading={eager ? 'eager' : 'lazy'}
         fetchpriority={eager ? 'high' : undefined}

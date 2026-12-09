@@ -5,6 +5,7 @@ import SectionHead from '../../components/SectionHead.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import SunRays from '../../components/SunRays.astro';
 import Mist from '../../components/Mist.astro';
+import Sparkles from '../../components/Sparkles.astro';
 import GoldDust from '../../components/GoldDust.astro';
 import Ornament from '../../components/Ornament.astro';
 import { href, langPaths, t } from '../../i18n/ui';
@@ -25,6 +26,10 @@ const copy = {
     explore: 'Explore the retreat',
     facts: ['Small groups only', 'Traditional plant dietas', 'Medical screening for every guest', 'Private riverside tambos'],
     philEyebrow: 'Our philosophy',
+    philAlt: [
+      'Two people in embroidered traditional clothing standing on a grassy slope in front of a wooden cabin and a thatched pavilion',
+      'Two visitors smiling in a misty forest clearing in front of a red-roofed cabin and a thatched shelter',
+    ],
     philTitle: 'Nothing here is <em>rushed.</em> Not the forest, not the medicine, not you.',
     phil: [
       'Sacred Vine was created as a place of stillness: a private reserve where the rhythms of the rainforest set the pace of each day, and where the plant teachings of the Amazon are approached with patience, humility and care.',
@@ -68,6 +73,10 @@ const copy = {
     explore: 'Explorar el retiro',
     facts: ['Solo grupos pequeños', 'Dietas tradicionales de plantas', 'Evaluación médica para cada huésped', 'Tambos privados junto al río'],
     philEyebrow: 'Nuestra filosofía',
+    philAlt: [
+      'Dos personas con ropa tradicional bordada de pie en una ladera de pasto, frente a una cabaña de madera y una maloca de hoja',
+      'Dos visitantes sonriendo en un claro de bosque con neblina, frente a una cabaña de techo rojo y un refugio de hoja',
+    ],
     philTitle: 'Aquí nada se <em>apresura.</em> Ni el bosque, ni la medicina, ni tú.',
     phil: [
       'Sacred Vine nació como un lugar de quietud: una reserva privada donde los ritmos de la selva marcan el paso de cada día, y donde las enseñanzas de las plantas amazónicas se abordan con paciencia, humildad y cuidado.',
@@ -115,7 +124,7 @@ const copy = {
     <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/20 to-earth-800/40"></div>
     <div class="absolute inset-0 bg-gradient-to-r from-forest-950/65 via-forest-950/15 to-transparent"></div>
     <Mist opacity={0.75} />
-    <SunRays x="66%" y="44%" intensity={0.9} />
+    <Sparkles count={46} seed={11} />
     <GoldDust density={1.4} />
 
     <div class="container-x relative pt-40 pb-10 md:pb-14">
@@ -146,10 +155,10 @@ const copy = {
     </div>
     <div class="container-x mt-20 grid grid-cols-12 gap-4 md:mt-32 md:gap-6">
       <div class="col-span-12 aspect-[4/5] overflow-hidden md:col-span-5 md:mt-40" data-mask>
-        <div class="h-full"><Scene name="canopy" seed={5} lang={lang} class="h-full w-full" /></div>
+        <div class="h-full"><Scene src="/media/philosophy-hosts.webp" srcset="/media/philosophy-hosts-600.webp 600w, /media/philosophy-hosts.webp 864w" sizes="(min-width: 768px) 40vw, 100vw" position="50% 40%" alt={copy.philAlt[0]} lang={lang} class="h-full w-full" /></div>
       </div>
       <div class="col-span-12 aspect-[16/11] overflow-hidden md:col-span-7" data-mask>
-        <div class="h-full"><Scene name="mist" seed={8} lang={lang} class="h-full w-full" /></div>
+        <div class="h-full"><Scene src="/media/philosophy-visitors.webp" srcset="/media/philosophy-visitors-600.webp 600w, /media/philosophy-visitors.webp 864w" sizes="(min-width: 768px) 55vw, 100vw" position="50% 28%" alt={copy.philAlt[1]} lang={lang} class="h-full w-full" /></div>
       </div>
     </div>
   </section>

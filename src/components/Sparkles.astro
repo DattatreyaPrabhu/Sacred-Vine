@@ -1,0 +1,27 @@
+---
+/**
+ * Star sprinkles: small four-pointed golden glints that twinkle softly.
+ * Place inside a positioned container. Positions are seeded, so they are stable between builds.
+ */
+interface Props { count?: number; seed?: number; class?: string }
+const { count = 42, seed = 7, class: cls = '' } = Astro.props;
+let s = seed * 9301 + 49297;
+const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+const stars = Array.from({ length: count }, (_, i) => ({
+  x: rnd() * 100,
+  y: 4 + rnd() * 88,
+  size: 6 + Math.pow(rnd(), 2.2) * 22,
+  dur: 3.2 + rnd() * 4.5,
+  delay: -rnd() * 8,
+  rot: Math.round(rnd() * 45),
+  dim: i % 3 === 0,
+}));
+---
+<div class:list={['sparkles', cls]} aria-hidden="true">
+  {stars.map((st) => (
+    <span
+      class:list={['sparkle', st.dim && 'sparkle--dim']}
+      style={`left:${st.x.toFixed(2)}%;top:${st.y.toFixed(2)}%;--s:${st.size.toFixed(1)}px;--d:${st.dur.toFixed(2)}s;--dl:${st.delay.toFixed(2)}s;--r:${st.rot}deg`}
+    ></span>
+  ))}
+</div>

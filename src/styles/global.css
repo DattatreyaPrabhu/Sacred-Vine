@@ -727,3 +727,36 @@ html.js [data-mask].is-in > * {
   .backdrop__photo { animation: none; }
   .backdrop__photo img, .mist__layer { animation: none !important; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Star sprinkles: twinkling four-pointed golden glints                */
+/* ------------------------------------------------------------------ */
+.sparkles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sparkle {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  background: radial-gradient(circle, #fffaf0 0%, #fff0c9 22%, #f2d697 45%, rgba(212, 162, 76, 0.6) 70%);
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  filter: drop-shadow(0 0 4px rgba(255, 228, 160, 0.9));
+  opacity: 0;
+  transform: rotate(var(--r)) scale(0.2);
+  animation: twinkle var(--d) ease-in-out var(--dl) infinite;
+}
+.sparkle--dim {
+  --peak: 0.55;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: rotate(var(--r)) scale(0.2); }
+  45% { opacity: var(--peak, 1); transform: rotate(calc(var(--r) + 45deg)) scale(1); }
+  60% { opacity: calc(var(--peak, 1) * 0.8); transform: rotate(calc(var(--r) + 60deg)) scale(0.85); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sparkle { animation: none !important; opacity: 0.6; transform: rotate(var(--r)) scale(0.7); }
+}
