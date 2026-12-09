@@ -1,0 +1,247 @@
+---
+import Base from '../../layouts/Base.astro';
+import Scene from '../../components/Scene.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { href, langPaths, t } from '../../i18n/ui';
+import { SITE, type Lang } from '../../config';
+import type { SceneName } from '../../lib/scene';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+
+const copy = {
+  en: {
+    title: 'Plant Dieta Retreat in the Peruvian Amazon',
+    desc: 'A small, carefully held ayahuasca and plant dieta retreat in the Peruvian Amazon. Traditional ceremonies, private tambos, rigorous medical screening.',
+    eyebrow: 'Plant dieta retreat · Peruvian Amazon',
+    hero: 'Return to the <em>quiet</em> intelligence of the forest',
+    heroSub: 'A small, carefully held retreat for traditional plant dietas and ayahuasca ceremonies, deep in the Peruvian Amazon.',
+    explore: 'Explore the retreat',
+    facts: ['Small groups only', 'Traditional plant dietas', 'Medical screening for every guest', 'Private riverside tambos'],
+    philEyebrow: 'Our philosophy',
+    philTitle: 'Nothing here is <em>rushed.</em> Not the forest, not the medicine, not you.',
+    phil: [
+      'Sacred Vine was created as a place of stillness: a private reserve where the rhythms of the rainforest set the pace of each day, and where the plant teachings of the Amazon are approached with patience, humility and care.',
+      'We do not promise transformation. We offer conditions: a protected environment, experienced facilitators working within a living tradition, honest preparation, and the time and silence that deep inner work requires.',
+    ],
+    marquee: ['Listen', 'Slow down', 'Respect', 'Remember', 'Return'],
+    pillarsEyebrow: 'The experience',
+    pillarsTitle: 'Five threads of <em>one</em> journey',
+    pillars: [
+      { slug: 'the-retreat', scene: 'tambo', title: 'The Retreat', text: 'Private tambos, gardens and quiet spaces, built lightly into the forest.' },
+      { slug: 'ceremonies', scene: 'maloca', title: 'Our Ceremonies', text: 'Traditional ceremonies held with transparency, structure and care.' },
+      { slug: 'the-amazon', scene: 'river', title: 'The Amazon', text: 'One of the most biodiverse places on Earth, and our teacher.' },
+      { slug: 'the-journey', scene: 'mist', title: 'The Journey', text: 'From first conversation to integration, every step considered.' },
+      { slug: 'safety', scene: 'garden', title: 'Safety & Screening', text: 'Medical screening, clear contraindications and honest guidance.' },
+    ],
+    quote: '“The forest does not hurry, yet everything is accomplished.”',
+    quoteBy: 'A saying often shared at the retreat',
+    progEyebrow: 'Programmes',
+    progTitle: 'Choose the depth of your <em>dieta</em>',
+    progs: [
+      { days: '8', name: 'Introductory Retreat', text: 'Four ceremonies and a short plant dieta. A gentle, well-supported first encounter.' },
+      { days: '12', name: 'Plant Dieta Retreat', text: 'Six ceremonies and a dedicated master-plant dieta in a private tambo.' },
+      { days: '21', name: 'Extended Dieta', text: 'A long, traditional dieta for returning guests seeking deeper, quieter work.' },
+    ],
+    priceNote: 'Dates and pricing on application',
+    dayLabel: 'days',
+    filmEyebrow: 'Film',
+    filmTitle: 'See the place before you <em>arrive</em>',
+    filmText: 'Short documentaries and trailers filmed at the retreat: the land, the people and the daily rhythm of a dieta.',
+    filmCta: 'Watch the films',
+    ctaTitle: 'When you are ready, we will <em>listen</em> first.',
+    ctaText: 'Every stay begins with an application and a personal conversation with our team.',
+  },
+  es: {
+    title: 'Retiro de Dieta de Plantas en la Amazonía Peruana',
+    desc: 'Un retiro pequeño y cuidadosamente sostenido de ayahuasca y dieta de plantas en la Amazonía peruana. Ceremonias tradicionales, tambos privados y evaluación médica rigurosa.',
+    eyebrow: 'Retiro de dieta de plantas · Amazonía peruana',
+    hero: 'Vuelve a la inteligencia <em>silenciosa</em> del bosque',
+    heroSub: 'Un retiro pequeño y cuidadosamente sostenido para dietas tradicionales de plantas y ceremonias de ayahuasca, en lo profundo de la Amazonía peruana.',
+    explore: 'Explorar el retiro',
+    facts: ['Solo grupos pequeños', 'Dietas tradicionales de plantas', 'Evaluación médica para cada huésped', 'Tambos privados junto al río'],
+    philEyebrow: 'Nuestra filosofía',
+    philTitle: 'Aquí nada se <em>apresura.</em> Ni el bosque, ni la medicina, ni tú.',
+    phil: [
+      'Sacred Vine nació como un lugar de quietud: una reserva privada donde los ritmos de la selva marcan el paso de cada día, y donde las enseñanzas de las plantas amazónicas se abordan con paciencia, humildad y cuidado.',
+      'No prometemos transformaciones. Ofrecemos condiciones: un entorno protegido, facilitadores con experiencia dentro de una tradición viva, una preparación honesta, y el tiempo y el silencio que requiere el trabajo interior profundo.',
+    ],
+    marquee: ['Escuchar', 'Ir despacio', 'Respetar', 'Recordar', 'Volver'],
+    pillarsEyebrow: 'La experiencia',
+    pillarsTitle: 'Cinco hilos de <em>un</em> mismo viaje',
+    pillars: [
+      { slug: 'the-retreat', scene: 'tambo', title: 'El Retiro', text: 'Tambos privados, jardines y espacios de silencio, construidos con suavidad en el bosque.' },
+      { slug: 'ceremonies', scene: 'maloca', title: 'Nuestras Ceremonias', text: 'Ceremonias tradicionales sostenidas con transparencia, estructura y cuidado.' },
+      { slug: 'the-amazon', scene: 'river', title: 'La Amazonía', text: 'Uno de los lugares más biodiversos de la Tierra, y nuestra maestra.' },
+      { slug: 'the-journey', scene: 'mist', title: 'El Viaje', text: 'De la primera conversación a la integración, cada paso pensado.' },
+      { slug: 'safety', scene: 'garden', title: 'Seguridad y Evaluación', text: 'Evaluación médica, contraindicaciones claras y orientación honesta.' },
+    ],
+    quote: '“El bosque no se apresura, y sin embargo todo se cumple.”',
+    quoteBy: 'Un dicho que solemos compartir en el retiro',
+    progEyebrow: 'Programas',
+    progTitle: 'Elige la profundidad de tu <em>dieta</em>',
+    progs: [
+      { days: '8', name: 'Retiro Introductorio', text: 'Cuatro ceremonias y una dieta breve. Un primer encuentro suave y bien acompañado.' },
+      { days: '12', name: 'Retiro de Dieta de Plantas', text: 'Seis ceremonias y una dieta dedicada a una planta maestra en un tambo privado.' },
+      { days: '21', name: 'Dieta Extendida', text: 'Una dieta larga y tradicional para huéspedes que regresan en busca de un trabajo más profundo.' },
+    ],
+    priceNote: 'Fechas y precios bajo solicitud',
+    dayLabel: 'días',
+    filmEyebrow: 'Cine',
+    filmTitle: 'Conoce el lugar antes de <em>llegar</em>',
+    filmText: 'Documentales breves y tráilers filmados en el retiro: la tierra, las personas y el ritmo diario de una dieta.',
+    filmCta: 'Ver las películas',
+    ctaTitle: 'Cuando estés listo, primero te <em>escucharemos.</em>',
+    ctaText: 'Cada estadía comienza con una postulación y una conversación personal con nuestro equipo.',
+  },
+}[lang];
+---
+
+<Base lang={lang} title={copy.title} description={copy.desc}>
+  <!-- HERO: cinematic film slot -->
+  <section class="relative flex min-h-[100svh] items-end overflow-hidden">
+    <div class="absolute inset-0" data-hero-media>
+      {/* Swap for real footage: add video="/media/hero.mp4" poster="/media/hero.jpg" */}
+      <Scene name="dawn" seed={11} animate lang={lang} eager class="h-full w-full" />
+    </div>
+    <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/25 to-forest-950/40"></div>
+
+    <div class="container-x relative pt-40 pb-10 md:pb-14">
+      <p class="eyebrow mb-8 flex items-center gap-4 text-bone/80" data-hero-fade>
+        <span class="h-px w-10 bg-gold"></span>{copy.eyebrow}
+      </p>
+      <h1 class="max-w-[13ch] text-[length:var(--text-display)] leading-[0.92] text-balance" data-split data-split-hero set:html={copy.hero} />
+      <div class="mt-10 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+        <p class="max-w-md text-base leading-relaxed text-bone/75 md:text-lg" data-hero-fade>{copy.heroSub}</p>
+        <div class="flex flex-wrap gap-3" data-hero-fade>
+          <a href={href(lang, 'apply')} class="btn btn-gold" data-magnetic><span>{ui.applyLong}</span></a>
+          <a href={href(lang, 'the-retreat')} class="btn btn-ghost" data-magnetic><span>{copy.explore}</span></a>
+        </div>
+      </div>
+      <ul class="mt-14 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-bone/15 pt-6 text-[0.7rem] font-medium tracking-[0.18em] text-bone/60 uppercase md:grid-cols-4" data-hero-fade>
+        {copy.facts.map((f) => <li class="flex items-center gap-3"><span class="h-1 w-1 rounded-full bg-gold"></span>{f}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- PHILOSOPHY -->
+  <section class="relative py-28 md:py-44">
+    <div class="container-x grid gap-16 lg:grid-cols-12">
+      <SectionHead index="01" eyebrow={copy.philEyebrow} title={copy.philTitle} class="lg:col-span-7" />
+      <div class="prose-lux self-end lg:col-span-4 lg:col-start-9" data-reveal style="--d:.15s">
+        {copy.phil.map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+    <div class="container-x mt-20 grid grid-cols-12 gap-4 md:mt-32 md:gap-6">
+      <div class="col-span-12 aspect-[4/5] overflow-hidden md:col-span-5 md:mt-40" data-mask>
+        <div class="h-full"><Scene name="canopy" seed={5} lang={lang} class="h-full w-full" /></div>
+      </div>
+      <div class="col-span-12 aspect-[16/11] overflow-hidden md:col-span-7" data-mask>
+        <div class="h-full"><Scene name="mist" seed={8} lang={lang} class="h-full w-full" /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <section class="overflow-hidden border-y border-bone/10 py-8 md:py-12" aria-hidden="true" data-pagefind-ignore>
+    <div class="marquee flex w-max">
+      {[0, 1].map(() => (
+        <div class="flex shrink-0 items-center">
+          {[...copy.marquee, ...copy.marquee].map((w) => (
+            <span class="flex items-center font-display text-6xl whitespace-nowrap text-bone/90 italic md:text-8xl">
+              {w}<span class="mx-10 inline-block h-2.5 w-2.5 rounded-full bg-gold/70 md:mx-16"></span>
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- PILLARS: horizontal scroll on desktop -->
+  <section class="relative overflow-hidden py-28 lg:flex lg:h-[100svh] lg:items-center lg:py-0" data-hscroll>
+    <div class="flex flex-col gap-12 lg:flex-row lg:items-center lg:gap-16 lg:pl-[clamp(1.25rem,4.5vw,4.5rem)]" data-hscroll-track>
+      <SectionHead index="02" eyebrow={copy.pillarsEyebrow} title={copy.pillarsTitle} class="container-x shrink-0 lg:w-[30vw] lg:max-w-none lg:px-0" />
+      <div class="container-x grid gap-10 sm:grid-cols-2 lg:flex lg:w-auto lg:max-w-none lg:gap-8 lg:px-0 lg:pr-[10vw]">
+        {copy.pillars.map((p, i) => (
+          <a href={href(lang, p.slug)} class="group block shrink-0 lg:w-[30vw] lg:max-w-[460px]" data-cursor={ui.discover}>
+            <div class="relative aspect-[3/4] overflow-hidden">
+              <div class="h-full transition-transform duration-[1.6s] ease-[var(--ease-silk)] group-hover:scale-[1.06]">
+                <Scene name={p.scene as SceneName} seed={20 + i} lang={lang} class="h-full w-full" />
+              </div>
+              <span data-pagefind-ignore class="index-num absolute top-5 left-5 text-bone">{String(i + 1).padStart(2, '0')}</span>
+            </div>
+            <h3 class="mt-6 font-display text-4xl transition duration-700 group-hover:italic">{p.title}</h3>
+            <p class="mt-3 max-w-sm text-sm leading-relaxed text-bone/65">{p.text}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- IMMERSIVE QUOTE -->
+  <section class="relative flex min-h-[100svh] items-center overflow-hidden">
+    <div class="absolute inset-[-15%_0]" data-parallax="0.25">
+      <Scene name="river" seed={14} lang={lang} class="h-full w-full" />
+    </div>
+    <div class="absolute inset-0 bg-forest-950/45"></div>
+    <div class="container-x relative text-center">
+      <p class="mx-auto max-w-5xl font-display text-[length:var(--text-headline)] leading-[1.02] text-balance italic" data-split>{copy.quote}</p>
+      <p class="eyebrow mt-10 text-bone/60" data-reveal>{copy.quoteBy}</p>
+    </div>
+  </section>
+
+  <!-- PROGRAMMES -->
+  <section class="bg-bone py-28 text-ink md:py-40">
+    <div class="container-x">
+      <div class="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+        <SectionHead index="03" eyebrow={copy.progEyebrow} title={copy.progTitle} tone="dark" class="max-w-3xl" />
+        <p class="eyebrow text-clay" data-reveal>{copy.priceNote}</p>
+      </div>
+      <div class="mt-16 grid border-t border-ink/15 md:mt-24 md:grid-cols-3">
+        {copy.progs.map((p, i) => (
+          <a href={href(lang, 'the-retreat') + '#programmes'} class="group relative border-b border-ink/15 py-10 md:border-r md:border-b-0 md:px-10 md:py-14 md:first:pl-0 md:last:border-r-0" data-reveal style={`--d:${i * 0.1}s`}>
+            <p data-pagefind-ignore class="font-display text-[7rem] leading-none text-clay/90 transition duration-700 group-hover:italic md:text-[9rem]">{p.days}</p>
+            <p class="eyebrow mt-2 text-ink/50">{copy.dayLabel}</p>
+            <h3 class="mt-8 font-display text-3xl md:text-4xl">{p.name}</h3>
+            <p class="mt-4 max-w-xs leading-relaxed text-ink/65">{p.text}</p>
+            <span class="eyebrow mt-8 inline-flex items-center gap-3 text-ink/80">
+              {ui.readMore}
+              <span class="inline-block transition-transform duration-500 group-hover:translate-x-2">→</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FILM TEASER -->
+  <section class="py-28 md:py-44">
+    <div class="container-x grid items-center gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <SectionHead index="04" eyebrow={copy.filmEyebrow} title={copy.filmTitle} />
+        <p class="mt-8 max-w-sm leading-relaxed text-bone/70" data-reveal>{copy.filmText}</p>
+        <a href={href(lang, 'films')} class="btn btn-ghost mt-10" data-magnetic data-reveal><span>{copy.filmCta}</span></a>
+      </div>
+      <a href={href(lang, 'films')} class="group relative block aspect-video overflow-hidden lg:col-span-8" data-cursor={ui.play} data-mask>
+        <div class="h-full transition-transform duration-[1.6s] ease-[var(--ease-silk)] group-hover:scale-105">
+          <Scene name="night" seed={3} animate lang={lang} class="h-full w-full" />
+        </div>
+        <span class="absolute inset-0 flex items-center justify-center">
+          <span class="flex h-24 w-24 items-center justify-center rounded-full border border-bone/50 backdrop-blur-sm transition duration-700 group-hover:scale-110 group-hover:bg-bone group-hover:text-ink md:h-32 md:w-32">
+            <svg width="22" height="26" viewBox="0 0 22 26" fill="currentColor" aria-hidden="true"><path d="M0 0v26l22-13z"></path></svg>
+          </span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <CtaBand lang={lang} title={copy.ctaTitle} text={copy.ctaText} />
+</Base>
+
+<style>
+  .marquee {
+    animation: marquee 48s linear infinite;
+  }
+</style>

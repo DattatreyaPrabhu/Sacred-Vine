@@ -1,0 +1,19 @@
+---
+import type { Lang } from '../config';
+import { href, t } from '../i18n/ui';
+interface Props { lang: Lang; title: string; text?: string }
+const { lang, title, text } = Astro.props;
+const ui = t(lang);
+---
+<section class="bg-sand text-ink">
+  <div class="container-x grid items-end gap-10 py-24 md:py-32 lg:grid-cols-12">
+    <h2 class="text-[length:var(--text-headline)] text-balance lg:col-span-8" data-split set:html={title} />
+    <div class="lg:col-span-4" data-reveal>
+      {text && <p class="mb-8 max-w-sm leading-relaxed text-ink/70">{text}</p>}
+      <div class="flex flex-wrap gap-3">
+        <a href={href(lang, 'apply')} class="btn btn-dark" data-magnetic><span>{ui.applyLong}</span></a>
+        <a href={href(lang, 'contact')} class="btn btn-ghost hover:!text-ink" data-magnetic><span>{ui.enquire}</span></a>
+      </div>
+    </div>
+  </div>
+</section>

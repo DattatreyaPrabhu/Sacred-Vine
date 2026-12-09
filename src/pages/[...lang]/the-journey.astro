@@ -1,0 +1,146 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Scene from '../../components/Scene.astro';
+import NextChapter from '../../components/NextChapter.astro';
+import { langPaths } from '../../i18n/ui';
+import type { Lang } from '../../config';
+import type { SceneName } from '../../lib/scene';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+
+const c = {
+  en: {
+    title: 'The Journey',
+    desc: 'Your journey with Sacred Vine: application and preparation, arrival in the Amazon, your stay and dieta, departure and integration.',
+    eyebrow: 'The journey',
+    hero: 'Every step, <em>considered</em>',
+    lede: 'From your first message to the weeks after you return home, we walk with you. This is how a journey with Sacred Vine unfolds.',
+    stagesEyebrow: 'Four chapters',
+    stagesTitle: 'Your journey, from first <em>word</em> to return',
+    stages: [
+      {
+        k: 'Preparation', s: 'mist',
+        h: 'Weeks before',
+        items: ['Application and medical screening', 'A personal call with our team', 'Preparation guide, pre-retreat diet and packing list', 'Medication guidance coordinated with your own doctor', 'Travel planning support'],
+      },
+      {
+        k: 'Arrival', s: 'dawn',
+        h: 'Day one',
+        items: ['Met at the airport by our team', 'Road and river transfer to the reserve', 'Welcome, orientation and safety briefing', 'Settling into your tambo', 'Final health check with our team'],
+      },
+      {
+        k: 'The stay', s: 'tambo',
+        h: 'Your days in the forest',
+        items: ['Ceremonies in the maloca', 'Your plant dieta in quiet solitude', 'Flower baths and plant baths', 'Integration circles and one-to-one sessions', 'Rest, nature walks and time by the river'],
+      },
+      {
+        k: 'Departure', s: 'river',
+        h: 'Return & integration',
+        items: ['Closing of your dieta', 'Post-dieta guidance for the weeks ahead', 'Transfer back to the airport', 'Integration calls after you return home', 'Ongoing community and support'],
+      },
+    ],
+    dayEyebrow: 'A day in dieta',
+    dayTitle: 'The <em>rhythm</em> of the forest',
+    day: [
+      { t: '06:00', d: 'Wake with the birds. Quiet time in your tambo.' },
+      { t: '07:30', d: 'Your master-plant preparation, followed by a simple dieta breakfast.' },
+      { t: '10:00', d: 'Rest, journaling, or a one-to-one check-in with a facilitator.' },
+      { t: '13:00', d: 'Dieta lunch, delivered to your tambo.' },
+      { t: '16:00', d: 'Flower bath or quiet walk in the forest.' },
+      { t: '19:30', d: 'Ceremony nights in the maloca, or rest under the sounds of the forest.' },
+    ],
+    dayNote: 'An illustrative schedule. Each retreat follows the guidance of the curandero.',
+  },
+  es: {
+    title: 'El Viaje',
+    desc: 'Tu viaje con Sacred Vine: postulación y preparación, llegada a la Amazonía, tu estadía y dieta, partida e integración.',
+    eyebrow: 'El viaje',
+    hero: 'Cada paso, <em>pensado</em>',
+    lede: 'Desde tu primer mensaje hasta las semanas posteriores a tu regreso, te acompañamos. Así se desarrolla un viaje con Sacred Vine.',
+    stagesEyebrow: 'Cuatro capítulos',
+    stagesTitle: 'Tu viaje, de la primera <em>palabra</em> al regreso',
+    stages: [
+      {
+        k: 'Preparación', s: 'mist',
+        h: 'Semanas antes',
+        items: ['Postulación y evaluación médica', 'Una llamada personal con nuestro equipo', 'Guía de preparación, dieta previa y lista de equipaje', 'Orientación sobre medicamentos coordinada con tu médico', 'Apoyo para planificar el viaje'],
+      },
+      {
+        k: 'Llegada', s: 'dawn',
+        h: 'Primer día',
+        items: ['Recepción en el aeropuerto por nuestro equipo', 'Traslado por carretera y río a la reserva', 'Bienvenida, orientación y charla de seguridad', 'Instalación en tu tambo', 'Control de salud final con nuestro equipo'],
+      },
+      {
+        k: 'La estadía', s: 'tambo',
+        h: 'Tus días en el bosque',
+        items: ['Ceremonias en la maloca', 'Tu dieta de plantas en silencio y soledad', 'Baños de flores y de plantas', 'Círculos de integración y sesiones individuales', 'Descanso, caminatas y tiempo junto al río'],
+      },
+      {
+        k: 'Partida', s: 'river',
+        h: 'Regreso e integración',
+        items: ['Cierre de tu dieta', 'Orientación post-dieta para las semanas siguientes', 'Traslado de regreso al aeropuerto', 'Llamadas de integración tras volver a casa', 'Comunidad y apoyo continuos'],
+      },
+    ],
+    dayEyebrow: 'Un día en dieta',
+    dayTitle: 'El <em>ritmo</em> del bosque',
+    day: [
+      { t: '06:00', d: 'Despertar con las aves. Tiempo de silencio en tu tambo.' },
+      { t: '07:30', d: 'La preparación de tu planta maestra, seguida de un desayuno sencillo de dieta.' },
+      { t: '10:00', d: 'Descanso, escritura o un encuentro individual con un facilitador.' },
+      { t: '13:00', d: 'Almuerzo de dieta, llevado a tu tambo.' },
+      { t: '16:00', d: 'Baño de flores o caminata tranquila por el bosque.' },
+      { t: '19:30', d: 'Noches de ceremonia en la maloca, o descanso bajo los sonidos del bosque.' },
+    ],
+    dayNote: 'Un horario ilustrativo. Cada retiro sigue la guía del curandero.',
+  },
+}[lang];
+---
+
+<Base lang={lang} title={c.title} description={c.desc}>
+  <PageHero lang={lang} scene="dawn" seed={4} index="V" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
+
+  <section class="py-28 md:py-44">
+    <div class="container-x">
+      <SectionHead index="01" eyebrow={c.stagesEyebrow} title={c.stagesTitle} class="max-w-4xl" />
+      <div class="mt-20 space-y-28 md:mt-28 md:space-y-44">
+        {c.stages.map((s, i) => (
+          <article class="grid items-center gap-10 lg:grid-cols-12">
+            <div class:list={['relative aspect-[4/3] overflow-hidden lg:col-span-7', i % 2 === 1 && 'lg:order-2 lg:col-start-6']} data-mask>
+              <div class="h-full"><Scene name={s.s as SceneName} seed={i + 50} lang={lang} class="h-full w-full" /></div>
+            </div>
+            <div class:list={['lg:col-span-4', i % 2 === 1 ? 'lg:order-1 lg:col-start-1' : 'lg:col-start-9']}>
+              <p data-pagefind-ignore class="font-display text-[7rem] leading-none text-gold/25 italic md:text-[10rem]" data-reveal>0{i + 1}</p>
+              <p class="eyebrow -mt-4 text-gold" data-reveal>{s.h}</p>
+              <h3 class="mt-4 text-[length:var(--text-title)]" data-split>{s.k}</h3>
+              <ul class="mt-8 border-t border-bone/10" data-reveal>
+                {s.items.map((it) => <li class="border-b border-bone/10 py-3.5 text-[0.95rem] text-bone/75">{it}</li>)}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-bone py-28 text-ink md:py-44">
+    <div class="container-x grid gap-16 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <SectionHead index="02" eyebrow={c.dayEyebrow} title={c.dayTitle} tone="dark" />
+        <p class="mt-8 text-sm text-ink/55" data-reveal>{c.dayNote}</p>
+      </div>
+      <ol class="lg:col-span-7 lg:col-start-6">
+        {c.day.map((d, i) => (
+          <li class="grid grid-cols-[6rem_1fr] gap-6 border-b border-ink/15 py-7 first:pt-0 md:grid-cols-[9rem_1fr]" data-reveal style={`--d:${i * 0.05}s`}>
+            <span class="font-display text-3xl text-clay md:text-4xl">{d.t}</span>
+            <span class="font-display text-2xl leading-snug">{d.d}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <NextChapter lang={lang} slug="safety" scene="garden" seed={2} />
+</Base>

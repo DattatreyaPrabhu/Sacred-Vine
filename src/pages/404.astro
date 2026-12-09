@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Scene from '../components/Scene.astro';
+---
+<Base lang="en" title="Page not found" description="This page could not be found.">
+  <section class="relative flex min-h-[100svh] items-center overflow-hidden" data-pagefind-ignore="all">
+    <div class="absolute inset-0"><Scene name="night" seed={4} animate label={false} class="h-full w-full" /></div>
+    <div class="absolute inset-0 bg-forest-950/50"></div>
+    <div class="container-x relative text-center">
+      <p class="eyebrow text-gold">404</p>
+      <h1 class="mx-auto mt-6 max-w-[14ch] text-[length:var(--text-headline)]">This path has returned to the <em>forest</em></h1>
+      <p class="mx-auto mt-6 max-w-md text-bone/70">The page you were looking for doesn’t exist. / La página que buscas no existe.</p>
+      <div class="mt-10 flex justify-center gap-3">
+        <a href="/" class="btn btn-gold"><span>Home</span></a>
+        <a href="/es" class="btn btn-ghost"><span>Inicio</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

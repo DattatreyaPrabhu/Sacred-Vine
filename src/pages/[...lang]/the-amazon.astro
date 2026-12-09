@@ -1,0 +1,194 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Scene from '../../components/Scene.astro';
+import NextChapter from '../../components/NextChapter.astro';
+import { langPaths } from '../../i18n/ui';
+import type { Lang } from '../../config';
+import type { SceneName } from '../../lib/scene';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+
+const c = {
+  en: {
+    title: 'The Amazon',
+    desc: 'The Peruvian Amazon: the rainforest, river and environment surrounding the Sacred Vine retreat, and what to expect during your stay.',
+    eyebrow: 'The Amazon',
+    hero: 'Where the forest is the <em>first</em> teacher',
+    lede: 'More than half of Peru is covered by Amazon rainforest. Our reserve sits within it: river, old trees and an extraordinary web of life.',
+    locEyebrow: 'Location',
+    locTitle: 'Remote enough for <em>silence,</em> close enough for care',
+    loc: [
+      'The retreat lies in a private reserve in the Peruvian Amazon. [Exact region, nearest city and travel times to be confirmed.] It is reached by a short domestic flight from Lima, followed by a road and river transfer arranged by our team.',
+      'Its remoteness is intentional: no traffic, no neighbours, no noise but the forest. Medical facilities are within reach, and our emergency procedures are explained before arrival.',
+    ],
+    route: [
+      { k: '01', t: 'Lima', d: 'International arrival' },
+      { k: '02', t: '[Nearest city]', d: 'Domestic flight · to be confirmed' },
+      { k: '03', t: 'Sacred Vine', d: 'Road & river transfer · to be confirmed' },
+    ],
+    lifeEyebrow: 'The living forest',
+    lifeTitle: 'A web of life <em>beyond</em> counting',
+    life: [
+      { s: 'canopy', t: 'The canopy', d: 'Giant trees rise above the forest, home to macaws, toucans, monkeys and countless epiphytes.' },
+      { s: 'river', t: 'The river', d: 'Amazon waters carry life through the forest: fish, birds and, in many rivers, the pink river dolphin.' },
+      { s: 'night', t: 'The night', d: 'After dark, the forest becomes a chorus of frogs, insects and owls, with fireflies between the trees.' },
+    ],
+    climateEyebrow: 'Climate & seasons',
+    climateTitle: 'Warm, humid and <em>alive</em> all year',
+    climate: [
+      { k: 'Temperature', v: 'Usually around 25–33 °C by day, with cooler nights' },
+      { k: 'Rainy season', v: 'Roughly November to April: heavy showers, high rivers, lush forest' },
+      { k: 'Drier season', v: 'Roughly May to October: more sun, lower rivers, sandy beaches' },
+      { k: 'Humidity', v: 'High year-round. Light, breathable clothing is essential' },
+    ],
+    stayEyebrow: 'Your stay',
+    stayTitle: 'Living <em>with</em> the forest',
+    stay: [
+      'Life at the retreat follows the light. Days begin early with birdsong and end soon after dark. Electricity is limited and phone signal may be weak or absent, which most guests come to welcome.',
+      'Expect insects, rain and heat: they are part of the forest. We provide mosquito nets, filtered water and everything you need for comfort, and send a full packing list once your place is confirmed.',
+    ],
+    careEyebrow: 'Care for the land',
+    care: 'We build with local materials and craftspeople, keep our footprint small and protect the forest within our reserve. [Specific conservation and community initiatives to be confirmed.]',
+  },
+  es: {
+    title: 'La Amazonía',
+    desc: 'La Amazonía peruana: la selva, el río y el entorno que rodean el retiro Sacred Vine, y qué esperar de tu estadía.',
+    eyebrow: 'La Amazonía',
+    hero: 'Donde el bosque es el <em>primer</em> maestro',
+    lede: 'Más de la mitad del Perú está cubierta por selva amazónica. Nuestra reserva se encuentra en ella: río, árboles antiguos y una extraordinaria red de vida.',
+    locEyebrow: 'Ubicación',
+    locTitle: 'Lo bastante remoto para el <em>silencio,</em> lo bastante cerca para el cuidado',
+    loc: [
+      'El retiro se encuentra en una reserva privada de la Amazonía peruana. [Región exacta, ciudad más cercana y tiempos de viaje por confirmar.] Se llega con un vuelo nacional corto desde Lima, seguido de un traslado por carretera y río organizado por nuestro equipo.',
+      'Su lejanía es intencional: sin tráfico, sin vecinos, sin más ruido que el del bosque. Hay centros médicos a nuestro alcance, y nuestros protocolos de emergencia se explican antes de la llegada.',
+    ],
+    route: [
+      { k: '01', t: 'Lima', d: 'Llegada internacional' },
+      { k: '02', t: '[Ciudad más cercana]', d: 'Vuelo nacional · por confirmar' },
+      { k: '03', t: 'Sacred Vine', d: 'Traslado por carretera y río · por confirmar' },
+    ],
+    lifeEyebrow: 'El bosque vivo',
+    lifeTitle: 'Una red de vida <em>incontable</em>',
+    life: [
+      { s: 'canopy', t: 'El dosel', d: 'Árboles gigantes se elevan sobre el bosque, hogar de guacamayos, tucanes, monos e innumerables epífitas.' },
+      { s: 'river', t: 'El río', d: 'Las aguas amazónicas llevan la vida a través del bosque: peces, aves y, en muchos ríos, el delfín rosado.' },
+      { s: 'night', t: 'La noche', d: 'Al oscurecer, el bosque se convierte en un coro de ranas, insectos y búhos, con luciérnagas entre los árboles.' },
+    ],
+    climateEyebrow: 'Clima y estaciones',
+    climateTitle: 'Cálido, húmedo y <em>vivo</em> todo el año',
+    climate: [
+      { k: 'Temperatura', v: 'Normalmente entre 25 y 33 °C de día, con noches más frescas' },
+      { k: 'Temporada de lluvias', v: 'Aproximadamente de noviembre a abril: lluvias intensas, ríos altos, bosque exuberante' },
+      { k: 'Temporada seca', v: 'Aproximadamente de mayo a octubre: más sol, ríos bajos, playas de arena' },
+      { k: 'Humedad', v: 'Alta todo el año. La ropa ligera y transpirable es esencial' },
+    ],
+    stayEyebrow: 'Tu estadía',
+    stayTitle: 'Vivir <em>con</em> el bosque',
+    stay: [
+      'La vida en el retiro sigue la luz. Los días empiezan temprano con el canto de las aves y terminan poco después del anochecer. La electricidad es limitada y la señal telefónica puede ser débil o inexistente, algo que la mayoría de los huéspedes termina agradeciendo.',
+      'Espera insectos, lluvia y calor: son parte del bosque. Proporcionamos mosquiteros, agua filtrada y todo lo necesario para tu comodidad, y enviamos una lista completa de equipaje cuando tu lugar esté confirmado.',
+    ],
+    careEyebrow: 'Cuidado de la tierra',
+    care: 'Construimos con materiales y artesanos locales, mantenemos una huella pequeña y protegemos el bosque dentro de nuestra reserva. [Iniciativas específicas de conservación y comunidad por confirmar.]',
+  },
+}[lang];
+---
+
+<Base lang={lang} title={c.title} description={c.desc}>
+  <PageHero lang={lang} scene="river" seed={9} index="IV" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} size="full" />
+
+  <section class="py-28 md:py-44">
+    <div class="container-x grid gap-16 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <SectionHead index="01" eyebrow={c.locEyebrow} title={c.locTitle} />
+        <div class="prose-lux mt-10" data-reveal>{c.loc.map((p) => <p>{p}</p>)}</div>
+      </div>
+      <div class="lg:col-span-6 lg:col-start-7" data-reveal>
+        <div class="relative aspect-square overflow-hidden rounded-sm bg-forest-900">
+          <svg class="absolute inset-0 h-full w-full" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+            {Array.from({ length: 14 }, (_, i) => (
+              <ellipse cx="330" cy="300" rx={40 + i * 26} ry={30 + i * 21} stroke="#c8a56b" stroke-opacity={0.05 + (i % 3) * 0.02} transform={`rotate(${-18 + i * 2} 330 300)`} />
+            ))}
+            <path d="M-20 420 C80 380 120 460 200 420 S300 300 360 330 S460 420 520 360 S600 260 640 280" stroke="#93a593" stroke-opacity="0.5" stroke-width="3" />
+            <path d="M120 -20 C160 80 120 160 200 220 S260 300 360 330" stroke="#93a593" stroke-opacity="0.3" stroke-width="1.5" />
+            <path d="M450 -20 C430 80 480 160 440 240 S420 320 460 380" stroke="#93a593" stroke-opacity="0.25" stroke-width="1.2" />
+            <circle cx="360" cy="330" r="46" fill="#c8a56b" fill-opacity="0.08" class="map-pulse" />
+            <circle cx="360" cy="330" r="7" fill="#c8a56b" />
+          </svg>
+          <div class="absolute top-[calc(55%-14px)] left-[calc(60%+22px)]">
+            <p class="font-display text-2xl">Sacred Vine</p>
+            <p class="eyebrow mt-1 text-bone/50">[Coordinates TBC]</p>
+          </div>
+          <span class="absolute bottom-3 left-3 rounded-full border border-white/15 bg-black/25 px-3 py-1 text-[0.6rem] tracking-[0.2em] text-white/70 uppercase">{lang === 'es' ? 'Mapa ilustrativo' : 'Illustrative map'}</span>
+        </div>
+        <ol class="mt-8 grid gap-6 sm:grid-cols-3">
+          {c.route.map((r) => (
+            <li class="border-t border-bone/15 pt-5">
+              <span data-pagefind-ignore class="index-num text-gold">{r.k}</span>
+              <p class="mt-2 font-display text-2xl">{r.t}</p>
+              <p class="mt-1 text-sm text-bone/55">{r.d}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-forest-900 py-28 md:py-44">
+    <div class="container-x">
+      <SectionHead index="02" eyebrow={c.lifeEyebrow} title={c.lifeTitle} class="max-w-3xl" />
+      <div class="mt-16 grid gap-10 md:grid-cols-3">
+        {c.life.map((l, i) => (
+          <article class:list={['group', i === 1 && 'md:mt-24']} data-reveal style={`--d:${i * 0.1}s`}>
+            <div class="aspect-[3/4] overflow-hidden"><div class="h-full transition-transform duration-[1.6s] ease-[var(--ease-silk)] group-hover:scale-105"><Scene name={l.s as SceneName} seed={i + 40} lang={lang} class="h-full w-full" /></div></div>
+            <h3 class="mt-6 font-display text-4xl">{l.t}</h3>
+            <p class="mt-3 leading-relaxed text-bone/70">{l.d}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-28 md:py-44">
+    <div class="container-x grid gap-16 lg:grid-cols-12">
+      <SectionHead index="03" eyebrow={c.climateEyebrow} title={c.climateTitle} class="lg:col-span-5" />
+      <dl class="lg:col-span-6 lg:col-start-7">
+        {c.climate.map((x, i) => (
+          <div class="grid gap-2 border-b border-bone/10 py-7 first:pt-0 sm:grid-cols-3" data-reveal style={`--d:${i * 0.06}s`}>
+            <dt class="eyebrow pt-2 text-gold/80">{x.k}</dt>
+            <dd class="font-display text-2xl leading-snug sm:col-span-2">{x.v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="relative flex min-h-[100svh] items-center overflow-hidden">
+    <div class="absolute inset-[-20%_0]" data-parallax="0.3"><Scene name="mist" seed={3} lang={lang} class="h-full w-full" /></div>
+    <div class="absolute inset-0 bg-forest-950/55"></div>
+    <div class="container-x relative grid gap-12 py-28 lg:grid-cols-12">
+      <SectionHead index="04" eyebrow={c.stayEyebrow} title={c.stayTitle} class="lg:col-span-5" />
+      <div class="prose-lux lg:col-span-5 lg:col-start-8" data-reveal>
+        {c.stay.map((p) => <p class="!opacity-90">{p}</p>)}
+        <p class="eyebrow !mt-12 text-gold">{c.careEyebrow}</p>
+        <p class="!mt-4 !opacity-90">{c.care}</p>
+      </div>
+    </div>
+  </section>
+
+  <NextChapter lang={lang} slug="the-journey" scene="dawn" seed={6} />
+</Base>
+
+<style>
+  .map-pulse {
+    transform-origin: 360px 330px;
+    animation: map-pulse 3.5s ease-out infinite;
+  }
+  @keyframes map-pulse {
+    0% { transform: scale(0.3); opacity: 1; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+</style>

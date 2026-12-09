@@ -7,12 +7,12 @@ A website for a Peru ayahuasca plant dieta healing retreat ("Sacred Vine").
 Goal: a high-end, calm, premium site with excellent UI/UX that builds trust with prospective guests.
 
 ## Setup status (as of 2026-12-09)
-- GitHub repo: DattatreyaPrabhu/Sacred-Vine (public, currently empty apart from this file).
+- GitHub repo: DattatreyaPrabhu/Sacred-Vine (public).
 - Netlify: the owner has connected this repo to a Netlify site. Every push to the main branch should auto-deploy.
 - Claude GitHub App was installed on the owner's account so Claude can push.
 - A throwaway dummy index.html was shown in chat only. It was never committed. Ignore it.
 
-## Proposed tech (not yet confirmed by the owner)
+## Tech (confirmed by the owner)
 - Astro + Tailwind CSS (fast, SEO-friendly, deploys on Netlify with no extra config)
 - GSAP + smooth scrolling for slow, contemplative motion
 - Netlify Forms for enquiry/application forms (no backend needed)
@@ -23,8 +23,13 @@ Goal: a high-end, calm, premium site with excellent UI/UX that builds trust with
 - Large Peruvian jungle photography, elegant serif headings with a clean sans body
 - Mobile-first, accessible, fast (target Lighthouse 90+)
 
-## Planned pages
-Home, The Dieta, Retreat Dates and Pricing, Your Journey, Safety and Screening, FAQ, Apply
+## Pages (built)
+Home, Our Story, The Retreat, Our Ceremonies, The Amazon, The Journey, Safety & Screening,
+Gallery, Films, FAQ, Contact, Apply. English at /slug, Spanish at /es/slug.
+Also: floating WhatsApp button, Pagefind search, Netlify Forms (application, enquiry).
+Style brief: world-class luxury eco retreat + award-winning creative agency; cinematic video,
+refined typography, sophisticated motion, elegant page transitions, excellent mobile.
+See README.md for structure and how to swap placeholder media.
 
 ## Content notes
 - Include a clear medical screening and safety page. Ayahuasca interacts dangerously with some medications (e.g. SSRIs, MAOI-related drugs). Do not make medical or healing-outcome claims. Describe the experience and the retreat's approach honestly.
@@ -37,6 +42,6 @@ Home, The Dieta, Retreat Dates and Pricing, Your Journey, Safety and Screening, 
 4. Photos and logo (use clearly marked placeholders until supplied)
 
 ## Next steps
-1. Confirm the tech stack with the owner.
-2. Scaffold the project, commit to main, and confirm Netlify deploys it.
-3. Build pages with placeholder content, then replace with real content.
+1. Confirm Netlify deploys from main and enable Forms detection.
+2. Replace placeholders (search the code for "[" brackets, "TODO" and "Placeholder").
+3. Programme lengths and ceremony counts (8/12/21 days) are illustrative and need owner confirmation.

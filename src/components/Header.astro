@@ -1,0 +1,199 @@
+---
+import { SITE, type Lang } from '../config';
+import { href, nav, slugFromPath, t } from '../i18n/ui';
+import Logo from './Logo.astro';
+import Scene from './Scene.astro';
+import type { SceneName } from '../lib/scene';
+
+interface Props {
+  lang: Lang;
+  tone: 'light' | 'dark';
+}
+const { lang, tone } = Astro.props;
+const ui = t(lang);
+const slug = slugFromPath(Astro.url.pathname);
+const other: Lang = lang === 'en' ? 'es' : 'en';
+const previews: SceneName[] = ['dawn', 'tambo', 'garden', 'maloca', 'river', 'mist', 'leaf', 'canopy', 'night', 'fire', 'mist'];
+---
+
+<header
+  id="site-header"
+  data-tone={tone}
+  class="group/h fixed inset-x-0 top-0 z-50 transition-[transform,background-color,color] duration-700 ease-[var(--ease-silk)]"
+>
+  <div class="container-x flex h-20 items-center justify-between md:h-24">
+    <a href={href(lang)} class="relative z-10 flex items-center gap-3" aria-label={`${SITE.name} — ${nav[0][lang]}`}>
+      <Logo class="h-9 w-9" />
+      <span class="font-display text-[1.6rem] leading-none tracking-[0.01em]">Sacred&nbsp;Vine</span>
+    </a>
+
+    <div class="flex items-center gap-2 sm:gap-4">
+      <nav class="mr-2 hidden items-center gap-7 xl:flex" aria-label="Primary">
+        {
+          nav.slice(1, 6).map((n) => (
+            <a href={href(lang, n.slug)} class="link-line text-[0.7rem] font-medium tracking-[0.2em] uppercase" aria-current={slug === n.slug ? 'page' : undefined}>
+              {n[lang]}
+            </a>
+          ))
+        }
+      </nav>
+
+      <a
+        href={href(other, slug)}
+        hreflang={other}
+        lang={other}
+        class="hidden h-10 items-center rounded-full px-3 text-[0.68rem] font-semibold tracking-[0.2em] uppercase opacity-80 transition hover:opacity-100 sm:inline-flex"
+        aria-label={`${ui.language}: ${other === 'es' ? 'Español' : 'English'}`}
+        data-lang-switch
+      >
+        <span class:list={[lang === 'en' ? 'opacity-100' : 'opacity-40']}>EN</span>
+        <span class="mx-1.5 opacity-30">/</span>
+        <span class:list={[lang === 'es' ? 'opacity-100' : 'opacity-40']}>ES</span>
+      </a>
+
+      <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-current/20 transition hover:border-current/60" aria-label={ui.search} data-search-open>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+      </button>
+
+      <a href={href(lang, 'apply')} class="btn btn-gold hidden !px-6 !py-3.5 sm:inline-flex" data-magnetic>
+        <span>{ui.apply}</span>
+      </a>
+
+      <button
+        type="button"
+        class="menu-btn relative inline-flex h-11 items-center gap-3 rounded-full border border-current/20 pr-4 pl-4 transition hover:border-current/60"
+        aria-expanded="false"
+        aria-controls="menu"
+        data-menu-toggle
+      >
+        <span class="menu-icon relative block h-2.5 w-6" aria-hidden="true">
+          <span class="absolute top-0 left-0 h-px w-full bg-current transition duration-500"></span>
+          <span class="absolute bottom-0 left-0 h-px w-2/3 bg-current transition-all duration-500"></span>
+        </span>
+        <span class="hidden text-[0.68rem] font-semibold tracking-[0.2em] uppercase md:inline">
+          <span class="menu-open-label">{ui.menu}</span><span class="menu-close-label hidden">{ui.close}</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="menu" class="menu fixed inset-0 z-40 bg-forest-950 text-bone" aria-hidden="true" data-pagefind-ignore>
+  <div class="absolute inset-0 hidden lg:left-[58%] lg:block" aria-hidden="true">
+    {
+      previews.map((s, i) => (
+        <div class="menu-preview absolute inset-0" data-preview={i}>
+          <Scene name={s} seed={i + 3} lang={lang} label={false} class="h-full w-full" />
+        </div>
+      ))
+    }
+    <div class="absolute inset-0 bg-gradient-to-r from-forest-950 via-forest-950/20 to-transparent"></div>
+  </div>
+
+  <div class="container-x relative flex h-full flex-col justify-between pt-24 pb-6 md:pt-32 md:pb-8">
+    <nav aria-label="Menu" class="overflow-y-auto">
+      <ol class="grid">
+        {
+          nav.map((n, i) => (
+            <li class="menu-item overflow-hidden" style={`--n:${i}`}>
+              <a
+                href={href(lang, n.slug)}
+                class="group flex items-baseline gap-5 py-[0.2vh] md:py-0.5"
+                data-preview-target={i}
+                aria-current={slug === n.slug ? 'page' : undefined}
+              >
+                <span class="index-num w-8 text-gold">{String(i + 1).padStart(2, '0')}</span>
+                <span class="font-display text-[min(2.3rem,4.4vh)] leading-[1.12] transition duration-700 ease-[var(--ease-silk)] group-hover:translate-x-3 group-hover:italic group-hover:text-gold-soft group-aria-[current=page]:italic sm:text-5xl lg:text-[min(3.6rem,6.4vh)]">
+                  {n[lang]}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="menu-foot mt-6 grid grid-cols-2 gap-6 border-t border-bone/10 pt-5 text-sm sm:grid-cols-3 lg:max-w-[52%]">
+      <div class="hidden sm:block">
+        <p class="eyebrow mb-1.5 text-bone/40">{ui.footerContact}</p>
+        <a class="link-line" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </div>
+      <div>
+        <p class="eyebrow mb-1.5 text-bone/40">WhatsApp</p>
+        <a class="link-line" href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener">{SITE.phone}</a>
+      </div>
+      <div>
+        <p class="eyebrow mb-1.5 text-bone/40">{ui.language}</p>
+        <a class="link-line" href={href(other, slug)} hreflang={other}>{other === 'es' ? 'Español' : 'English'}</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  #site-header {
+    color: var(--color-bone);
+  }
+  #site-header[data-tone='dark']:not(.is-scrolled) {
+    color: var(--color-ink);
+  }
+  #site-header.is-scrolled {
+    background: color-mix(in oklab, var(--color-forest-950) 72%, transparent);
+    backdrop-filter: blur(18px) saturate(1.2);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  }
+  #site-header.is-hidden {
+    transform: translateY(-100%);
+  }
+  html.menu-open #site-header {
+    color: var(--color-bone);
+    background: transparent;
+    backdrop-filter: none;
+    transform: none;
+  }
+  html.menu-open .menu-icon span:first-child {
+    transform: translateY(5px) rotate(20deg);
+  }
+  html.menu-open .menu-icon span:last-child {
+    width: 100%;
+    transform: translateY(-4px) rotate(-20deg);
+  }
+  html.menu-open .menu-open-label { display: none; }
+  html.menu-open .menu-close-label { display: inline; }
+
+  .menu {
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+    transition: clip-path 1.1s var(--ease-cinema), visibility 0s linear 1.1s;
+  }
+  html.menu-open .menu {
+    clip-path: inset(0 0 0 0);
+    visibility: visible;
+    transition: clip-path 1.1s var(--ease-cinema), visibility 0s;
+  }
+  .menu-item > a {
+    transform: translateY(105%);
+    transition: transform 1s var(--ease-silk);
+  }
+  html.menu-open .menu-item > a {
+    transform: none;
+    transition-delay: calc(0.35s + var(--n, 0) * 0.05s);
+  }
+  .menu-foot {
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  html.menu-open .menu-foot {
+    opacity: 1;
+    transition-delay: 0.9s;
+  }
+  .menu-preview {
+    opacity: 0;
+    transform: scale(1.06);
+    transition: opacity 1s var(--ease-silk), transform 1.6s var(--ease-silk);
+  }
+  .menu-preview.is-on {
+    opacity: 1;
+    transform: none;
+  }
+</style>

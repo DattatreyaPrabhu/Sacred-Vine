@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Scene from '../../components/Scene.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import NextChapter from '../../components/NextChapter.astro';
+import { langPaths } from '../../i18n/ui';
+import type { Lang } from '../../config';
+import { sceneLabels, type SceneName } from '../../lib/scene';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+
+const c = {
+  en: {
+    title: 'Gallery',
+    desc: 'Photography of the Sacred Vine retreat, the maloca, tambos, gardens and the Peruvian Amazon.',
+    eyebrow: 'Gallery',
+    hero: 'Moments from the <em>forest</em>',
+    lede: 'A visual journey through the retreat and the Amazon around it. Professional photography is coming soon; the images below are placeholders.',
+    filters: { all: 'All', retreat: 'The retreat', ceremony: 'Ceremony', forest: 'Forest', river: 'River' },
+    view: 'View',
+  },
+  es: {
+    title: 'Galería',
+    desc: 'Fotografías del retiro Sacred Vine, la maloca, los tambos, los jardines y la Amazonía peruana.',
+    eyebrow: 'Galería',
+    hero: 'Momentos del <em>bosque</em>',
+    lede: 'Un viaje visual por el retiro y la Amazonía que lo rodea. Pronto añadiremos fotografía profesional; las imágenes actuales son marcadores.',
+    filters: { all: 'Todo', retreat: 'El retiro', ceremony: 'Ceremonia', forest: 'Bosque', river: 'Río' },
+    view: 'Ver',
+  },
+}[lang];
+
+// Replace each entry with { src: '/media/…jpg', alt: '…' } when photography arrives.
+const items: { s: SceneName; cat: keyof typeof c.filters; ratio: string; seed: number }[] = [
+  { s: 'dawn', cat: 'river', ratio: 'aspect-[4/5]', seed: 1 },
+  { s: 'tambo', cat: 'retreat', ratio: 'aspect-[4/3]', seed: 2 },
+  { s: 'maloca', cat: 'ceremony', ratio: 'aspect-[3/4]', seed: 3 },
+  { s: 'canopy', cat: 'forest', ratio: 'aspect-square', seed: 4 },
+  { s: 'garden', cat: 'retreat', ratio: 'aspect-[4/5]', seed: 5 },
+  { s: 'river', cat: 'river', ratio: 'aspect-[16/10]', seed: 6 },
+  { s: 'fire', cat: 'ceremony', ratio: 'aspect-[4/5]', seed: 7 },
+  { s: 'mist', cat: 'forest', ratio: 'aspect-[4/3]', seed: 0 },
+  { s: 'leaf', cat: 'forest', ratio: 'aspect-[3/4]', seed: 1 },
+  { s: 'night', cat: 'forest', ratio: 'aspect-[16/10]', seed: 2 },
+  { s: 'tambo', cat: 'retreat', ratio: 'aspect-[3/4]', seed: 3 },
+  { s: 'river', cat: 'river', ratio: 'aspect-square', seed: 4 },
+  { s: 'maloca', cat: 'ceremony', ratio: 'aspect-[4/3]', seed: 5 },
+  { s: 'dawn', cat: 'river', ratio: 'aspect-[3/4]', seed: 6 },
+  { s: 'garden', cat: 'retreat', ratio: 'aspect-[16/10]', seed: 7 },
+];
+---
+
+<Base lang={lang} title={c.title} description={c.desc}>
+  <PageHero lang={lang} scene="leaf" seed={2} index="VII" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
+
+  <section class="py-20 md:py-32">
+    <div class="container-x">
+      <div class="mb-12 flex flex-wrap gap-2" data-filter-group="#gallery-grid" role="toolbar" aria-label={c.eyebrow}>
+        {Object.entries(c.filters).map(([k, v], i) => (
+          <button type="button" data-filter={k} aria-pressed={i === 0 ? 'true' : 'false'} class="rounded-full border border-bone/20 px-5 py-2.5 text-[0.7rem] font-semibold tracking-[0.2em] uppercase transition hover:border-bone/60 aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:text-ink">
+            {v}
+          </button>
+        ))}
+      </div>
+
+      <div id="gallery-grid" class="columns-1 gap-4 sm:columns-2 md:gap-6 lg:columns-3">
+        {items.map((it, i) => (
+          <button
+            type="button"
+            class="group relative mb-4 block w-full break-inside-avoid overflow-hidden text-left md:mb-6"
+            data-cat={it.cat}
+            data-lightbox
+            data-caption={sceneLabels[it.s][lang]}
+            data-cursor={c.view}
+            data-reveal
+            style={`--d:${(i % 3) * 0.08}s`}
+          >
+            <div class:list={[it.ratio, 'overflow-hidden']}>
+              <div class="h-full transition-transform duration-[1.6s] ease-[var(--ease-silk)] group-hover:scale-105">
+                <Scene name={it.s} seed={it.seed} lang={lang} class="h-full w-full" />
+              </div>
+            </div>
+            <span class="absolute inset-0 bg-forest-950/0 transition duration-700 group-hover:bg-forest-950/20"></span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Lightbox label={c.eyebrow} />
+  <NextChapter lang={lang} slug="films" scene="night" seed={5} />
+</Base>

@@ -1,0 +1,124 @@
+---
+import Base from '../../layouts/Base.astro';
+import Scene from '../../components/Scene.astro';
+import { href, langPaths, t } from '../../i18n/ui';
+import { SITE, type Lang } from '../../config';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+
+const c = {
+  en: {
+    title: 'Contact',
+    desc: 'Contact Sacred Vine: enquiries, WhatsApp, email and location information for our retreat in the Peruvian Amazon.',
+    eyebrow: 'Contact',
+    hero: 'Begin with a <em>conversation</em>',
+    lede: 'Questions about the retreat, dates or whether this is right for you? Write to us and a member of our team will reply personally, usually within two working days.',
+    form: { name: 'Your name', email: 'Email', phone: 'Phone / WhatsApp (optional)', topic: 'Topic', message: 'Your message', send: 'Send enquiry', sending: 'Sending…' },
+    topics: ['General enquiry', 'Retreat dates & pricing', 'Health & screening', 'Travel & logistics', 'Press & partnerships'],
+    consent: 'I agree to Sacred Vine storing my details to respond to this enquiry.',
+    success: 'Thank you. Your message has arrived safely, and we will reply personally soon.',
+    error: 'Something went wrong. Please try again, or write to us on WhatsApp.',
+    direct: 'Direct',
+    where: 'Where we are',
+    hours: 'Replies within two working days · Monday to Friday',
+    applyNote: 'Ready to join a retreat?',
+  },
+  es: {
+    title: 'Contacto',
+    desc: 'Contacta a Sacred Vine: consultas, WhatsApp, correo e información de ubicación de nuestro retiro en la Amazonía peruana.',
+    eyebrow: 'Contacto',
+    hero: 'Empieza con una <em>conversación</em>',
+    lede: '¿Preguntas sobre el retiro, las fechas o si esto es adecuado para ti? Escríbenos y un miembro de nuestro equipo te responderá personalmente, normalmente en dos días hábiles.',
+    form: { name: 'Tu nombre', email: 'Correo electrónico', phone: 'Teléfono / WhatsApp (opcional)', topic: 'Tema', message: 'Tu mensaje', send: 'Enviar consulta', sending: 'Enviando…' },
+    topics: ['Consulta general', 'Fechas y precios', 'Salud y evaluación', 'Viaje y logística', 'Prensa y colaboraciones'],
+    consent: 'Acepto que Sacred Vine guarde mis datos para responder a esta consulta.',
+    success: 'Gracias. Tu mensaje ha llegado bien y te responderemos personalmente pronto.',
+    error: 'Algo salió mal. Inténtalo de nuevo o escríbenos por WhatsApp.',
+    direct: 'Directo',
+    where: 'Dónde estamos',
+    hours: 'Respondemos en dos días hábiles · de lunes a viernes',
+    applyNote: '¿Listo para unirte a un retiro?',
+  },
+}[lang];
+const topicValues = ['General enquiry', 'Dates & pricing', 'Health & screening', 'Travel & logistics', 'Press & partnerships'];
+---
+
+<Base lang={lang} title={c.title} description={c.desc}>
+  <section class="pt-36 pb-20 md:pt-48 md:pb-32">
+    <div class="container-x grid gap-20 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <div class="mb-8 flex items-center gap-4 text-bone/80" data-hero-fade>
+          <span data-pagefind-ignore class="index-num text-gold">X</span><span class="h-px w-10 bg-bone/40"></span><span class="eyebrow">{c.eyebrow}</span>
+        </div>
+        <h1 class="text-[length:var(--text-headline)] leading-[0.95] text-balance" data-split data-split-hero set:html={c.hero} />
+        <p class="mt-8 max-w-md leading-relaxed text-bone/70" data-hero-fade>{c.lede}</p>
+
+        <div class="mt-14 space-y-10" data-hero-fade>
+          <div>
+            <p class="eyebrow mb-4 text-gold/80">{c.direct}</p>
+            <ul class="space-y-3 font-display text-2xl">
+              <li><a class="link-line" href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(ui.whatsappMsg)}`} target="_blank" rel="noopener">WhatsApp · {SITE.phone}</a></li>
+              <li><a class="link-line" href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+            </ul>
+            <p class="mt-4 text-sm text-bone/50">{c.hours}</p>
+          </div>
+          <div>
+            <p class="eyebrow mb-4 text-gold/80">{c.where}</p>
+            <p class="font-display text-2xl">{SITE.location[lang]}</p>
+            <p class="mt-1 text-bone/55">{SITE.nearestCity[lang]}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 lg:col-start-7">
+        <form
+          name="enquiry"
+          method="POST"
+          action={href(lang, 'contact')}
+          data-netlify="true"
+          netlify-honeypot="bot-field"
+          data-ajax-form
+          class="relative rounded-[28px] border border-bone/10 bg-forest-900/60 p-7 md:p-12"
+          data-hero-fade
+        >
+          <input type="hidden" name="form-name" value="enquiry" />
+          <input type="hidden" name="subject" value="New enquiry · Sacred Vine (%{submissionId})" />
+          <input type="hidden" name="language" value={lang} />
+          <p class="hidden"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+
+          <div class="grid gap-9" data-form-fields>
+            <div class="field"><label for="e-name">{c.form.name}</label><input id="e-name" class="input" name="name" required autocomplete="name" /></div>
+            <div class="grid gap-9 sm:grid-cols-2">
+              <div class="field"><label for="e-email">{c.form.email}</label><input id="e-email" class="input" type="email" name="email" required autocomplete="email" /></div>
+              <div class="field"><label for="e-phone">{c.form.phone}</label><input id="e-phone" class="input" type="tel" name="phone" autocomplete="tel" /></div>
+            </div>
+            <div class="field">
+              <label for="e-topic">{c.form.topic}</label>
+              <select id="e-topic" class="input" name="topic">
+                {c.topics.map((tp, i) => <option value={topicValues[i]}>{tp}</option>)}
+              </select>
+            </div>
+            <div class="field"><label for="e-msg">{c.form.message}</label><textarea id="e-msg" class="input" name="message" rows="5" required></textarea></div>
+            <label class="choice"><input type="checkbox" name="consent" value="yes" required /><span class="text-sm text-bone/75">{c.consent}</span></label>
+            <div class="flex flex-wrap items-center justify-between gap-6">
+              <button type="submit" class="btn btn-gold" data-magnetic data-sending={c.form.sending}><span>{c.form.send}</span></button>
+              <p class="text-sm text-bone/50">{c.applyNote} <a href={href(lang, 'apply')} class="text-gold-soft underline underline-offset-4">{ui.applyLong}</a></p>
+            </div>
+            <p class="hidden text-sm text-red-300" data-form-error role="alert">{c.error}</p>
+          </div>
+
+          <div class="hidden py-16 text-center" data-form-success tabindex="-1">
+            <p class="font-display text-5xl italic text-gold-soft">{lang === 'es' ? 'Gracias' : 'Thank you'}</p>
+            <p class="mx-auto mt-6 max-w-sm leading-relaxed text-bone/75">{c.success}</p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="relative h-[70svh] overflow-hidden">
+    <div class="absolute inset-[-20%_0]" data-parallax="0.3"><Scene name="river" seed={2} lang={lang} class="h-full w-full" /></div>
+  </section>
+</Base>

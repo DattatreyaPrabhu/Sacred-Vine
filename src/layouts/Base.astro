@@ -1,0 +1,182 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import WhatsApp from '../components/WhatsApp.astro';
+import Search from '../components/Search.astro';
+import { SITE, type Lang } from '../config';
+import { href, slugFromPath, t } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Header text colour over the first section. */
+  tone?: 'light' | 'dark';
+}
+
+const { lang, title, description, tone = 'light' } = Astro.props;
+const ui = t(lang);
+const slug = slugFromPath(Astro.url.pathname);
+const fullTitle = slug ? `${title} — ${SITE.name}` : `${SITE.name} — ${title}`;
+const canonical = new URL(href(lang, slug), Astro.site);
+const alt = {
+  en: new URL(href('en', slug), Astro.site),
+  es: new URL(href('es', slug), Astro.site),
+};
+---
+
+<!doctype html>
+<html lang={lang} data-tone={tone}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={alt.en} />
+    <link rel="alternate" hreflang="es" href={alt.es} />
+    <link rel="alternate" hreflang="x-default" href={alt.en} />
+    <meta name="theme-color" content="#0e1712" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_PE' : 'en_GB'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try {
+        if (sessionStorage.getItem('sv-intro')) document.documentElement.classList.add('intro-seen');
+      } catch (e) {}
+    </script>
+    <ClientRouter fallback="animate" />
+  </head>
+  <body class="min-h-dvh bg-forest-950 text-bone">
+    <a href="#main" class="sr-only z-[100] rounded-full bg-gold px-5 py-3 text-ink focus:not-sr-only focus:fixed focus:top-4 focus:left-4">
+      {ui.skip}
+    </a>
+
+    <!-- Intro: plays once per visit -->
+    <div id="intro" class="fixed inset-0 z-[90] flex items-center justify-center bg-ink" aria-hidden="true" transition:persist="intro">
+      <div class="text-center">
+        <p class="intro-word font-display text-5xl tracking-[0.02em] md:text-7xl">
+          {'Sacred Vine'.split('').map((c, i) => (
+            <span class="inline-block" style={`--i:${i}`}>{c === ' ' ? ' ' : c}</span>
+          ))}
+        </p>
+        <span class="intro-line mx-auto mt-6 block h-px w-40 origin-left bg-gold/70"></span>
+        <p class="intro-sub eyebrow mt-6 text-bone/50">{SITE.tagline[lang]}</p>
+      </div>
+    </div>
+
+    <div id="cursor" class="pointer-events-none fixed top-0 left-0 z-[95] hidden md:block" aria-hidden="true" transition:persist="cursor">
+      <span class="cursor-dot"></span>
+      <span class="cursor-label"></span>
+    </div>
+
+    <Header lang={lang} tone={tone} />
+
+    <main id="main" data-pagefind-body data-pagefind-meta={`title:${title}`}>
+      <slot />
+    </main>
+
+    <Footer lang={lang} />
+    <WhatsApp lang={lang} />
+    <Search lang={lang} />
+
+    <script>
+      import '../scripts/app';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  #intro .intro-word span {
+    transform: translateY(110%);
+    opacity: 0;
+    animation: intro-letter 1.1s var(--ease-silk) forwards;
+    animation-delay: calc(0.25s + var(--i) * 0.05s);
+  }
+  #intro .intro-word {
+    overflow: hidden;
+    padding-bottom: 0.1em;
+  }
+  #intro .intro-line {
+    transform: scaleX(0);
+    animation: intro-line 1.4s var(--ease-cinema) 0.9s forwards;
+  }
+  #intro .intro-sub {
+    opacity: 0;
+    animation: intro-fade 1.2s ease 1.3s forwards;
+  }
+  #intro {
+    animation: intro-out 1.3s var(--ease-cinema) 2.5s forwards;
+  }
+  html.intro-seen #intro {
+    display: none;
+  }
+  @keyframes intro-letter {
+    to { transform: none; opacity: 1; }
+  }
+  @keyframes intro-line {
+    to { transform: scaleX(1); }
+  }
+  @keyframes intro-fade {
+    to { opacity: 1; }
+  }
+  @keyframes intro-out {
+    to { clip-path: inset(0 0 100% 0); visibility: hidden; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #intro { display: none; }
+  }
+
+  .cursor-dot {
+    position: absolute;
+    left: -6px;
+    top: -6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--color-bone);
+    mix-blend-mode: difference;
+    transition: transform 0.5s var(--ease-silk), opacity 0.3s;
+    opacity: 0;
+  }
+  #cursor.is-active .cursor-dot {
+    opacity: 1;
+  }
+  #cursor.is-hover .cursor-dot {
+    transform: scale(3.2);
+  }
+  #cursor.is-media .cursor-dot {
+    transform: scale(7.5);
+    mix-blend-mode: normal;
+    background: color-mix(in oklab, var(--color-gold) 90%, transparent);
+  }
+  .cursor-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, -50%);
+    font-size: 0.6rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--color-ink);
+    opacity: 0;
+    white-space: nowrap;
+    transition: opacity 0.3s;
+  }
+  #cursor.is-media .cursor-label {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    #cursor { display: none !important; }
+  }
+</style>

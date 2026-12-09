@@ -1,0 +1,288 @@
+---
+import Base from '../../layouts/Base.astro';
+import Scene from '../../components/Scene.astro';
+import { href, langPaths } from '../../i18n/ui';
+import type { Lang } from '../../config';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+
+// Values are stored in English so submissions read consistently; labels are translated.
+const c = {
+  en: {
+    title: 'Apply',
+    desc: 'Apply for a Sacred Vine plant dieta retreat in the Peruvian Amazon. Every application is reviewed personally and includes medical screening.',
+    eyebrow: 'Application',
+    hero: 'Your application, <em>held</em> in confidence',
+    lede: 'This application helps us understand you, your health and your intentions. It takes around 15 minutes. Everything you share is confidential and read only by our care team.',
+    stepsLabel: ['About you', 'Your retreat', 'Health', 'Intentions', 'Consent'],
+    step: 'Step',
+    of: 'of',
+    next: 'Continue',
+    back: 'Back',
+    submit: 'Submit application',
+    sending: 'Sending…',
+    required: 'Please complete the required fields to continue.',
+    f: {
+      name: 'Full name', email: 'Email', phone: 'Phone / WhatsApp', country: 'Country of residence', dob: 'Date of birth', gender: 'Gender (optional)',
+      programme: 'Which programme interests you?', dates: 'Preferred dates or month', experience: 'Previous experience with ayahuasca', otherExp: 'Other plant medicine or psychedelic experience (optional)', heard: 'How did you hear about us? (optional)',
+      meds: 'List every medication and supplement you currently take, or have taken in the last 3 months', medsHint: 'Include dose. Write “none” if none.',
+      medCats: 'Do you currently take any of the following?', conds: 'Do any of the following apply to you?', mental: 'Please share any mental health history we should know about (optional, but helpful)', physical: 'Any other physical health conditions, allergies or recent surgery?', pregnant: 'Are you pregnant or breastfeeding?',
+      why: 'Why do you feel drawn to this retreat now?', hope: 'What would you like to explore or understand?', support: 'What support do you have at home for after the retreat?',
+      truth: 'I confirm that the information I have provided is true and complete, and I will tell Sacred Vine about any changes to my health or medication before the retreat.',
+      screening: 'I understand that my place depends on medical screening, and that Sacred Vine may decline or cancel my participation for safety reasons.',
+      noClaims: 'I understand that Sacred Vine does not offer medical treatment and makes no promises about healing or outcomes.',
+      privacy: 'I consent to Sacred Vine storing and processing my personal and health information for the purpose of reviewing this application.',
+      signature: 'Type your full name as signature',
+    },
+    programmes: [
+      { v: '8-day Introductory Retreat', l: '8-day Introductory Retreat' },
+      { v: '12-day Plant Dieta Retreat', l: '12-day Plant Dieta Retreat' },
+      { v: '21-day Extended Dieta', l: '21-day Extended Dieta' },
+      { v: 'Not sure yet', l: 'Not sure yet, please advise' },
+    ],
+    experience: [
+      { v: 'None', l: 'None, this would be my first time' },
+      { v: '1-5 ceremonies', l: '1–5 ceremonies' },
+      { v: '6+ ceremonies', l: 'More than 5 ceremonies' },
+      { v: 'Previous dieta', l: 'I have completed a plant dieta before' },
+    ],
+    medCats: [
+      { v: 'Antidepressants', l: 'Antidepressants (SSRIs, SNRIs, MAOIs, tricyclics, others)' },
+      { v: 'Other serotonergic', l: 'Tramadol, triptans, lithium, St John’s Wort, 5-HTP' },
+      { v: 'Stimulants', l: 'ADHD medication or other stimulants' },
+      { v: 'Antipsychotics / mood stabilisers', l: 'Antipsychotics or mood stabilisers' },
+      { v: 'Heart / blood pressure', l: 'Heart or blood pressure medication' },
+      { v: 'Sedatives / opioids', l: 'Benzodiazepines, opioids or sleep medication' },
+      { v: 'None of these', l: 'None of these' },
+    ],
+    conds: [
+      { v: 'Psychosis / schizophrenia / bipolar (personal or family)', l: 'Personal or family history of psychosis, schizophrenia or bipolar disorder' },
+      { v: 'Heart condition / high blood pressure', l: 'Heart condition, high blood pressure, stroke or aneurysm' },
+      { v: 'Epilepsy / seizures', l: 'Epilepsy or seizures' },
+      { v: 'Liver / kidney disease', l: 'Liver or kidney disease' },
+      { v: 'Suicidal thoughts / recent crisis', l: 'Current suicidal thoughts or a recent mental health crisis' },
+      { v: 'None of these', l: 'None of these' },
+    ],
+    yesNo: [{ v: 'No', l: 'No' }, { v: 'Yes', l: 'Yes' }, { v: 'Not applicable', l: 'Not applicable' }],
+    success: 'Thank you. Your application has been received.',
+    successText: 'A member of our care team will read it personally and contact you within five working days to arrange a conversation.',
+    error: 'Something went wrong sending your application. Please try again, or contact us on WhatsApp.',
+    home: 'Return home',
+  },
+  es: {
+    title: 'Postular',
+    desc: 'Postula a un retiro de dieta de plantas de Sacred Vine en la Amazonía peruana. Cada postulación se revisa personalmente e incluye una evaluación médica.',
+    eyebrow: 'Postulación',
+    hero: 'Tu postulación, <em>en</em> confianza',
+    lede: 'Esta postulación nos ayuda a conocerte, entender tu salud y tus intenciones. Toma unos 15 minutos. Todo lo que compartas es confidencial y solo lo lee nuestro equipo de cuidado.',
+    stepsLabel: ['Sobre ti', 'Tu retiro', 'Salud', 'Intenciones', 'Consentimiento'],
+    step: 'Paso',
+    of: 'de',
+    next: 'Continuar',
+    back: 'Atrás',
+    submit: 'Enviar postulación',
+    sending: 'Enviando…',
+    required: 'Completa los campos obligatorios para continuar.',
+    f: {
+      name: 'Nombre completo', email: 'Correo electrónico', phone: 'Teléfono / WhatsApp', country: 'País de residencia', dob: 'Fecha de nacimiento', gender: 'Género (opcional)',
+      programme: '¿Qué programa te interesa?', dates: 'Fechas o mes preferidos', experience: 'Experiencia previa con ayahuasca', otherExp: 'Otra experiencia con plantas medicinales o psicodélicos (opcional)', heard: '¿Cómo nos conociste? (opcional)',
+      meds: 'Enumera todos los medicamentos y suplementos que tomas actualmente o has tomado en los últimos 3 meses', medsHint: 'Incluye la dosis. Escribe “ninguno” si no tomas nada.',
+      medCats: '¿Tomas actualmente alguno de los siguientes?', conds: '¿Alguna de estas situaciones aplica a ti?', mental: 'Comparte cualquier antecedente de salud mental que debamos conocer (opcional, pero útil)', physical: '¿Otras condiciones de salud física, alergias o cirugías recientes?', pregnant: '¿Estás embarazada o en periodo de lactancia?',
+      why: '¿Por qué sientes el llamado a este retiro ahora?', hope: '¿Qué te gustaría explorar o comprender?', support: '¿Qué apoyo tienes en casa para después del retiro?',
+      truth: 'Confirmo que la información proporcionada es verdadera y completa, e informaré a Sacred Vine de cualquier cambio en mi salud o medicación antes del retiro.',
+      screening: 'Entiendo que mi lugar depende de la evaluación médica y que Sacred Vine puede rechazar o cancelar mi participación por motivos de seguridad.',
+      noClaims: 'Entiendo que Sacred Vine no ofrece tratamiento médico y no promete sanación ni resultados.',
+      privacy: 'Doy mi consentimiento para que Sacred Vine guarde y procese mis datos personales y de salud con el fin de revisar esta postulación.',
+      signature: 'Escribe tu nombre completo como firma',
+    },
+    programmes: [
+      { v: '8-day Introductory Retreat', l: 'Retiro Introductorio de 8 días' },
+      { v: '12-day Plant Dieta Retreat', l: 'Retiro de Dieta de Plantas de 12 días' },
+      { v: '21-day Extended Dieta', l: 'Dieta Extendida de 21 días' },
+      { v: 'Not sure yet', l: 'Aún no lo sé, necesito orientación' },
+    ],
+    experience: [
+      { v: 'None', l: 'Ninguna, sería mi primera vez' },
+      { v: '1-5 ceremonies', l: '1–5 ceremonias' },
+      { v: '6+ ceremonies', l: 'Más de 5 ceremonias' },
+      { v: 'Previous dieta', l: 'He completado una dieta de plantas antes' },
+    ],
+    medCats: [
+      { v: 'Antidepressants', l: 'Antidepresivos (ISRS, IRSN, IMAO, tricíclicos, otros)' },
+      { v: 'Other serotonergic', l: 'Tramadol, triptanes, litio, hierba de San Juan, 5-HTP' },
+      { v: 'Stimulants', l: 'Medicación para el TDAH u otros estimulantes' },
+      { v: 'Antipsychotics / mood stabilisers', l: 'Antipsicóticos o estabilizadores del ánimo' },
+      { v: 'Heart / blood pressure', l: 'Medicación para el corazón o la presión arterial' },
+      { v: 'Sedatives / opioids', l: 'Benzodiacepinas, opioides o medicación para dormir' },
+      { v: 'None of these', l: 'Ninguno de estos' },
+    ],
+    conds: [
+      { v: 'Psychosis / schizophrenia / bipolar (personal or family)', l: 'Historia personal o familiar de psicosis, esquizofrenia o trastorno bipolar' },
+      { v: 'Heart condition / high blood pressure', l: 'Afección cardíaca, presión alta, ictus o aneurisma' },
+      { v: 'Epilepsy / seizures', l: 'Epilepsia o convulsiones' },
+      { v: 'Liver / kidney disease', l: 'Enfermedad hepática o renal' },
+      { v: 'Suicidal thoughts / recent crisis', l: 'Pensamientos suicidas actuales o una crisis de salud mental reciente' },
+      { v: 'None of these', l: 'Ninguna de estas' },
+    ],
+    yesNo: [{ v: 'No', l: 'No' }, { v: 'Yes', l: 'Sí' }, { v: 'Not applicable', l: 'No aplica' }],
+    success: 'Gracias. Hemos recibido tu postulación.',
+    successText: 'Un miembro de nuestro equipo de cuidado la leerá personalmente y te contactará en un plazo de cinco días hábiles para coordinar una conversación.',
+    error: 'Algo salió mal al enviar tu postulación. Inténtalo de nuevo o contáctanos por WhatsApp.',
+    home: 'Volver al inicio',
+  },
+}[lang];
+const total = c.stepsLabel.length;
+---
+
+<Base lang={lang} title={c.title} description={c.desc}>
+  <section class="relative pt-36 pb-16 md:pt-48 md:pb-20">
+    <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true"><Scene name="mist" seed={5} lang={lang} label={false} class="h-full w-full" /></div>
+    <div class="absolute inset-0 -z-10 bg-gradient-to-b from-forest-950/40 to-forest-950" aria-hidden="true"></div>
+    <div class="container-x">
+      <div class="mb-8 flex items-center gap-4 text-bone/80" data-hero-fade>
+        <span class="h-px w-10 bg-gold"></span><span class="eyebrow">{c.eyebrow}</span>
+      </div>
+      <h1 class="max-w-[15ch] text-[length:var(--text-headline)] leading-[0.95]" data-split data-split-hero set:html={c.hero} />
+      <p class="mt-8 max-w-2xl text-lg leading-relaxed text-bone/70" data-hero-fade>{c.lede}</p>
+    </div>
+  </section>
+
+  <section class="pb-28 md:pb-40">
+    <div class="container-x">
+      <form
+        name="application"
+        method="POST"
+        action={href(lang, 'apply')}
+        data-netlify="true"
+        netlify-honeypot="bot-field"
+        data-ajax-form
+        data-steps
+        data-required-msg={c.required}
+        class="relative grid gap-12 lg:grid-cols-12"
+        novalidate
+      >
+        <input type="hidden" name="form-name" value="application" />
+        <input type="hidden" name="subject" value="New retreat application · Sacred Vine (%{submissionId})" />
+        <input type="hidden" name="language" value={lang} />
+        <p class="hidden"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+
+        <!-- Progress rail -->
+        <aside class="lg:col-span-3" data-form-fields>
+          <div class="lg:sticky lg:top-32">
+            <p class="eyebrow text-bone/50">{c.step} <span data-step-current>1</span> {c.of} {total}</p>
+            <div class="mt-4 h-px w-full bg-bone/15"><div class="h-px origin-left bg-gold transition-transform duration-700 ease-[var(--ease-silk)]" style="transform:scaleX(0.2)" data-step-bar></div></div>
+            <ol class="mt-8 hidden space-y-4 lg:block">
+              {c.stepsLabel.map((s, i) => (
+                <li class="flex items-center gap-4 text-bone/40 transition data-[active]:text-bone" data-step-label={i}>
+                  <span data-pagefind-ignore class="index-num w-6 text-gold">0{i + 1}</span><span class="font-display text-2xl">{s}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </aside>
+
+        <div class="rounded-[28px] border border-bone/10 bg-forest-900/60 p-7 md:p-12 lg:col-span-8 lg:col-start-5">
+          <div data-form-fields>
+            <!-- 1. About you -->
+            <fieldset data-step="0" class="grid gap-9">
+              <legend class="mb-9 font-display text-4xl md:text-5xl">{c.stepsLabel[0]}</legend>
+              <div class="field"><label for="a-name">{c.f.name} *</label><input id="a-name" class="input" name="name" required autocomplete="name" /></div>
+              <div class="grid gap-9 sm:grid-cols-2">
+                <div class="field"><label for="a-email">{c.f.email} *</label><input id="a-email" class="input" type="email" name="email" required autocomplete="email" /></div>
+                <div class="field"><label for="a-phone">{c.f.phone} *</label><input id="a-phone" class="input" type="tel" name="phone" required autocomplete="tel" /></div>
+              </div>
+              <div class="grid gap-9 sm:grid-cols-3">
+                <div class="field"><label for="a-country">{c.f.country} *</label><input id="a-country" class="input" name="country" required autocomplete="country-name" /></div>
+                <div class="field"><label for="a-dob">{c.f.dob} *</label><input id="a-dob" class="input" type="date" name="date_of_birth" required /></div>
+                <div class="field"><label for="a-gender">{c.f.gender}</label><input id="a-gender" class="input" name="gender" /></div>
+              </div>
+            </fieldset>
+
+            <!-- 2. Retreat -->
+            <fieldset data-step="1" class="grid gap-9" hidden>
+              <legend class="mb-9 font-display text-4xl md:text-5xl">{c.stepsLabel[1]}</legend>
+              <div class="field">
+                <span class="mb-4 block text-[0.68rem] font-semibold tracking-[0.24em] uppercase opacity-65">{c.f.programme} *</span>
+                <div class="grid gap-3 sm:grid-cols-2">
+                  {c.programmes.map((p, i) => <label class="choice"><input type="radio" name="programme" value={p.v} required={i === 0} />{p.l}</label>)}
+                </div>
+              </div>
+              <div class="field"><label for="a-dates">{c.f.dates} *</label><input id="a-dates" class="input" name="preferred_dates" required /></div>
+              <div class="field">
+                <span class="mb-4 block text-[0.68rem] font-semibold tracking-[0.24em] uppercase opacity-65">{c.f.experience} *</span>
+                <div class="grid gap-3 sm:grid-cols-2">
+                  {c.experience.map((p, i) => <label class="choice"><input type="radio" name="experience" value={p.v} required={i === 0} />{p.l}</label>)}
+                </div>
+              </div>
+              <div class="field"><label for="a-other">{c.f.otherExp}</label><textarea id="a-other" class="input" name="other_experience" rows="3"></textarea></div>
+              <div class="field"><label for="a-heard">{c.f.heard}</label><input id="a-heard" class="input" name="heard_about_us" /></div>
+            </fieldset>
+
+            <!-- 3. Health -->
+            <fieldset data-step="2" class="grid gap-9" hidden>
+              <legend class="mb-9 font-display text-4xl md:text-5xl">{c.stepsLabel[2]}</legend>
+              <p class="-mt-4 rounded-2xl border border-clay/40 bg-clay/10 p-5 text-sm leading-relaxed text-bone/80">
+                {lang === 'es' ? 'Lee nuestra página de ' : 'Please read our '}<a href={href(lang, 'safety')} target="_blank" class="text-gold-soft underline underline-offset-4">{lang === 'es' ? 'Seguridad y Evaluación' : 'Safety & Screening'}</a>{lang === 'es' ? ' antes de completar esta sección. Nunca suspendas un medicamento sin tu médico.' : ' page before completing this section. Never stop a medication without your doctor.'}
+              </p>
+              <div class="field"><label for="a-meds">{c.f.meds} *</label><textarea id="a-meds" class="input" name="medications" rows="3" required placeholder={c.f.medsHint}></textarea></div>
+              <div class="field">
+                <span class="mb-4 block text-[0.68rem] font-semibold tracking-[0.24em] uppercase opacity-65">{c.f.medCats}</span>
+                <div class="grid gap-3 sm:grid-cols-2">
+                  {c.medCats.map((p) => <label class="choice"><input type="checkbox" name="medication_categories[]" value={p.v} />{p.l}</label>)}
+                </div>
+              </div>
+              <div class="field">
+                <span class="mb-4 block text-[0.68rem] font-semibold tracking-[0.24em] uppercase opacity-65">{c.f.conds}</span>
+                <div class="grid gap-3 sm:grid-cols-2">
+                  {c.conds.map((p) => <label class="choice"><input type="checkbox" name="conditions[]" value={p.v} />{p.l}</label>)}
+                </div>
+              </div>
+              <div class="field"><label for="a-mental">{c.f.mental}</label><textarea id="a-mental" class="input" name="mental_health_history" rows="3"></textarea></div>
+              <div class="field"><label for="a-physical">{c.f.physical}</label><textarea id="a-physical" class="input" name="physical_health" rows="3"></textarea></div>
+              <div class="field">
+                <span class="mb-4 block text-[0.68rem] font-semibold tracking-[0.24em] uppercase opacity-65">{c.f.pregnant} *</span>
+                <div class="grid gap-3 sm:grid-cols-3">
+                  {c.yesNo.map((p, i) => <label class="choice"><input type="radio" name="pregnant_or_breastfeeding" value={p.v} required={i === 0} />{p.l}</label>)}
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- 4. Intentions -->
+            <fieldset data-step="3" class="grid gap-9" hidden>
+              <legend class="mb-9 font-display text-4xl md:text-5xl">{c.stepsLabel[3]}</legend>
+              <div class="field"><label for="a-why">{c.f.why} *</label><textarea id="a-why" class="input" name="why_now" rows="4" required></textarea></div>
+              <div class="field"><label for="a-hope">{c.f.hope} *</label><textarea id="a-hope" class="input" name="intentions" rows="4" required></textarea></div>
+              <div class="field"><label for="a-support">{c.f.support}</label><textarea id="a-support" class="input" name="support_at_home" rows="3"></textarea></div>
+            </fieldset>
+
+            <!-- 5. Consent -->
+            <fieldset data-step="4" class="grid gap-4" hidden>
+              <legend class="mb-9 font-display text-4xl md:text-5xl">{c.stepsLabel[4]}</legend>
+              <label class="choice"><input type="checkbox" name="consent_truthful" value="yes" required />{c.f.truth}</label>
+              <label class="choice"><input type="checkbox" name="consent_screening" value="yes" required />{c.f.screening}</label>
+              <label class="choice"><input type="checkbox" name="consent_no_medical_claims" value="yes" required />{c.f.noClaims}</label>
+              <label class="choice"><input type="checkbox" name="consent_privacy" value="yes" required />{c.f.privacy}</label>
+              <div class="field mt-6"><label for="a-sig">{c.f.signature} *</label><input id="a-sig" class="input font-display italic" name="signature" required /></div>
+            </fieldset>
+
+            <p class="mt-8 hidden text-sm text-red-300" data-step-error role="alert">{c.required}</p>
+            <p class="mt-8 hidden text-sm text-red-300" data-form-error role="alert">{c.error}</p>
+
+            <div class="mt-12 flex items-center justify-between gap-4 border-t border-bone/10 pt-8">
+              <button type="button" class="btn btn-ghost invisible" data-step-prev><span>← {c.back}</span></button>
+              <button type="button" class="btn btn-gold" data-step-next><span>{c.next} →</span></button>
+              <button type="submit" class="btn btn-gold hidden" data-step-submit data-sending={c.sending}><span>{c.submit}</span></button>
+            </div>
+          </div>
+
+          <div class="hidden py-16 text-center" data-form-success tabindex="-1">
+            <p class="font-display text-5xl text-gold-soft italic md:text-6xl">{c.success}</p>
+            <p class="mx-auto mt-6 max-w-md leading-relaxed text-bone/75">{c.successText}</p>
+            <a href={href(lang)} class="btn btn-ghost mt-10"><span>{c.home}</span></a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>

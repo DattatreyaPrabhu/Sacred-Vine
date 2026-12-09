@@ -1,0 +1,222 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Scene from '../../components/Scene.astro';
+import NextChapter from '../../components/NextChapter.astro';
+import { href, langPaths } from '../../i18n/ui';
+import type { Lang } from '../../config';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+
+const c = {
+  en: {
+    title: 'Our Ceremonies',
+    desc: 'Transparent information about ayahuasca ceremonies and plant dietas at Sacred Vine: the tradition, what a ceremony night involves, and how to prepare.',
+    eyebrow: 'Our ceremonies',
+    hero: 'Held with <em>transparency,</em> tradition and care',
+    lede: 'We believe you should understand exactly what a ceremony involves before you decide to come. Here is what we do, how we do it, and why.',
+    whatEyebrow: 'The medicine',
+    whatTitle: 'What <em>ayahuasca</em> is',
+    what: [
+      'Ayahuasca is a traditional brew of the Amazon, prepared by cooking the ayahuasca vine (Banisteriopsis caapi) together with the leaves of the chacruna shrub (Psychotria viridis). It has been used by Amazonian peoples for generations in ceremony, often alongside other plant medicines.',
+      'In Peru, the traditional knowledge and uses of ayahuasca by native Amazonian communities were declared part of the Cultural Heritage of the Nation in 2008. We hold that recognition seriously, and our ceremonies are led within a living tradition. [Lineage and tradition to be confirmed.]',
+      'The experience is powerful and often physically and emotionally demanding. It is not suitable for everyone, which is why every guest goes through medical screening first.',
+    ],
+    tradEyebrow: 'The tradition',
+    tradTitle: 'Icaros, tobacco and the <em>maloca</em>',
+    trad: [
+      { t: 'Curanderos', d: 'Ceremonies are led by experienced Amazonian healers who have completed many years of dietas themselves. [Names and bios to follow.]' },
+      { t: 'Icaros', d: 'Sacred songs, sung or whistled through the night, guide the ceremony and are at the heart of the tradition.' },
+      { t: 'Mapacho', d: 'Amazonian tobacco is used as smoke to cleanse and protect the space. It is never forced on guests.' },
+      { t: 'Flower baths', d: 'Baths of fragrant plants and flowers are offered between ceremonies to ground, refresh and close the work.' },
+    ],
+    nightEyebrow: 'A ceremony night',
+    nightTitle: 'What actually <em>happens</em>',
+    night: [
+      { h: 'Afternoon', d: 'A light, early meal and rest. No food is eaten for several hours before ceremony.' },
+      { h: 'Dusk', d: 'Guests gather in the maloca. Each person has a mattress, blanket, bucket and tissues. Facilitators review intentions and safety.' },
+      { h: 'Opening', d: 'The curandero opens the space with icaros and mapacho smoke. The medicine is served individually, in doses adjusted for each guest.' },
+      { h: 'The night', d: 'Effects usually last four to six hours. Purging (vomiting) is common and considered part of the cleansing. Facilitators remain present and available throughout.' },
+      { h: 'Closing', d: 'The ceremony is closed with song. Guests rest in the maloca or are accompanied back to their tambo.' },
+      { h: 'Morning', d: 'A gentle breakfast and an integration circle to share, listen and make sense of the night.' },
+    ],
+    prepEyebrow: 'Preparation',
+    prepTitle: 'Preparing body and <em>mind</em>',
+    prep: 'Preparation begins weeks before you travel. After acceptance you receive a full preparation guide. In summary, we ask you to:',
+    prepList: [
+      'Complete medical screening and follow any medication guidance from your own doctor',
+      'Follow a simple pre-retreat diet for at least two weeks (no pork, alcohol, recreational drugs, and less salt, sugar and processed food)',
+      'Abstain from sexual activity for at least one week before the retreat',
+      'Reflect on your intentions, and attend a preparation call with our team',
+    ],
+    dietaEyebrow: 'The plant dieta',
+    dietaTitle: 'Learning from a <em>master plant</em>',
+    dieta: [
+      'A dieta is the heart of Amazonian plant medicine. You drink a preparation of one master plant, chosen by the curandero, while following a strict, bland diet with no salt, sugar, oil or spices, and spending much of your time in quiet solitude in your tambo.',
+      'Dietas are closed in ceremony and followed by a period of continued restrictions at home. Your facilitators will explain each stage before you begin, and you are free to ask questions or stop at any time.',
+    ],
+    ethicsEyebrow: 'Our standards',
+    ethicsTitle: 'How we hold <em>the space</em>',
+    ethics: [
+      'Small groups with a high ratio of facilitators to guests',
+      'No physical contact without clear, prior consent',
+      'No other substances are given or permitted in ceremony',
+      'Trained staff awake and present throughout every ceremony',
+      'Clear emergency procedures and access to medical support',
+      'You may decline any ceremony, plant or practice at any time',
+    ],
+    safetyCta: 'Read safety & screening',
+  },
+  es: {
+    title: 'Nuestras Ceremonias',
+    desc: 'Información transparente sobre las ceremonias de ayahuasca y las dietas de plantas en Sacred Vine: la tradición, cómo es una noche de ceremonia y cómo prepararse.',
+    eyebrow: 'Nuestras ceremonias',
+    hero: 'Sostenidas con <em>transparencia,</em> tradición y cuidado',
+    lede: 'Creemos que debes entender exactamente qué implica una ceremonia antes de decidir venir. Esto es lo que hacemos, cómo lo hacemos y por qué.',
+    whatEyebrow: 'La medicina',
+    whatTitle: 'Qué es la <em>ayahuasca</em>',
+    what: [
+      'La ayahuasca es una bebida tradicional de la Amazonía, preparada cocinando la liana de ayahuasca (Banisteriopsis caapi) junto con las hojas de la chacruna (Psychotria viridis). Ha sido usada por los pueblos amazónicos durante generaciones en ceremonia, a menudo junto a otras plantas medicinales.',
+      'En el Perú, los conocimientos y usos tradicionales de la ayahuasca por las comunidades nativas amazónicas fueron declarados Patrimonio Cultural de la Nación en 2008. Tomamos ese reconocimiento con seriedad, y nuestras ceremonias se guían dentro de una tradición viva. [Linaje y tradición por confirmar.]',
+      'La experiencia es poderosa y a menudo exigente física y emocionalmente. No es adecuada para todas las personas, por eso cada huésped pasa primero por una evaluación médica.',
+    ],
+    tradEyebrow: 'La tradición',
+    tradTitle: 'Ícaros, tabaco y la <em>maloca</em>',
+    trad: [
+      { t: 'Curanderos', d: 'Las ceremonias son guiadas por sanadores amazónicos con experiencia, que han realizado muchos años de dietas. [Nombres y biografías por añadir.]' },
+      { t: 'Ícaros', d: 'Cantos sagrados, cantados o silbados durante la noche, que guían la ceremonia y son el corazón de la tradición.' },
+      { t: 'Mapacho', d: 'El tabaco amazónico se usa como humo para limpiar y proteger el espacio. Nunca se impone a los huéspedes.' },
+      { t: 'Baños de flores', d: 'Entre ceremonias se ofrecen baños de plantas y flores aromáticas para enraizar, refrescar y cerrar el trabajo.' },
+    ],
+    nightEyebrow: 'Una noche de ceremonia',
+    nightTitle: 'Lo que realmente <em>sucede</em>',
+    night: [
+      { h: 'Tarde', d: 'Una comida ligera y temprana, y descanso. No se come durante varias horas antes de la ceremonia.' },
+      { h: 'Atardecer', d: 'Los huéspedes se reúnen en la maloca. Cada persona tiene colchoneta, manta, balde y pañuelos. Los facilitadores repasan intenciones y seguridad.' },
+      { h: 'Apertura', d: 'El curandero abre el espacio con ícaros y humo de mapacho. La medicina se sirve de forma individual, con dosis ajustadas a cada persona.' },
+      { h: 'La noche', d: 'Los efectos suelen durar entre cuatro y seis horas. La purga (vómito) es común y se considera parte de la limpieza. Los facilitadores permanecen presentes y disponibles en todo momento.' },
+      { h: 'Cierre', d: 'La ceremonia se cierra con cantos. Los huéspedes descansan en la maloca o son acompañados de vuelta a su tambo.' },
+      { h: 'Mañana', d: 'Un desayuno suave y un círculo de integración para compartir, escuchar y dar sentido a la noche.' },
+    ],
+    prepEyebrow: 'Preparación',
+    prepTitle: 'Preparar el cuerpo y la <em>mente</em>',
+    prep: 'La preparación comienza semanas antes de viajar. Tras ser aceptado recibirás una guía completa. En resumen, te pedimos:',
+    prepList: [
+      'Completar la evaluación médica y seguir las indicaciones de tu propio médico sobre medicamentos',
+      'Seguir una dieta sencilla al menos dos semanas antes (sin cerdo, alcohol ni drogas recreativas, y menos sal, azúcar y alimentos procesados)',
+      'Abstenerte de actividad sexual al menos una semana antes del retiro',
+      'Reflexionar sobre tus intenciones y asistir a una llamada de preparación con nuestro equipo',
+    ],
+    dietaEyebrow: 'La dieta de plantas',
+    dietaTitle: 'Aprender de una <em>planta maestra</em>',
+    dieta: [
+      'La dieta es el corazón de la medicina de plantas amazónica. Bebes una preparación de una planta maestra, elegida por el curandero, mientras sigues una alimentación estricta y sencilla, sin sal, azúcar, aceite ni especias, y pasas gran parte del tiempo en silencio y soledad en tu tambo.',
+      'Las dietas se cierran en ceremonia y van seguidas de un periodo de restricciones en casa. Tus facilitadores te explicarán cada etapa antes de empezar, y eres libre de preguntar o detenerte en cualquier momento.',
+    ],
+    ethicsEyebrow: 'Nuestros estándares',
+    ethicsTitle: 'Cómo sostenemos <em>el espacio</em>',
+    ethics: [
+      'Grupos pequeños con alta proporción de facilitadores por huésped',
+      'Ningún contacto físico sin consentimiento claro y previo',
+      'No se ofrecen ni se permiten otras sustancias en ceremonia',
+      'Personal capacitado despierto y presente en cada ceremonia',
+      'Protocolos de emergencia claros y acceso a apoyo médico',
+      'Puedes rechazar cualquier ceremonia, planta o práctica en cualquier momento',
+    ],
+    safetyCta: 'Leer seguridad y evaluación',
+  },
+}[lang];
+---
+
+<Base lang={lang} title={c.title} description={c.desc}>
+  <PageHero lang={lang} scene="maloca" seed={5} index="III" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
+
+  <section class="py-28 md:py-44">
+    <div class="container-x grid gap-16 lg:grid-cols-12">
+      <SectionHead index="01" eyebrow={c.whatEyebrow} title={c.whatTitle} class="lg:col-span-5" />
+      <div class="prose-lux lg:col-span-6 lg:col-start-7" data-reveal>{c.what.map((p) => <p>{p}</p>)}</div>
+    </div>
+  </section>
+
+  <section class="border-t border-bone/10 py-28 md:py-44">
+    <div class="container-x">
+      <SectionHead index="02" eyebrow={c.tradEyebrow} title={c.tradTitle} class="max-w-3xl" />
+      <div class="mt-16 grid gap-px bg-bone/10 sm:grid-cols-2 lg:grid-cols-4">
+        {c.trad.map((x, i) => (
+          <article class="bg-forest-950 py-10 sm:px-8 sm:first:pl-0" data-reveal style={`--d:${i * 0.08}s`}>
+            <span data-pagefind-ignore class="index-num text-gold">0{i + 1}</span>
+            <h3 class="mt-5 font-display text-4xl italic">{x.t}</h3>
+            <p class="mt-5 text-[0.95rem] leading-relaxed text-bone/70">{x.d}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="relative overflow-hidden bg-ink py-28 md:py-44">
+    <div class="container-x grid gap-16 lg:grid-cols-12">
+      <div class="lg:sticky lg:top-32 lg:col-span-5 lg:self-start">
+        <SectionHead index="03" eyebrow={c.nightEyebrow} title={c.nightTitle} />
+        <div class="mt-12 aspect-[4/5] overflow-hidden" data-mask><div class="h-full"><Scene name="fire" seed={3} lang={lang} class="h-full w-full" /></div></div>
+      </div>
+      <ol class="relative lg:col-span-6 lg:col-start-7">
+        <span class="absolute top-2 bottom-2 left-[0.4rem] w-px bg-bone/10" aria-hidden="true"><span class="block h-full w-px bg-gold" data-draw></span></span>
+        {c.night.map((s, i) => (
+          <li class="relative pb-14 pl-12 last:pb-0" data-reveal>
+            <span class="absolute top-2 left-0 h-[0.85rem] w-[0.85rem] rounded-full border border-gold bg-ink"></span>
+            <p class="eyebrow text-gold/80">{String(i + 1).padStart(2, '0')} · {s.h}</p>
+            <p class="mt-4 font-display text-2xl leading-snug text-bone/90 md:text-3xl">{s.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="bg-bone py-28 text-ink md:py-44">
+    <div class="container-x grid gap-16 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <SectionHead index="04" eyebrow={c.prepEyebrow} title={c.prepTitle} tone="dark" />
+        <p class="mt-8 max-w-md leading-relaxed text-ink/70" data-reveal>{c.prep}</p>
+      </div>
+      <ol class="lg:col-span-6 lg:col-start-7">
+        {c.prepList.map((p, i) => (
+          <li class="flex gap-6 border-b border-ink/15 py-7 first:pt-0" data-reveal style={`--d:${i * 0.08}s`}>
+            <span data-pagefind-ignore class="index-num text-clay">0{i + 1}</span>
+            <span class="font-display text-2xl leading-snug">{p}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="py-28 md:py-44">
+    <div class="container-x grid items-center gap-16 lg:grid-cols-12">
+      <div class="aspect-[5/4] overflow-hidden lg:col-span-6" data-mask><div class="h-full"><Scene name="leaf" seed={7} lang={lang} class="h-full w-full" /></div></div>
+      <div class="lg:col-span-5 lg:col-start-8">
+        <SectionHead index="05" eyebrow={c.dietaEyebrow} title={c.dietaTitle} />
+        <div class="prose-lux mt-10" data-reveal>{c.dieta.map((p) => <p>{p}</p>)}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-bone/10 py-28 md:py-44">
+    <div class="container-x grid gap-16 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <SectionHead index="06" eyebrow={c.ethicsEyebrow} title={c.ethicsTitle} />
+        <a href={href(lang, 'safety')} class="btn btn-ghost mt-10" data-magnetic data-reveal><span>{c.safetyCta}</span></a>
+      </div>
+      <ul class="grid gap-x-10 sm:grid-cols-2 lg:col-span-7">
+        {c.ethics.map((e, i) => (
+          <li class="flex gap-4 border-b border-bone/10 py-6 leading-relaxed text-bone/80" data-reveal style={`--d:${(i % 2) * 0.08}s`}>
+            <svg class="mt-1 shrink-0 text-gold" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="m3 8.5 3 3 7-7"></path></svg>
+            {e}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <NextChapter lang={lang} slug="the-amazon" scene="river" seed={4} />
+</Base>

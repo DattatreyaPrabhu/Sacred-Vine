@@ -1,0 +1,101 @@
+---
+/**
+ * Media slot. Renders real media when `src` (image) or `video` is supplied;
+ * otherwise renders an art-directed, clearly labelled procedural rainforest scene.
+ * Animated scenes (heroes) are inlined; static ones load as cached SVG files.
+ *
+ * To swap in real assets later:
+ *   <Scene src="/media/maloca.jpg" alt="…" />                     // photo
+ *   <Scene video="/media/hero.mp4" poster="/media/hero.jpg" />    // film loop
+ */
+import type { Lang } from '../config';
+import { sceneLabels, sceneFile, type SceneName } from '../lib/scene';
+import SceneSvg from './SceneSvg.astro';
+
+interface Props {
+  name?: SceneName;
+  seed?: number;
+  animate?: boolean;
+  label?: boolean;
+  lang?: Lang;
+  src?: string;
+  video?: string;
+  poster?: string;
+  alt?: string;
+  class?: string;
+  eager?: boolean;
+}
+
+const {
+  name = 'canopy', seed = 7, animate = false, label = true, lang = 'en',
+  src, video, poster, alt = '', class: cls = '', eager = false,
+} = Astro.props;
+const caption = sceneLabels[name][lang];
+---
+
+<div class:list={['scene relative overflow-hidden bg-forest-900', cls]} data-scene={name}>
+  {
+    video ? (
+      <video class="absolute inset-0 h-full w-full object-cover" src={video} poster={poster} autoplay muted loop playsinline preload="metadata" aria-hidden="true" />
+    ) : src ? (
+      <img class="absolute inset-0 h-full w-full object-cover" src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    ) : animate ? (
+      <SceneSvg name={name} seed={seed} animate lang={lang} alt={alt} />
+    ) : (
+      <img
+        class="absolute inset-0 h-full w-full object-cover"
+        src={sceneFile(name, seed)}
+        alt={alt || caption}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        width="1600"
+        height="1000"
+      />
+    )
+  }
+  <div class="grain pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true"></div>
+  {
+    !src && !video && label && (
+      <span class="pointer-events-none absolute bottom-3 left-3 z-[2] rounded-full border border-white/15 bg-black/25 px-3 py-1 text-[0.6rem] tracking-[0.2em] text-white/70 uppercase backdrop-blur-sm">
+        {lang === 'es' ? 'Marcador' : 'Placeholder'} · {caption}
+      </span>
+    )
+  }
+</div>
+
+<style is:global>
+  .scene-kb {
+    transform-origin: 50% 50%;
+    animation: kenburns 28s ease-in-out infinite alternate;
+  }
+  .scene-drift {
+    animation: drift 22s ease-in-out infinite alternate;
+  }
+  .scene-drift-b {
+    animation-duration: 31s;
+    animation-direction: alternate-reverse;
+  }
+  .scene-sway {
+    transform-origin: 0 0;
+    animation: sway 9s ease-in-out infinite;
+  }
+  .scene-rays {
+    animation: rays 9s ease-in-out infinite;
+  }
+  .scene-fly {
+    animation: float-up 14s linear infinite;
+  }
+  .scene-flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: flicker 1.8s ease-in-out infinite alternate;
+  }
+  .scene-flame-b {
+    animation-duration: 1.1s;
+  }
+  @keyframes flicker {
+    0% { transform: scale(1, 1); opacity: 0.9; }
+    50% { transform: scale(0.94, 1.08); opacity: 1; }
+    100% { transform: scale(1.04, 0.95); opacity: 0.85; }
+  }
+</style>

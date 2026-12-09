@@ -1,0 +1,208 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import NextChapter from '../../components/NextChapter.astro';
+import { href, langPaths } from '../../i18n/ui';
+import type { Lang } from '../../config';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+
+const c = {
+  en: {
+    title: 'Safety & Screening',
+    desc: 'Medical screening, medication interactions and contraindications for ayahuasca ceremonies and plant dietas at Sacred Vine.',
+    eyebrow: 'Safety & screening',
+    hero: 'Your safety comes <em>before</em> everything',
+    lede: 'Ayahuasca can interact dangerously with some medications and health conditions. Honest screening is not a formality. It is how we take care of you.',
+    alert: 'Important: never stop or change any prescribed medication without the guidance of the doctor who prescribed it. Stopping some medications suddenly can be dangerous.',
+    procEyebrow: 'How screening works',
+    procTitle: 'Four steps before you <em>travel</em>',
+    proc: [
+      { t: 'Application', d: 'A detailed health and medication questionnaire, completed with full honesty.' },
+      { t: 'Medical review', d: 'Our team reviews your answers. We may ask for more information or a letter from your doctor.' },
+      { t: 'Personal call', d: 'A conversation about your health, history, intentions and questions.' },
+      { t: 'On arrival', d: 'A final health check before your first ceremony, including blood pressure.' },
+    ],
+    medsEyebrow: 'Medications',
+    medsTitle: 'Medications that can <em>interact</em>',
+    medsIntro: 'Ayahuasca contains MAO-inhibiting compounds. Combined with certain medications and substances, it can cause serious reactions such as serotonin syndrome or dangerous rises in blood pressure. These include, but are not limited to:',
+    meds: [
+      { t: 'Antidepressants', d: 'SSRIs (e.g. fluoxetine, sertraline, citalopram, escitalopram, paroxetine), SNRIs (e.g. venlafaxine, duloxetine), MAOIs, tricyclic antidepressants, and others such as bupropion, mirtazapine and trazodone.' },
+      { t: 'Other serotonergic drugs', d: 'Tramadol, triptans for migraine, dextromethorphan (in some cough medicines), lithium, and supplements such as St John’s Wort and 5-HTP.' },
+      { t: 'Stimulants', d: 'ADHD medications (e.g. amphetamines, methylphenidate) and decongestants such as pseudoephedrine.' },
+      { t: 'Psychiatric medications', d: 'Antipsychotics and mood stabilisers.' },
+      { t: 'Heart & blood pressure', d: 'Some blood pressure and heart medications.' },
+      { t: 'Sedatives & pain relief', d: 'Benzodiazepines, opioids and some sleep medications.' },
+      { t: 'Recreational substances', d: 'Including alcohol, cannabis, MDMA, cocaine, amphetamines and other psychoactive drugs.' },
+    ],
+    medsNote: 'This list is not complete. Please disclose every medication and supplement you take, including over-the-counter products. If a medication needs to be stopped, the timing must be decided with your prescribing doctor; some require several weeks.',
+    condEyebrow: 'Health conditions',
+    condTitle: 'When ayahuasca is <em>not</em> appropriate',
+    condIntro: 'Some conditions mean participation is not safe, or needs careful medical review first:',
+    cond: [
+      'Personal or family history of psychosis, schizophrenia or bipolar disorder',
+      'Heart conditions, high blood pressure, or a history of stroke or aneurysm',
+      'Epilepsy or other seizure disorders',
+      'Pregnancy or breastfeeding',
+      'Serious liver or kidney disease',
+      'Recent major surgery',
+      'Current suicidal thoughts, or a recent severe mental health crisis',
+    ],
+    condNote: 'Screening is about your safety, not judgement. If ayahuasca is not right for you now, we will tell you honestly, and where possible suggest other ways to spend time with us.',
+    siteEyebrow: 'On site',
+    siteTitle: 'Care through the <em>night</em>',
+    site: [
+      'Facilitators trained in first aid present at every ceremony',
+      'A written emergency plan, with transport to medical care [clinic and travel time to be confirmed]',
+      'Reliable communication available on site',
+      'Food prepared with dieta and MAO-inhibitor safety in mind (no aged, fermented or cured foods)',
+      'Blood pressure and wellbeing checked throughout your stay',
+      'A clear policy on consent, boundaries and conduct',
+    ],
+    disclaimer: 'The information on this page is general guidance, not medical advice. Always speak to your own doctor before making any decision about your health or medication. We make no claims that ayahuasca or plant dietas treat, cure or prevent any condition.',
+    cta: 'Ask us a question',
+  },
+  es: {
+    title: 'Seguridad y Evaluación',
+    desc: 'Evaluación médica, interacciones con medicamentos y contraindicaciones para las ceremonias de ayahuasca y dietas de plantas en Sacred Vine.',
+    eyebrow: 'Seguridad y evaluación',
+    hero: 'Tu seguridad va <em>antes</em> que todo',
+    lede: 'La ayahuasca puede interactuar de forma peligrosa con algunos medicamentos y condiciones de salud. Una evaluación honesta no es una formalidad. Es nuestra manera de cuidarte.',
+    alert: 'Importante: nunca suspendas ni cambies un medicamento recetado sin la orientación del médico que lo recetó. Suspender algunos medicamentos de golpe puede ser peligroso.',
+    procEyebrow: 'Cómo funciona la evaluación',
+    procTitle: 'Cuatro pasos antes de <em>viajar</em>',
+    proc: [
+      { t: 'Postulación', d: 'Un cuestionario detallado de salud y medicamentos, completado con total honestidad.' },
+      { t: 'Revisión médica', d: 'Nuestro equipo revisa tus respuestas. Podemos pedir más información o una carta de tu médico.' },
+      { t: 'Llamada personal', d: 'Una conversación sobre tu salud, tu historia, tus intenciones y tus preguntas.' },
+      { t: 'A la llegada', d: 'Un control de salud final antes de tu primera ceremonia, incluida la presión arterial.' },
+    ],
+    medsEyebrow: 'Medicamentos',
+    medsTitle: 'Medicamentos que pueden <em>interactuar</em>',
+    medsIntro: 'La ayahuasca contiene compuestos inhibidores de la MAO. Combinada con ciertos medicamentos y sustancias puede causar reacciones graves, como síndrome serotoninérgico o aumentos peligrosos de la presión arterial. Entre ellos, sin limitarse a:',
+    meds: [
+      { t: 'Antidepresivos', d: 'ISRS (p. ej. fluoxetina, sertralina, citalopram, escitalopram, paroxetina), IRSN (p. ej. venlafaxina, duloxetina), IMAO, antidepresivos tricíclicos y otros como bupropión, mirtazapina y trazodona.' },
+      { t: 'Otros fármacos serotoninérgicos', d: 'Tramadol, triptanes para la migraña, dextrometorfano (en algunos jarabes para la tos), litio y suplementos como la hierba de San Juan y el 5-HTP.' },
+      { t: 'Estimulantes', d: 'Medicamentos para el TDAH (p. ej. anfetaminas, metilfenidato) y descongestionantes como la pseudoefedrina.' },
+      { t: 'Medicamentos psiquiátricos', d: 'Antipsicóticos y estabilizadores del ánimo.' },
+      { t: 'Corazón y presión arterial', d: 'Algunos medicamentos para la presión arterial y el corazón.' },
+      { t: 'Sedantes y analgésicos', d: 'Benzodiacepinas, opioides y algunos medicamentos para dormir.' },
+      { t: 'Sustancias recreativas', d: 'Incluidos alcohol, cannabis, MDMA, cocaína, anfetaminas y otras drogas psicoactivas.' },
+    ],
+    medsNote: 'Esta lista no es completa. Por favor, declara todos los medicamentos y suplementos que tomas, incluidos los de venta libre. Si un medicamento debe suspenderse, el momento debe decidirse con tu médico; algunos requieren varias semanas.',
+    condEyebrow: 'Condiciones de salud',
+    condTitle: 'Cuándo la ayahuasca <em>no</em> es adecuada',
+    condIntro: 'Algunas condiciones hacen que participar no sea seguro, o requieren antes una revisión médica cuidadosa:',
+    cond: [
+      'Historia personal o familiar de psicosis, esquizofrenia o trastorno bipolar',
+      'Afecciones cardíacas, presión arterial alta, o antecedentes de ictus o aneurisma',
+      'Epilepsia u otros trastornos convulsivos',
+      'Embarazo o lactancia',
+      'Enfermedad hepática o renal grave',
+      'Cirugía mayor reciente',
+      'Pensamientos suicidas actuales, o una crisis de salud mental grave reciente',
+    ],
+    condNote: 'La evaluación es por tu seguridad, no un juicio. Si la ayahuasca no es adecuada para ti ahora, te lo diremos con honestidad y, cuando sea posible, te sugeriremos otras formas de compartir tiempo con nosotros.',
+    siteEyebrow: 'En el retiro',
+    siteTitle: 'Cuidado durante la <em>noche</em>',
+    site: [
+      'Facilitadores con formación en primeros auxilios presentes en cada ceremonia',
+      'Un plan de emergencia escrito, con traslado a atención médica [clínica y tiempo de viaje por confirmar]',
+      'Comunicación confiable disponible en el lugar',
+      'Comida preparada pensando en la dieta y en la seguridad con inhibidores de la MAO (sin alimentos añejos, fermentados ni curados)',
+      'Control de la presión arterial y del bienestar durante toda tu estadía',
+      'Una política clara de consentimiento, límites y conducta',
+    ],
+    disclaimer: 'La información de esta página es una orientación general, no un consejo médico. Habla siempre con tu propio médico antes de tomar decisiones sobre tu salud o medicación. No afirmamos que la ayahuasca o las dietas de plantas traten, curen o prevengan ninguna condición.',
+    cta: 'Haznos una pregunta',
+  },
+}[lang];
+---
+
+<Base lang={lang} title={c.title} description={c.desc}>
+  <PageHero lang={lang} scene="garden" seed={7} index="VI" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
+
+  <section class="bg-clay/15 py-8">
+    <div class="container-x flex items-start gap-4" role="note">
+      <svg class="mt-0.5 shrink-0 text-gold" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"></path><path d="M12 10v4M12 17.5v.5"></path></svg>
+      <p class="max-w-4xl leading-relaxed text-bone/90">{c.alert}</p>
+    </div>
+  </section>
+
+  <section class="py-28 md:py-40">
+    <div class="container-x">
+      <SectionHead index="01" eyebrow={c.procEyebrow} title={c.procTitle} class="max-w-3xl" />
+      <ol class="mt-16 grid gap-px bg-bone/10 sm:grid-cols-2 lg:grid-cols-4">
+        {c.proc.map((p, i) => (
+          <li class="bg-forest-950 py-10 sm:px-8 sm:first:pl-0" data-reveal style={`--d:${i * 0.08}s`}>
+            <p class="font-display text-7xl text-gold/30 italic">{i + 1}</p>
+            <h3 class="mt-4 font-display text-3xl">{p.t}</h3>
+            <p class="mt-4 text-[0.95rem] leading-relaxed text-bone/70">{p.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="bg-bone py-28 text-ink md:py-40">
+    <div class="container-x grid gap-16 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <SectionHead index="02" eyebrow={c.medsEyebrow} title={c.medsTitle} tone="dark" />
+        <p class="mt-8 leading-relaxed text-ink/70" data-reveal>{c.medsIntro}</p>
+      </div>
+      <div class="lg:col-span-7 lg:col-start-6">
+        <dl>
+          {c.meds.map((m, i) => (
+            <div class="grid gap-3 border-b border-ink/15 py-7 first:pt-0 md:grid-cols-3" data-reveal style={`--d:${i * 0.04}s`}>
+              <dt class="font-display text-2xl">{m.t}</dt>
+              <dd class="leading-relaxed text-ink/70 md:col-span-2">{m.d}</dd>
+            </div>
+          ))}
+        </dl>
+        <p class="mt-10 rounded-2xl border border-clay/40 bg-clay/10 p-6 text-[0.95rem] leading-relaxed text-ink/80" data-reveal>{c.medsNote}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-28 md:py-40">
+    <div class="container-x grid gap-16 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <SectionHead index="03" eyebrow={c.condEyebrow} title={c.condTitle} />
+        <p class="mt-8 leading-relaxed text-bone/70" data-reveal>{c.condIntro}</p>
+      </div>
+      <div class="lg:col-span-7 lg:col-start-6">
+        <ul>
+          {c.cond.map((x, i) => (
+            <li class="flex gap-5 border-b border-bone/10 py-6 first:pt-0" data-reveal style={`--d:${i * 0.04}s`}>
+              <span data-pagefind-ignore class="index-num pt-1 text-gold">0{i + 1}</span>
+              <span class="font-display text-2xl leading-snug">{x}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-10 leading-relaxed text-bone/70" data-reveal>{c.condNote}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-bone/10 py-28 md:py-40">
+    <div class="container-x grid gap-16 lg:grid-cols-12">
+      <SectionHead index="04" eyebrow={c.siteEyebrow} title={c.siteTitle} class="lg:col-span-4" />
+      <ul class="grid gap-x-10 sm:grid-cols-2 lg:col-span-7 lg:col-start-6">
+        {c.site.map((s) => (
+          <li class="flex gap-4 border-b border-bone/10 py-6 leading-relaxed text-bone/80" data-reveal>
+            <svg class="mt-1 shrink-0 text-gold" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="m3 8.5 3 3 7-7"></path></svg>
+            {s}
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="container-x mt-20 flex flex-col gap-8 border-t border-bone/10 pt-10 md:flex-row md:items-center md:justify-between">
+      <p class="max-w-3xl text-sm leading-relaxed text-bone/55">{c.disclaimer}</p>
+      <a href={href(lang, 'contact')} class="btn btn-ghost shrink-0" data-magnetic><span>{c.cta}</span></a>
+    </div>
+  </section>
+
+  <NextChapter lang={lang} slug="gallery" scene="canopy" seed={3} />
+</Base>

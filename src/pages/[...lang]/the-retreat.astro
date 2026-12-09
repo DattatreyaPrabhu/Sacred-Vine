@@ -1,0 +1,166 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Scene from '../../components/Scene.astro';
+import NextChapter from '../../components/NextChapter.astro';
+import { href, langPaths, t } from '../../i18n/ui';
+import type { Lang } from '../../config';
+import type { SceneName } from '../../lib/scene';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+
+const c = {
+  en: {
+    title: 'The Retreat',
+    desc: 'Private tambos, a ceremonial maloca, medicine gardens and riverside spaces in a private Amazon reserve.',
+    eyebrow: 'The retreat',
+    hero: 'Built <em>lightly,</em> held deeply',
+    lede: 'A private reserve of rainforest and river, with a handful of tambos, a ceremonial maloca and gardens of medicinal plants, all designed to disappear into the forest.',
+    stayEyebrow: 'Accommodation',
+    stayTitle: 'Your own <em>tambo</em> in the trees',
+    stay: [
+      'Each guest stays in a private tambo: a traditional raised wooden dwelling with a thatched roof, screened against insects and open to the sounds of the forest. During a dieta, your tambo becomes your sanctuary for rest, reflection and solitude.',
+      'Interiors are simple and considered: natural materials, a comfortable bed with mosquito net, a private bathroom, a hammock and a small terrace facing the trees. [Exact specifications to be confirmed.]',
+    ],
+    stayList: ['Private tambo with terrace', 'Private bathroom', 'Mosquito-screened', 'Hammock and reading space', 'Daily care visits during dieta', 'Filtered drinking water'],
+    facEyebrow: 'Facilities',
+    facTitle: 'Spaces for <em>ceremony,</em> rest and integration',
+    facilities: [
+      { s: 'maloca', t: 'The Maloca', d: 'A large circular ceremonial house with a high palm-thatch roof, where night ceremonies are held.' },
+      { s: 'garden', t: 'Medicine Garden', d: 'Cultivated master plants and healing herbs, used for dietas and flower baths.' },
+      { s: 'river', t: 'River Deck', d: 'A quiet platform over the water for mornings, journaling and conversation.' },
+      { s: 'fire', t: 'Integration House', d: 'A shared space for group circles, one-to-one sessions and meals outside of dieta.' },
+    ],
+    gardEyebrow: 'Gardens & surroundings',
+    gardTitle: 'The forest <em>is</em> the architecture',
+    gard: 'Trails wind between giant trees, streams and clearings. Mornings begin with birdsong and mist; evenings end with frogs, insects and the occasional distant storm. Every path, bench and tambo has been placed to keep the forest intact.',
+    progEyebrow: 'Programmes',
+    progTitle: 'Stays and <em>dietas</em>',
+    progs: [
+      { d: '8 days', n: 'Introductory Retreat', l: ['4 ceremonies', 'Short plant dieta', 'Preparation & integration circles', 'Shared or private tambo'] },
+      { d: '12 days', n: 'Plant Dieta Retreat', l: ['6 ceremonies', 'Master-plant dieta in a private tambo', 'One-to-one integration', 'Flower baths and plant baths'] },
+      { d: '21 days', n: 'Extended Dieta', l: ['Up to 9 ceremonies', 'Traditional long dieta', 'For returning guests', 'Extended integration support'] },
+    ],
+    priceTitle: 'Dates & pricing',
+    price: 'Retreat dates, pricing and inclusions are shared personally after your application. [To be confirmed by the owner.]',
+    included: 'Typically included: airport transfer, all accommodation and dieta meals, ceremonies, plant baths, facilitation, and preparation & integration support.',
+  },
+  es: {
+    title: 'El Retiro',
+    desc: 'Tambos privados, una maloca ceremonial, jardines medicinales y espacios junto al río en una reserva amazónica privada.',
+    eyebrow: 'El retiro',
+    hero: 'Construido con <em>suavidad,</em> sostenido con profundidad',
+    lede: 'Una reserva privada de selva y río, con unos pocos tambos, una maloca ceremonial y jardines de plantas medicinales, todo pensado para desaparecer en el bosque.',
+    stayEyebrow: 'Alojamiento',
+    stayTitle: 'Tu propio <em>tambo</em> entre los árboles',
+    stay: [
+      'Cada huésped se aloja en un tambo privado: una vivienda tradicional de madera elevada con techo de hojas, protegida contra insectos y abierta a los sonidos del bosque. Durante la dieta, tu tambo se convierte en tu santuario de descanso, reflexión y soledad.',
+      'Los interiores son sencillos y cuidados: materiales naturales, una cama cómoda con mosquitero, baño privado, una hamaca y una pequeña terraza frente a los árboles. [Especificaciones exactas por confirmar.]',
+    ],
+    stayList: ['Tambo privado con terraza', 'Baño privado', 'Protección contra mosquitos', 'Hamaca y espacio de lectura', 'Visitas diarias durante la dieta', 'Agua potable filtrada'],
+    facEyebrow: 'Instalaciones',
+    facTitle: 'Espacios para la <em>ceremonia,</em> el descanso y la integración',
+    facilities: [
+      { s: 'maloca', t: 'La Maloca', d: 'Una gran casa ceremonial circular con alto techo de palma, donde se realizan las ceremonias nocturnas.' },
+      { s: 'garden', t: 'Jardín Medicinal', d: 'Plantas maestras y hierbas sanadoras cultivadas, usadas para dietas y baños de flores.' },
+      { s: 'river', t: 'Mirador del Río', d: 'Una plataforma tranquila sobre el agua para las mañanas, la escritura y la conversación.' },
+      { s: 'fire', t: 'Casa de Integración', d: 'Un espacio compartido para círculos grupales, sesiones individuales y comidas fuera de la dieta.' },
+    ],
+    gardEyebrow: 'Jardines y entorno',
+    gardTitle: 'El bosque <em>es</em> la arquitectura',
+    gard: 'Los senderos serpentean entre árboles gigantes, quebradas y claros. Las mañanas comienzan con cantos de aves y neblina; las noches terminan con ranas, insectos y alguna tormenta lejana. Cada sendero, banca y tambo ha sido ubicado para mantener el bosque intacto.',
+    progEyebrow: 'Programas',
+    progTitle: 'Estadías y <em>dietas</em>',
+    progs: [
+      { d: '8 días', n: 'Retiro Introductorio', l: ['4 ceremonias', 'Dieta breve de plantas', 'Círculos de preparación e integración', 'Tambo compartido o privado'] },
+      { d: '12 días', n: 'Retiro de Dieta de Plantas', l: ['6 ceremonias', 'Dieta de planta maestra en tambo privado', 'Integración individual', 'Baños de flores y de plantas'] },
+      { d: '21 días', n: 'Dieta Extendida', l: ['Hasta 9 ceremonias', 'Dieta tradicional larga', 'Para huéspedes que regresan', 'Acompañamiento extendido de integración'] },
+    ],
+    priceTitle: 'Fechas y precios',
+    price: 'Las fechas, precios e inclusiones se comparten personalmente después de tu postulación. [Por confirmar por el propietario.]',
+    included: 'Normalmente incluye: traslado desde el aeropuerto, todo el alojamiento y las comidas de dieta, ceremonias, baños de plantas, facilitación y acompañamiento de preparación e integración.',
+  },
+}[lang];
+---
+
+<Base lang={lang} title={c.title} description={c.desc}>
+  <PageHero lang={lang} scene="tambo" seed={3} index="II" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
+
+  <section class="py-28 md:py-44">
+    <div class="container-x grid gap-16 lg:grid-cols-12">
+      <div class="aspect-[4/5] overflow-hidden lg:col-span-6" data-mask>
+        <div class="h-full"><Scene name="tambo" seed={6} lang={lang} class="h-full w-full" /></div>
+      </div>
+      <div class="self-center lg:col-span-5 lg:col-start-8">
+        <SectionHead index="01" eyebrow={c.stayEyebrow} title={c.stayTitle} />
+        <div class="prose-lux mt-10" data-reveal>{c.stay.map((p) => <p>{p}</p>)}</div>
+        <ul class="mt-10 grid grid-cols-1 gap-x-8 border-t border-bone/10 sm:grid-cols-2" data-reveal>
+          {c.stayList.map((s) => <li class="flex items-center gap-3 border-b border-bone/10 py-4 text-sm text-bone/80"><span class="h-1 w-1 rounded-full bg-gold"></span>{s}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-forest-900 py-28 md:py-44">
+    <div class="container-x">
+      <SectionHead index="02" eyebrow={c.facEyebrow} title={c.facTitle} class="max-w-3xl" />
+      <div class="mt-20 grid gap-x-8 gap-y-16 md:grid-cols-2">
+        {c.facilities.map((f, i) => (
+          <article class:list={['group', i % 2 === 1 && 'md:mt-32']} data-reveal>
+            <div class="aspect-[5/4] overflow-hidden">
+              <div class="h-full transition-transform duration-[1.6s] ease-[var(--ease-silk)] group-hover:scale-105">
+                <Scene name={f.s as SceneName} seed={i + 12} lang={lang} class="h-full w-full" />
+              </div>
+            </div>
+            <div class="mt-6 flex items-baseline gap-5">
+              <span data-pagefind-ignore class="index-num text-gold">0{i + 1}</span>
+              <div>
+                <h3 class="font-display text-4xl">{f.t}</h3>
+                <p class="mt-3 max-w-md leading-relaxed text-bone/70">{f.d}</p>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="relative flex min-h-[90svh] items-end overflow-hidden">
+    <div class="absolute inset-[-20%_0]" data-parallax="0.3"><Scene name="garden" seed={5} lang={lang} class="h-full w-full" /></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/40 to-transparent"></div>
+    <div class="container-x relative grid gap-10 pb-20 lg:grid-cols-12">
+      <SectionHead index="03" eyebrow={c.gardEyebrow} title={c.gardTitle} class="lg:col-span-6" />
+      <p class="self-end leading-relaxed text-bone/80 lg:col-span-4 lg:col-start-9" data-reveal>{c.gard}</p>
+    </div>
+  </section>
+
+  <section id="programmes" class="bg-bone py-28 text-ink md:py-44">
+    <div class="container-x">
+      <SectionHead index="04" eyebrow={c.progEyebrow} title={c.progTitle} tone="dark" class="max-w-3xl" />
+      <div class="mt-16 grid gap-6 md:grid-cols-3">
+        {c.progs.map((p, i) => (
+          <article class="flex flex-col rounded-[28px] border border-ink/10 bg-white/40 p-8 md:p-10" data-reveal style={`--d:${i * 0.1}s`}>
+            <p class="eyebrow text-clay">{p.d}</p>
+            <h3 class="mt-4 font-display text-4xl">{p.n}</h3>
+            <ul class="mt-8 flex-1 space-y-3 text-[0.95rem] text-ink/75">
+              {p.l.map((x) => <li class="flex gap-3"><span class="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-clay"></span>{x}</li>)}
+            </ul>
+            <a href={href(lang, 'apply')} class="btn btn-dark mt-10 self-start"><span>{ui.apply}</span></a>
+          </article>
+        ))}
+      </div>
+      <div class="mt-16 grid gap-8 border-t border-ink/15 pt-10 md:grid-cols-12" data-reveal>
+        <h3 class="font-display text-4xl md:col-span-4">{c.priceTitle}</h3>
+        <div class="space-y-4 leading-relaxed text-ink/70 md:col-span-7 md:col-start-6">
+          <p>{c.price}</p>
+          <p>{c.included}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <NextChapter lang={lang} slug="ceremonies" scene="maloca" seed={2} />
+</Base>

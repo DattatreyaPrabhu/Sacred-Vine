@@ -1,0 +1,214 @@
+---
+/** The raw procedural scene. Used inline (animated heroes) and as static /scenes/*.svg files. */
+import type { Lang } from '../config';
+import {
+  W, H, palettes, canopy, emergents, palms, leaves, stars, fireflies, sceneLabels,
+  type SceneName,
+} from '../lib/scene';
+
+interface Props {
+  name: SceneName;
+  seed: number;
+  animate?: boolean;
+  standalone?: boolean;
+  lang?: Lang;
+  alt?: string;
+}
+const { name, seed, animate = false, standalone = false, lang = 'en', alt = '' } = Astro.props;
+const p = palettes[name];
+const uid = `s${name}${seed}${standalone ? '' : Math.random().toString(36).slice(2, 7)}`;
+const water = !!p.water;
+const farBase = water ? 545 : 560;
+const midBase = water ? 610 : 700;
+const nearBase = water ? 640 : 860;
+const horizon = 630;
+
+const far = canopy(seed * 3 + 1, farBase, 90, 24, 60);
+const em = emergents(seed * 5 + 2, farBase - 20, water ? 3 : 4);
+const mid = canopy(seed * 7 + 3, midBase, 110, 30, 80);
+const near = water ? '' : canopy(seed * 11 + 4, nearBase, 120, 40, 110);
+const bank = water ? canopy(seed * 13 + 5, nearBase, 26, 18, 40) : '';
+const palmSet = palms(seed * 17 + 6, water ? nearBase : midBase + 60, water ? 3 : 5, water ? 0.6 : 0.85);
+const foreLeaves = leaves(seed * 19 + 7, 'both', name === 'leaf' ? 7 : 4, name === 'leaf' ? 1.6 : 1);
+const starSet = p.stars ? stars(seed * 23, 140) : [];
+const flies = p.fireflies ? fireflies(seed * 29, 26) : [];
+const [gx, gy] = p.glowPos;
+const rays = p.rays
+  ? Array.from({ length: 6 }, (_, i) => {
+      const ox = gx * W + (i - 3) * 30;
+      const spread = 120 + i * 70;
+      const tilt = 260 + i * 40;
+      return `M${ox},-50 L${ox + 40},-50 L${ox + tilt + spread},${H} L${ox + tilt - spread * 0.2},${H} Z`;
+    })
+  : [];
+const caption = sceneLabels[name][lang];
+---
+
+<svg
+  xmlns={standalone ? 'http://www.w3.org/2000/svg' : undefined}
+  class:list={[!standalone && 'absolute inset-0 h-full w-full', animate && 'scene-kb']}
+  viewBox={`0 0 ${W} ${H}`}
+  preserveAspectRatio="xMidYMid slice"
+  role="img"
+  aria-label={alt || caption}
+>
+  <defs>
+    <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color={p.sky[0]} />
+      <stop offset="0.55" stop-color={p.sky[1]} />
+      <stop offset="1" stop-color={p.sky[2]} />
+    </linearGradient>
+    <radialGradient id={`${uid}-glow`} cx={gx} cy={gy} r="0.55">
+      <stop offset="0" stop-color={p.glow} stop-opacity="0.95" />
+      <stop offset="0.25" stop-color={p.glow} stop-opacity="0.35" />
+      <stop offset="1" stop-color={p.glow} stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id={`${uid}-ray`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color={p.glow} stop-opacity="0.45" />
+      <stop offset="1" stop-color={p.glow} stop-opacity="0" />
+    </linearGradient>
+    {p.water && (
+      <linearGradient id={`${uid}-water`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color={p.water[0]} />
+        <stop offset="1" stop-color={p.water[1]} />
+      </linearGradient>
+    )}
+    <radialGradient id={`${uid}-warm`} cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color={p.glow} stop-opacity="0.9" />
+      <stop offset="0.4" stop-color={p.glow} stop-opacity="0.25" />
+      <stop offset="1" stop-color={p.glow} stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id={`${uid}-vig`} cx="0.5" cy="0.5" r="0.75">
+      <stop offset="0.55" stop-color="#000" stop-opacity="0" />
+      <stop offset="1" stop-color="#000" stop-opacity="0.55" />
+    </radialGradient>
+    <filter id={`${uid}-blur`} x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="28" />
+    </filter>
+    <clipPath id={`${uid}-wclip`}>
+      <rect y={horizon} width={W} height={H - horizon} />
+    </clipPath>
+    <filter id={`${uid}-soft`}>
+      <feGaussianBlur stdDeviation="2.2" />
+    </filter>
+    <filter id={`${uid}-ff`} x="-200%" y="-200%" width="500%" height="500%">
+      <feGaussianBlur stdDeviation="3" />
+    </filter>
+  </defs>
+
+  <rect width={W} height={H} fill={`url(#${uid}-sky)`} />
+  <rect width={W} height={H} fill={`url(#${uid}-glow)`} />
+
+  {starSet.map((s) => <circle cx={s.x} cy={s.y} r={s.r} fill="#fff" opacity={s.o} />)}
+
+  <g id={`${uid}-land`}>
+    <path d={far} fill={p.far} filter={`url(#${uid}-soft)`} />
+    <ellipse class="scene-drift" cx={W * 0.4} cy={farBase + 10} rx={W * 0.55} ry="60" fill={p.mist} opacity="0.5" filter={`url(#${uid}-blur)`} />
+    <path d={em} fill={p.mid} opacity="0.85" />
+    <path d={mid} fill={p.mid} />
+  </g>
+
+  {
+    water && (
+      <g>
+        <rect y={horizon} width={W} height={H - horizon} fill={`url(#${uid}-water)`} />
+        <g clip-path={`url(#${uid}-wclip)`}>
+          <use href={`#${uid}-land`} transform={`translate(0 ${horizon * 2}) scale(1 -1)`} opacity="0.28" />
+        </g>
+        {Array.from({ length: 22 }, (_, i) => (
+          <rect
+            x={(i * 97) % (W - 200)}
+            y={horizon + 18 + i * 16}
+            width={120 + ((i * 53) % 260)}
+            height="1.4"
+            fill={p.glow}
+            opacity={0.12 + (i % 4) * 0.05}
+          />
+        ))}
+      </g>
+    )
+  }
+
+  <ellipse class="scene-drift scene-drift-b" cx={W * 0.65} cy={midBase - 20} rx={W * 0.6} ry="80" fill={p.mist} opacity="0.35" filter={`url(#${uid}-blur)`} />
+
+  {
+    palmSet.map((pl) => (
+      <g fill={p.near} stroke={p.near}>
+        <path d={pl.trunk} fill="none" stroke-width="5" stroke-linecap="round" />
+        <path d={pl.fronds} stroke="none" />
+      </g>
+    ))
+  }
+  {near && <path d={near} fill={p.near} />}
+  {bank && <path d={bank} fill={p.near} />}
+
+  {
+    p.structure === 'maloca' && (
+      <g>
+        <ellipse cx="800" cy="800" rx="520" ry="160" fill={`url(#${uid}-warm)`} />
+        <path d="M520,790 Q800,470 1080,790 Z" fill="#1a130c" />
+        <path d="M520,790 Q800,470 1080,790" fill="none" stroke="#2c2015" stroke-width="3" />
+        {Array.from({ length: 40 }, (_, i) => (
+          <line x1={530 + i * 13.5} y1="788" x2={528 + i * 13.5 + (i % 3)} y2={806 + (i % 4) * 3} stroke="#1a130c" stroke-width="3" />
+        ))}
+        <rect x="560" y="800" width="480" height="70" fill="#ffb36b" opacity="0.55" />
+        {Array.from({ length: 9 }, (_, i) => (
+          <rect x={566 + i * 58} y="796" width="7" height="80" fill="#120c07" />
+        ))}
+        <rect x="540" y="872" width="520" height="10" fill="#120c07" />
+        <ellipse cx="800" cy="840" rx="170" ry="40" fill={`url(#${uid}-warm)`} />
+      </g>
+    )
+  }
+  {
+    p.structure === 'tambo' && (
+      <g>
+        <ellipse cx="1080" cy="760" rx="260" ry="120" fill={`url(#${uid}-warm)`} opacity="0.7" />
+        <path d="M930,700 L1080,600 L1230,700 Z" fill="#1d150d" />
+        <rect x="955" y="700" width="250" height="80" fill="#2a1f14" />
+        <rect x="1040" y="718" width="70" height="44" fill="#ffcf86" opacity="0.85" />
+        <rect x="940" y="780" width="280" height="9" fill="#1d150d" />
+        {[960, 1030, 1130, 1200].map((x) => <rect x={x} y="789" width="7" height="90" fill="#1d150d" />)}
+      </g>
+    )
+  }
+  {
+    p.structure === 'fire' && (
+      <g>
+        <ellipse cx="800" cy="860" rx="420" ry="160" fill={`url(#${uid}-warm)`} />
+        <path class="scene-flame" d="M800,880 C740,840 760,780 790,740 C795,780 820,790 815,760 C850,800 870,850 800,880 Z" fill="#ffb347" />
+        <path class="scene-flame scene-flame-b" d="M800,880 C770,860 775,820 795,795 C800,820 815,825 812,808 C830,830 835,862 800,880 Z" fill="#fff0b5" />
+        <path d="M730,890 L870,870 M735,872 L865,892" stroke="#1a0f08" stroke-width="12" stroke-linecap="round" />
+      </g>
+    )
+  }
+
+  {rays.length > 0 && <g class="scene-rays">{rays.map((d) => <path d={d} fill={`url(#${uid}-ray)`} />)}</g>}
+
+  {
+    flies.map((fl) => (
+      <circle
+        class="scene-fly"
+        cx={fl.x}
+        cy={fl.y}
+        r={fl.r}
+        fill="#ffe9a8"
+        filter={`url(#${uid}-ff)`}
+        style={`animation-delay:-${fl.delay}s;animation-duration:${fl.dur}s`}
+      />
+    ))
+  }
+
+  {
+    foreLeaves.map((lf, i) => (
+      <g transform={lf.t}>
+        <g class="scene-sway" style={`animation-delay:-${i * 1.7}s`}>
+          <path d={lf.d} fill={p.fore} />
+          <path d={lf.rib} fill="none" stroke={p.near} stroke-width="2" opacity="0.6" />
+        </g>
+      </g>
+    ))
+  }
+
+  <rect width={W} height={H} fill={`url(#${uid}-vig)`} />
+</svg>

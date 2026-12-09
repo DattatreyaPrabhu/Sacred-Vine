@@ -1,0 +1,21 @@
+---
+interface Props { label?: string }
+const { label = 'Media viewer' } = Astro.props;
+---
+<dialog id="lightbox" aria-label={label} class="lightbox m-0 h-dvh max-h-none w-screen max-w-none bg-ink/95 p-0 text-bone backdrop:bg-ink/80" data-pagefind-ignore>
+  <div class="flex h-full flex-col">
+    <div class="container-x flex h-20 items-center justify-between">
+      <p class="eyebrow text-bone/60" data-lightbox-caption></p>
+      <button type="button" class="eyebrow rounded-full border border-bone/25 px-5 py-3 hover:border-bone" data-lightbox-close>Close ✕</button>
+    </div>
+    <div class="relative flex flex-1 items-center justify-center px-4 pb-10 md:px-24">
+      <button type="button" class="absolute left-2 z-10 rounded-full border border-bone/25 p-4 hover:border-bone md:left-8" aria-label="Previous" data-lightbox-prev>←</button>
+      <div class="aspect-video w-full max-w-6xl overflow-hidden rounded-sm [&>.scene]:h-full [&>.scene]:w-full" data-lightbox-stage></div>
+      <button type="button" class="absolute right-2 z-10 rounded-full border border-bone/25 p-4 hover:border-bone md:right-8" aria-label="Next" data-lightbox-next>→</button>
+    </div>
+  </div>
+</dialog>
+<style>
+  .lightbox[open] { animation: lb-in 0.7s var(--ease-silk); }
+  @keyframes lb-in { from { opacity: 0; } }
+</style>
