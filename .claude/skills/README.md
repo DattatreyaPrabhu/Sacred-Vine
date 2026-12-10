@@ -1,13 +1,17 @@
 # Repo-local design skills
 
-This repository includes two Claude Code skills in `.claude/skills/`:
+Claude Code loads these automatically in any session that uses this repository.
 
-- `frontend-design` — project-aware frontend design and implementation guidance.
-- `ui-ux-pro-max` — project-aware UX, accessibility, responsive, and interaction review guidance.
+| Skill | What it's for | Source |
+|---|---|---|
+| `golden-amazon-design` | The Sacred Vine design system (palette, type, motion, photo style, content rules). **Always wins.** | This project |
+| `frontend-design` | Distinctive, intentional visual design and typography | [Anthropic](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design) (Apache-2.0) |
+| `impeccable` | Design direction, critique, audit, polish and animation, with sub-commands (`/impeccable audit`, `critique`, `polish`, `animate`…) | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0) |
+| `ui-ux-pro-max` | UX, accessibility and responsive rules, plus a searchable catalogue of styles, palettes, font pairings and UX guidelines (`scripts/search.py`) | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT) |
 
-Both skills are tailored to Sacred Vine and defer to `.claude/skills/golden-amazon-design/SKILL.md` for the existing visual system. They do not change the website or add dependencies. The UI/UX Pro Max searchable catalog and Python CLI are **not** included; see its [upstream repository](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) if those are needed.
+`frontend-design` and `ui-ux-pro-max` each have a `SACRED-VINE.md` with project-specific guidance that's read first.
 
-Upstream references:
-
-- [Anthropic frontend-design skill](https://github.com/anthropics/skills/tree/main/skills/frontend-design)
-- [UI/UX Pro Max skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
+Notes:
+- The `impeccable` helper downloads its engine from the project's GitHub releases on first use (verified against `scripts/engine-checksums.txt`). If it can't, the skill falls back to reading the project files directly.
+- `ui-ux-pro-max` search needs only Python 3: `python3 .claude/skills/ui-ux-pro-max/scripts/search.py "query" --domain style`.
+- To update a skill, replace its folder with the newer upstream version and keep `SACRED-VINE.md`.

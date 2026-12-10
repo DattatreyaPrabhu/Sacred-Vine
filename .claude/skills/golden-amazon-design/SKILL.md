@@ -7,6 +7,9 @@ description: The Sacred Vine "Golden Amazon Luxury" design system. Use for ANY v
 
 The feel: the richness of the Amazon rainforest in golden-hour sunlight. Warm, elegant, spiritual and calm, at the level of a world-class luxury eco retreat with the polish of an award-winning creative agency. Never loud, never "tech", never generic.
 
+## Working with the other design skills
+This repo also includes `frontend-design`, `impeccable` and `ui-ux-pro-max`. Use them for craft, critique, accessibility and polish, but this skill sets the brief: its palette, fonts, motion, photo style and content rules win whenever they disagree. Never let another skill swap the Golden Amazon look for a different style.
+
 ## Before you change anything
 1. Read `CLAUDE.md` and `README.md` in the repo root.
 2. Reuse what exists: tokens in `src/styles/global.css`, components in `src/components/`. Do not add new colours, fonts or animation libraries without the owner's approval.
