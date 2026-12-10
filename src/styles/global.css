@@ -41,6 +41,13 @@
   --color-earth-800: #3d2816;
   --color-ink: #1e140c; /* deepest earth */
 
+  /* Cosmos: the home page intro and navigation hub (owner brief, 2026-12-10) */
+  --color-midnight: #05070f;
+  --color-navy: #0b1430;
+  --color-navy-700: #16224a;
+  --color-violet: #a08cff;
+  --color-violet-deep: #3a2a78;
+
   --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-cinema: cubic-bezier(0.76, 0, 0.24, 1);
 
@@ -779,4 +786,26 @@ html.js [data-mask].is-in > * {
 }
 @media (prefers-reduced-motion: reduce) {
   .sparkle { animation: none !important; opacity: 0.6; transform: rotate(var(--r)) scale(0.7); }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Glass information cards (inner pages): subtle futuristic glass over      */
+/* rainforest imagery. Use .glass-card; add .glass-card--link for links.    */
+/* ---------------------------------------------------------------------- */
+.glass-card {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid rgba(251, 244, 230, 0.18);
+  background: linear-gradient(145deg, rgba(251, 244, 230, 0.12), rgba(251, 244, 230, 0.03) 50%, rgba(212, 162, 76, 0.07));
+  box-shadow: inset 0 1px 0 rgba(255, 240, 201, 0.25), 0 30px 70px -30px rgba(0, 0, 0, 0.65);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  backdrop-filter: blur(16px) saturate(1.15);
+  padding: clamp(1.5rem, 2.4vw, 2.2rem);
+  transition: border-color 0.7s var(--ease-silk), transform 0.9s var(--ease-silk), box-shadow 0.7s var(--ease-silk);
+}
+.glass-card--link:hover,
+.glass-card--link:focus-visible {
+  border-color: rgba(242, 214, 151, 0.6);
+  transform: translateY(-4px);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 201, 0.35), 0 0 40px rgba(242, 214, 151, 0.18), 0 30px 70px -30px rgba(0, 0, 0, 0.65);
 }

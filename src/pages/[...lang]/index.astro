@@ -1,14 +1,19 @@
 ---
 /**
- * Home: the immersive opening. A 3D field of golden light gathers around a glass emblem,
- * dissolves into a forest of fireflies, then twists into the vine, with glass chapter cards
- * orbiting it as the visitor scrolls. The previous home page now lives at /healing-journey.
- * Motion lives in src/scripts/immersive.ts; without JS or with reduced motion it is a calm static page.
+ * Home, in two stages:
+ *   1. Intro (#immersive): golden vortex around a glass emblem → forest of light → the vine,
+ *      with the owner's five image cards orbiting it. Scroll-driven, see src/scripts/immersive.ts.
+ *   2. Hub (#hub): the central navigation. Floating 3D image panels in a cosmic room,
+ *      magnetic hover, and a portal transition into each page. See src/scripts/hub.ts + portal.ts.
+ * Without JS or with reduced motion both stages are calm static layouts.
+ * The previous home page lives at /healing-journey.
  */
 import Base from '../../layouts/Base.astro';
 import '../../styles/immersive.css';
+import '../../styles/hub.css';
 import Logo from '../../components/Logo.astro';
-import CtaBand from '../../components/CtaBand.astro';
+import Mist from '../../components/Mist.astro';
+import Sparkles from '../../components/Sparkles.astro';
 import { href, langPaths, t } from '../../i18n/ui';
 import { SITE, type Lang } from '../../config';
 import { photoSrc } from '../../lib/media';
@@ -17,70 +22,86 @@ export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
 const ui = t(lang);
 
-// TODO: card content is a placeholder built from existing pages; replace with the owner's card designs.
+/** Intro cards: the owner's five images (public/media/intro-*.webp). */
+const intro = {
+  en: ['Look <em>within</em>', 'Return to the <em>origin</em>', 'Cross the <em>threshold</em>', 'An inner <em>world</em>', 'Everything is <em>connected</em>'],
+  es: ['Mira hacia <em>dentro</em>', 'Vuelve al <em>origen</em>', 'Cruza el <em>umbral</em>', 'Un mundo <em>interior</em>', 'Todo está <em>conectado</em>'],
+}[lang];
+const introImgs = ['intro-reach', 'intro-origin', 'intro-threshold', 'intro-inner', 'intro-connection'];
+
+/**
+ * Hub panels. Layout (desktop): x/y = centre in % of the room, w = width in "room units"
+ * (min of 1vw and 1.6svh), ar = aspect ratio, z = depth in px (negative = further away).
+ */
+const panels = [
+  { slug: 'our-story', img: '/media/philosophy-hosts.webp', pos: '50% 40%', x: 18, y: 52, w: 15, ar: '4/5', z: -40 },
+  { slug: 'the-retreat', img: photoSrc('tambo-clearing', 1280), pos: '50% 50%', x: 37, y: 49, w: 20, ar: '3/4', z: 30 },
+  { slug: 'experiences', img: '/media/pillar-ceremonies.webp', pos: '50% 45%', x: 58, y: 42, w: 18, ar: '4/3', z: 0 },
+  { slug: 'accommodation', img: photoSrc('tambo-cabin', 1280), pos: '50% 50%', x: 80, y: 48, w: 15, ar: '3/4', z: -60 },
+  { slug: 'safety', img: '/media/pillar-safety.webp', pos: '63% 50%', x: 20, y: 82, w: 16, ar: '4/3', z: -20 },
+  { slug: 'preparation', img: '/media/pillar-journey.webp', pos: '45% 55%', x: 38.5, y: 82, w: 12, ar: '4/5', z: 10 },
+  { slug: 'faq', img: '/media/pillar-amazon.webp', pos: '40% 50%', x: 58, y: 71, w: 16, ar: '1/1', z: -30 },
+  { slug: 'contact', img: photoSrc('pavilion-cabin', 1280), pos: '50% 50%', x: 79, y: 81, w: 17, ar: '4/3', z: 20 },
+];
+
 const copy = {
   en: {
     title: 'Plant Dieta Retreat in the Peruvian Amazon',
     desc: 'A small, carefully held ayahuasca and plant dieta retreat in the Peruvian Amazon. Traditional ceremonies, private tambos, rigorous medical screening.',
     enter: 'Scroll to enter',
-    skip: 'Skip the opening',
+    skip: 'Skip to the destinations',
     eyebrow: 'Plant dieta retreat · Peruvian Amazon',
     hero: 'Return to the <em>quiet</em> intelligence of the forest',
     heroSub: 'A small, carefully held retreat for traditional plant dietas and ayahuasca ceremonies, deep in the Peruvian Amazon.',
-    indexTitle: 'Where would you like to begin?',
-    chapters: 'Chapters',
-    cards: [
-      { slug: 'healing-journey', img: '/media/philosophy-visitors.webp', pos: '50% 30%', kicker: 'Begin here', title: 'Healing <em>Journey</em>', text: 'The retreat, its philosophy and programmes, in one unhurried story.' },
-      { slug: 'the-retreat', img: photoSrc('tambo-cabin', 800), pos: '50% 50%', kicker: 'The place', title: 'The <em>Retreat</em>', text: 'Private tambos, gardens and quiet spaces, built lightly into the forest.' },
-      { slug: 'ceremonies', img: '/media/pillar-ceremonies-600.webp', pos: '50% 45%', kicker: 'Tradition', title: 'Our <em>Ceremonies</em>', text: 'Traditional ceremonies held with transparency, structure and care.' },
-      { slug: 'the-amazon', img: '/media/pillar-amazon-600.webp', pos: '40% 50%', kicker: 'The teacher', title: 'The <em>Amazon</em>', text: 'One of the most biodiverse places on Earth.' },
-      { slug: 'the-journey', img: '/media/pillar-journey-600.webp', pos: '45% 55%', kicker: 'Step by step', title: 'The <em>Journey</em>', text: 'From first conversation to integration, every step considered.' },
-      { slug: 'safety', img: '/media/pillar-safety.webp', pos: '63% 50%', kicker: 'Before you apply', title: 'Safety &amp; <em>Screening</em>', text: 'Medical screening, clear contraindications and honest guidance.' },
-      { slug: 'films', img: photoSrc('pavilion-cabin', 800), pos: '50% 50%', kicker: 'Watch', title: 'The <em>Films</em>', text: 'See the land, the people and the rhythm of a dieta.' },
-    ],
-    finalTitle: 'Every journey begins with a <em>conversation.</em>',
-    finalText: 'Read the full story of the retreat, or start your application when you feel ready.',
-    finalCta: 'Explore the Healing Journey',
-    ctaTitle: 'When you are ready, we will <em>listen</em> first.',
-    ctaText: 'Every stay begins with an application and a personal conversation with our team.',
+    begin: 'Choose where your <em>journey</em> begins',
+    hubEyebrow: 'Destinations',
+    hubTitle: 'Choose where to <em>begin</em>',
+    hubHint: 'Move to explore · Select a window to enter',
+    panels: {
+      'our-story': ['Our Story', 'How Sacred Vine began, and the people who hold it.'],
+      'the-retreat': ['The Retreat', 'A private reserve of rainforest, river and quiet.'],
+      experiences: ['Experiences', 'Ceremonies, plant dietas, baths and integration.'],
+      accommodation: ['Accommodation', 'Your own tambo among the trees.'],
+      safety: ['Safety & Screening', 'Medical screening and honest guidance, first.'],
+      preparation: ['Preparation', 'How to prepare in the weeks before you arrive.'],
+      faq: ['Frequently Asked Questions', 'Clear answers to the questions guests ask most.'],
+      contact: ['Contact & Bookings', 'Speak with our team or begin your application.'],
+    } as Record<string, [string, string]>,
   },
   es: {
     title: 'Retiro de Dieta de Plantas en la Amazonía Peruana',
     desc: 'Un retiro pequeño y cuidadosamente sostenido de ayahuasca y dieta de plantas en la Amazonía peruana. Ceremonias tradicionales, tambos privados y evaluación médica rigurosa.',
     enter: 'Desliza para entrar',
-    skip: 'Saltar la apertura',
+    skip: 'Ir a los destinos',
     eyebrow: 'Retiro de dieta de plantas · Amazonía peruana',
     hero: 'Vuelve a la inteligencia <em>silenciosa</em> del bosque',
     heroSub: 'Un retiro pequeño y cuidadosamente sostenido para dietas tradicionales de plantas y ceremonias de ayahuasca, en lo profundo de la Amazonía peruana.',
-    indexTitle: '¿Por dónde quieres empezar?',
-    chapters: 'Capítulos',
-    cards: [
-      { slug: 'healing-journey', img: '/media/philosophy-visitors.webp', pos: '50% 30%', kicker: 'Empieza aquí', title: 'Camino de <em>Sanación</em>', text: 'El retiro, su filosofía y sus programas, en una sola historia sin prisa.' },
-      { slug: 'the-retreat', img: photoSrc('tambo-cabin', 800), pos: '50% 50%', kicker: 'El lugar', title: 'El <em>Retiro</em>', text: 'Tambos privados, jardines y espacios de silencio, construidos con suavidad en el bosque.' },
-      { slug: 'ceremonies', img: '/media/pillar-ceremonies-600.webp', pos: '50% 45%', kicker: 'Tradición', title: 'Nuestras <em>Ceremonias</em>', text: 'Ceremonias tradicionales sostenidas con transparencia, estructura y cuidado.' },
-      { slug: 'the-amazon', img: '/media/pillar-amazon-600.webp', pos: '40% 50%', kicker: 'La maestra', title: 'La <em>Amazonía</em>', text: 'Uno de los lugares más biodiversos de la Tierra.' },
-      { slug: 'the-journey', img: '/media/pillar-journey-600.webp', pos: '45% 55%', kicker: 'Paso a paso', title: 'El <em>Viaje</em>', text: 'De la primera conversación a la integración, cada paso pensado.' },
-      { slug: 'safety', img: '/media/pillar-safety.webp', pos: '63% 50%', kicker: 'Antes de postular', title: 'Seguridad y <em>Evaluación</em>', text: 'Evaluación médica, contraindicaciones claras y orientación honesta.' },
-      { slug: 'films', img: photoSrc('pavilion-cabin', 800), pos: '50% 50%', kicker: 'Mirar', title: 'Las <em>Películas</em>', text: 'Conoce la tierra, las personas y el ritmo de una dieta.' },
-    ],
-    finalTitle: 'Todo viaje comienza con una <em>conversación.</em>',
-    finalText: 'Lee la historia completa del retiro, o comienza tu postulación cuando te sientas listo.',
-    finalCta: 'Explorar el Camino de Sanación',
-    ctaTitle: 'Cuando estés listo, primero te <em>escucharemos.</em>',
-    ctaText: 'Cada estadía comienza con una postulación y una conversación personal con nuestro equipo.',
+    begin: 'Elige dónde comienza tu <em>viaje</em>',
+    hubEyebrow: 'Destinos',
+    hubTitle: 'Elige por dónde <em>empezar</em>',
+    hubHint: 'Muévete para explorar · Elige una ventana para entrar',
+    panels: {
+      'our-story': ['Nuestra Historia', 'Cómo nació Sacred Vine y las personas que lo sostienen.'],
+      'the-retreat': ['El Retiro', 'Una reserva privada de selva, río y silencio.'],
+      experiences: ['Experiencias', 'Ceremonias, dietas de plantas, baños e integración.'],
+      accommodation: ['Alojamiento', 'Tu propio tambo entre los árboles.'],
+      safety: ['Seguridad y Evaluación', 'Primero, evaluación médica y orientación honesta.'],
+      preparation: ['Preparación', 'Cómo prepararte en las semanas antes de llegar.'],
+      faq: ['Preguntas Frecuentes', 'Respuestas claras a lo que más nos preguntan.'],
+      contact: ['Contacto y Reservas', 'Habla con nuestro equipo o comienza tu postulación.'],
+    } as Record<string, [string, string]>,
   },
 }[lang];
-const strip = (s: string) => s.replace(/<[^>]+>/g, '').replace('&amp;', '&');
 ---
 
 <Base lang={lang} title={copy.title} description={copy.desc} intro={false}>
+  <!-- ============ STAGE 1: cinematic intro ============ -->
   <section id="immersive" class="immersive" aria-labelledby="im-title">
     <div class="im-stage">
       <canvas class="im-canvas" aria-hidden="true"></canvas>
       <div class="im-glow" aria-hidden="true"></div>
 
-      <!-- 1. Glass emblem inside a vortex of light -->
-      <div class="im-emblem" aria-hidden="true" data-depth="1.4">
+      <div class="im-emblem" aria-hidden="true">
         <div class="im-disc">
           <span class="im-disc__rim"></span>
           <span class="im-disc__shine"></span>
@@ -91,8 +112,7 @@ const strip = (s: string) => s.replace(/<[^>]+>/g, '').replace('&amp;', '&');
       </div>
       <p class="im-enter eyebrow" aria-hidden="true"><span>{copy.enter}</span><i></i></p>
 
-      <!-- 2. Headline in the forest of light -->
-      <div class="im-head container-x" data-depth="-0.6">
+      <div class="im-head container-x">
         <div class="im-head__text">
           <p class="eyebrow mb-7 flex items-center gap-4 text-bone/80">
             <span class="h-px w-12 bg-gradient-to-r from-transparent to-gold"></span>{copy.eyebrow}
@@ -103,46 +123,27 @@ const strip = (s: string) => s.replace(/<[^>]+>/g, '').replace('&amp;', '&');
         <span class="im-pillar" aria-hidden="true"></span>
       </div>
 
-      <!-- 3. Glass chapter cards orbiting the vine -->
-      <nav class="im-orbit" aria-label={copy.chapters}>
+      <!-- The owner's five image cards, orbiting the vine -->
+      <div class="im-orbit" aria-hidden="true">
         <ul class="im-cards">
-          {copy.cards.map((c, i) => (
+          {introImgs.map((img, i) => (
             <li class="im-slot">
-              <a href={href(lang, c.slug)} class="im-card" data-cursor={ui.discover} data-i={i}>
-                <span class="im-card__media"><img src={c.img} alt="" loading="lazy" decoding="async" class="media-grade" style={`object-position:${c.pos}`} /></span>
-                <span class="im-card__veil" aria-hidden="true"></span>
-                <span class="im-card__body">
-                  <span class="flex items-center gap-3">
-                    <span class="index-num text-gold-soft" data-pagefind-ignore>{String(i + 1).padStart(2, '0')}</span>
-                    <span class="eyebrow text-bone/70">{c.kicker}</span>
-                  </span>
-                  <span class="im-card__title font-display" set:html={c.title} />
-                  <span class="im-card__text">{c.text}</span>
-                  <span class="im-card__more eyebrow">{ui.discover} <span aria-hidden="true">→</span></span>
-                </span>
-              </a>
+              <figure class="im-card im-card--art">
+                <span class="im-card__media"><img src={`/media/${img}.webp`} alt="" loading="lazy" decoding="async" /></span>
+                <span class="im-card__veil"></span>
+                <figcaption class="im-card__body">
+                  <span class="index-num text-gold-soft">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="im-card__title font-display" set:html={intro[i]} />
+                </figcaption>
+              </figure>
             </li>
           ))}
         </ul>
-      </nav>
-
-      <div class="im-index" aria-hidden="true">
-        <p class="eyebrow mb-4 text-gold-soft/80">{copy.indexTitle}</p>
-        <ol>
-          {copy.cards.map((c, i) => (
-            <li><button type="button" tabindex="-1" data-go={i}><span class="index-num">{String(i + 1).padStart(2, '0')}</span>{strip(c.title)}</button></li>
-          ))}
-        </ol>
       </div>
 
-      <!-- 4. Closing invitation -->
-      <div class="im-final container-x">
-        <h2 class="mx-auto max-w-4xl font-display text-[length:var(--text-headline)] leading-[1.04] text-balance" set:html={copy.finalTitle} />
-        <p class="mx-auto mt-6 max-w-md leading-relaxed text-bone/75">{copy.finalText}</p>
-        <div class="mt-10 flex flex-wrap justify-center gap-3">
-          <a href={href(lang, 'healing-journey')} class="btn btn-gold" data-magnetic><span>{copy.finalCta}</span></a>
-          <a href={href(lang, 'apply')} class="btn btn-ghost" data-magnetic><span>{ui.applyLong}</span></a>
-        </div>
+      <div class="im-final container-x" aria-hidden="true">
+        <p class="mx-auto max-w-3xl font-display text-[length:var(--text-headline)] leading-[1.04] text-balance" set:html={copy.begin} />
+        <span class="im-final__cue"></span>
       </div>
 
       <div class="im-rail" aria-hidden="true"><span></span></div>
@@ -150,9 +151,48 @@ const strip = (s: string) => s.replace(/<[^>]+>/g, '').replace('&amp;', '&');
     </div>
   </section>
 
-  <CtaBand lang={lang} title={copy.ctaTitle} text={copy.ctaText} />
+  <!-- ============ STAGE 2: the navigation hub ============ -->
+  <section id="hub" class="hub" aria-labelledby="hub-title">
+    <div class="hub-room" aria-hidden="true">
+      <div class="hub-nebula"></div>
+      <canvas class="hub-canvas"></canvas>
+      <div class="hub-beam"></div>
+      <div class="hub-floor"><span></span><span></span><span></span></div>
+      <Mist position="low" opacity={0.16} class="hub-mist" />
+      <Sparkles count={34} seed={23} class="hub-sparkles" />
+    </div>
+
+    <header class="hub-head container-x">
+      <p class="eyebrow text-gold-soft/80">{copy.hubEyebrow}</p>
+      <h2 id="hub-title" class="mt-3 font-display text-[length:var(--text-title)] leading-[1.05]" set:html={copy.hubTitle} />
+      <p class="hub-hint eyebrow mt-4">{copy.hubHint}</p>
+    </header>
+
+    <ul class="hub-panels">
+      {panels.map((p, i) => {
+        const [title, text] = copy.panels[p.slug];
+        return (
+          <li class="hub-slot" data-low={p.y > 65 ? '' : undefined} style={`--x:${p.x};--y:${p.y};--w:${p.w};--ar:${p.ar};--z:${p.z};--i:${i}`}>
+            <a href={href(lang, p.slug)} class="hub-panel" data-portal data-cursor={ui.discover}>
+              <span class="hub-panel__frame">
+                <img src={p.img} alt="" loading="lazy" decoding="async" class="media-grade" style={`object-position:${p.pos}`} />
+                <span class="hub-panel__shade"></span>
+                <span class="hub-panel__sheen"></span>
+              </span>
+              <span class="hub-panel__label">
+                <span class="index-num" data-pagefind-ignore>{String(i + 1).padStart(2, '0')}</span>
+                <span class="hub-panel__title font-display">{title}</span>
+                <span class="hub-panel__text">{text}</span>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
 </Base>
 
 <script>
   import '../../scripts/immersive';
+  import '../../scripts/hub';
 </script>

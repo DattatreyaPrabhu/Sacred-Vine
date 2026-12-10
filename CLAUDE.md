@@ -31,20 +31,23 @@ Goal: a high-end, calm, premium site with excellent UI/UX that builds trust with
 - Mobile-first, accessible, fast (target Lighthouse 90+)
 
 ## Pages (built)
-Home (immersive 3D opening), Healing Journey (the former home page), Our Story, The Retreat, Our Ceremonies, The Amazon, The Journey, Safety & Screening,
+Home (intro + navigation hub), Healing Journey (the former home page), Our Story, The Retreat, Experiences, Accommodation, Our Ceremonies, The Amazon, The Journey, Preparation, Safety & Screening,
 Gallery, Films, FAQ, Contact, Apply. English at /slug, Spanish at /es/slug.
 Also: floating WhatsApp button, Pagefind search, Netlify Forms (application, enquiry).
 Style brief: world-class luxury eco retreat + award-winning creative agency; cinematic video,
 refined typography, sophisticated motion, elegant page transitions, excellent mobile.
 See README.md for structure and how to swap placeholder media.
 
-## Immersive home opening (2026-12-10)
-- Owner brief: a cinematic, immersive 3D opening modelled on a reference screen recording: 3D depth, floating glass cards, glassmorphism, glowing particles, parallax (scroll + cursor), cinematic transitions.
-- Files: `src/pages/[...lang]/index.astro` (markup + EN/ES copy), `src/styles/immersive.css`, `src/scripts/immersive.ts`.
-- Sequence (scroll-driven, pinned stage): golden vortex around a glass emblem → dive into a forest of light (headline) → particles twist into the vine (double helix) → 7 glass chapter cards orbit the vine → closing invitation. Canvas 2D with real 3D projection; no new libraries.
-- Static fallback for no-JS and reduced motion. The old sunrise intro (`Base.astro`, `intro` prop) is off on the home page and plays at most once per session elsewhere.
-- Cards are placeholders built from existing pages: the owner is sending the real card designs next, then the home page content/features.
-- The previous home page now lives at `/healing-journey` (`/es/healing-journey`, "Camino de Sanación") and is in the nav.
+## Home page: intro → hub → portal (owner brief, 2026-12-10)
+The owner wants the site to feel like an immersive digital universe: cosmic space + futuristic tech + the Amazon. Three stages:
+1. **Cinematic intro** (`#immersive`, `src/scripts/immersive.ts`, `src/styles/immersive.css`): scroll-driven pinned stage on a midnight starfield. Golden vortex around a glass emblem → forest of light with the headline → particles twist into the vine → the owner's 5 image cards (`public/media/intro-*.webp`, cropped from their screenshots) orbit it → "Choose where your journey begins" → hub.
+2. **Navigation hub** (`#hub`, `src/scripts/hub.ts`, `src/styles/hub.css`): cosmic room (nebula, stars, violet/gold orbital lines with travelling lights, light beam, reflective floor with glowing rings, mist, sparkles) with 8 floating 3D photo panels: Our Story, The Retreat, Experiences, Accommodation, Safety & Screening, Preparation, FAQ, Contact & Bookings. Magnetic hover (scale ~1.055, forward, tilt to cursor, glow, description fades in, neighbours make room), cursor parallax by depth, gentle float. Panel positions/sizes live in the `panels` array in `index.astro`. On phones: a staggered two-column collage.
+3. **Portal transition** (`src/scripts/portal.ts`, `src/styles/portal.css`): any `a[data-portal]` expands its image to full screen as the cosmos dissolves, with a golden bloom; the next page starts under the same image and dissolves into the rainforest. Every inner page has an "All destinations" button (`HubReturn.astro`) back to `/#hub`.
+- Cosmic tokens added to `@theme`: `midnight`, `navy`, `navy-700`, `violet`, `violet-deep`. Use them only for the intro/hub; inner pages stay Golden Amazon.
+- Inner pages: glassmorphism info cards via `.glass-card` (+ `.glass-card--link`) in `global.css`.
+- New pages: Experiences, Accommodation, Preparation (EN/ES), built from existing content with [bracketed] unknowns.
+- The previous home page lives at `/healing-journey` ("Camino de Sanación"). Static fallbacks exist for no-JS and reduced motion everywhere.
+- Still to do from the brief: full-screen rainforest video backgrounds (need owner footage), interactive location map (needs the location), interactive 3D galleries, more per-page variety, real photos for Accommodation/Experiences/Preparation, higher-resolution originals of the intro images.
 
 ## Content notes
 - Include a clear medical screening and safety page. Ayahuasca interacts dangerously with some medications (e.g. SSRIs, MAOI-related drugs). Do not make medical or healing-outcome claims. Describe the experience and the retreat's approach honestly.

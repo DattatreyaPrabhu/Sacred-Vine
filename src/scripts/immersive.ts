@@ -6,8 +6,8 @@
  *   0.00 – 0.16         the camera dives through the emblem; the vortex dissolves into a forest of light
  *   0.14 – 0.36         headline floats in the forest
  *   0.30 – 0.42         the fireflies twist into the vine (a double helix) and the glass cards fly in
- *   0.42 – 0.90         the cards orbit the vine, one chapter at a time
- *   0.90 – 1.00         closing invitation
+ *   0.42 – 0.90         the owner's five image cards orbit the vine
+ *   0.90 – 1.00         hand-off line, then the page scrolls on into the hub (#hub)
  *
  * Particles are real 3D points projected onto a 2D canvas (no WebGL library needed).
  * Pointer movement tilts the camera and shifts each DOM layer by its own depth (parallax).
@@ -146,12 +146,9 @@ function init() {
   const head = section.querySelector<HTMLElement>('.im-head')!;
   const orbit = section.querySelector<HTMLElement>('.im-orbit')!;
   const slots = [...section.querySelectorAll<HTMLElement>('.im-slot')];
-  const index = section.querySelector<HTMLElement>('.im-index')!;
-  const indexBtns = [...section.querySelectorAll<HTMLButtonElement>('[data-go]')];
   const finalEl = section.querySelector<HTMLElement>('.im-final')!;
   const rail = section.querySelector<HTMLElement>('.im-rail')!;
   const skip = section.querySelector<HTMLButtonElement>('[data-skip]')!;
-  const finalLinks = [...finalEl.querySelectorAll<HTMLElement>('a')];
   const N = slots.length;
 
   const mobile = window.innerWidth < 768;
@@ -164,6 +161,11 @@ function init() {
   let p = 0, pTarget = 0;
   let mx = 0, my = 0, mxs = 0, mys = 0;
   const t0 = performance.now();
+  // A fixed field of tiny stars behind everything (the cosmos)
+  const sr = rng(31);
+  const stars = Array.from({ length: mobile ? 140 : 280 }, () => ({
+    x: sr(), y: sr(), r: 0.3 + Math.pow(sr(), 3) * 1.3, ph: sr() * 6.28, d: 0.3 + sr() * 0.7, v: sr() < 0.2,
+  }));
 
   const resize = () => {
     const r = stage.getBoundingClientRect();
@@ -171,7 +173,7 @@ function init() {
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#0d0a06';
+    ctx.fillStyle = '#05070f';
     ctx.fillRect(0, 0, w, h);
     // Centre the vortex on the glass disc (which sits above the wordmark)
     const d = disc.getBoundingClientRect();
@@ -186,14 +188,6 @@ function init() {
 
   // Phase boundaries (scroll progress)
   const CARDS_A = 0.42, CARDS_B = 0.9;
-  const progressForCard = (i: number) => CARDS_A + (i / (N - 1)) * (CARDS_B - CARDS_A);
-  const scrollToP = (target: number, immediate = false) => {
-    const top = section.getBoundingClientRect().top + window.scrollY;
-    const y = top + target * (section.offsetHeight - window.innerHeight);
-    const lenis = (window as any).svLenis;
-    if (lenis) lenis.scrollTo(y, { immediate, duration: 2.2, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
-    else window.scrollTo({ top: y, behavior: immediate ? 'auto' : 'smooth' });
-  };
 
   /* ----- frame ----- */
   const frame = (now: number) => {
@@ -221,8 +215,17 @@ function init() {
     // Motion trails: longer in the vortex, shorter later
     const trail = lerp(0.26, 0.5, toForest);
     ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = `rgba(13,10,6,${trail})`;
+    ctx.fillStyle = `rgba(5,7,15,${trail})`;
     ctx.fillRect(0, 0, w, h);
+    // stars: twinkle, drift a little with the cursor, fade while diving into the forest
+    const starA = 1 - toForest * 0.6;
+    for (const st of stars) {
+      const a = (0.35 + Math.sin(t * 1.3 + st.ph) * 0.35) * st.d * starA;
+      if (a < 0.04) continue;
+      ctx.fillStyle = st.v ? `rgba(190,175,255,${a})` : `rgba(255,240,210,${a})`;
+      const sx = st.x * w - mxs * 14 * st.d, sy2 = st.y * h - mys * 10 * st.d;
+      ctx.fillRect(sx, sy2, st.r, st.r);
+    }
     ctx.globalCompositeOperation = 'lighter';
 
     const cx = w / 2, cyS = h / 2 + discY * (1 - toForest);
@@ -328,16 +331,10 @@ function init() {
       el.classList.toggle('is-live', isFront);
     });
 
-    // Chapter index
-    index.style.opacity = String(cIn * (1 - cOut));
-    index.style.pointerEvents = live ? 'auto' : 'none';
-    indexBtns.forEach((b, i) => b.setAttribute('aria-current', String(live && i === active)));
-
-    // Final invitation
-    const fIn = smooth(0.92, 0.985, p);
+    // Hand-off line to the hub
+    const fIn = smooth(0.91, 0.975, p);
     finalEl.style.opacity = String(fIn);
     finalEl.style.transform = `translate3d(0, ${(1 - fIn) * 50}px, 0) scale(${0.96 + fIn * 0.04})`;
-    finalEl.classList.toggle('is-live', fIn > 0.5);
 
     rail.style.setProperty('--p', p.toFixed(4));
     skip.classList.toggle('is-hidden', p > 0.9);
@@ -351,16 +348,12 @@ function init() {
     my = (e.clientY / window.innerHeight) * 2 - 1;
   };
   const onResize = () => { resize(); readScroll(); };
-  const onGo = (e: Event) => {
-    const i = Number((e.currentTarget as HTMLElement).dataset.go);
-    scrollToP(progressForCard(i));
-  };
-  const onSkip = () => scrollToP(0.97);
-  // Keyboard: focusing a card brings it to the front
-  const onFocus = (e: FocusEvent) => {
-    const card = (e.target as HTMLElement).closest<HTMLElement>('.im-card');
-    if (card) scrollToP(progressForCard(Number(card.dataset.i)), true);
-    else if (finalLinks.includes(e.target as HTMLElement)) scrollToP(0.985, true);
+  const onSkip = () => {
+    const hub = document.getElementById('hub');
+    const lenis = (window as any).svLenis;
+    if (!hub) return;
+    if (lenis) lenis.scrollTo(hub, { duration: 2.4, easing: (x: number) => 1 - Math.pow(1 - x, 4) });
+    else hub.scrollIntoView({ behavior: 'smooth' });
   };
 
   const io = new IntersectionObserver(([en]) => {
@@ -374,8 +367,6 @@ function init() {
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('pointermove', onMove, { passive: true });
   window.addEventListener('resize', onResize);
-  section.addEventListener('focusin', onFocus);
-  indexBtns.forEach((b) => b.addEventListener('click', onGo));
   skip.addEventListener('click', onSkip);
   io.observe(section);
 
@@ -385,8 +376,6 @@ function init() {
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('resize', onResize);
-    section.removeEventListener('focusin', onFocus);
-    indexBtns.forEach((b) => b.removeEventListener('click', onGo));
     skip.removeEventListener('click', onSkip);
   };
 }

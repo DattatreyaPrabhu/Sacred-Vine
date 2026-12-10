@@ -7,9 +7,9 @@
 .immersive {
   position: relative;
   background:
-    radial-gradient(120% 80% at 50% 110%, rgba(92, 60, 34, 0.55), transparent 60%),
-    radial-gradient(80% 60% at 50% 40%, rgba(31, 58, 43, 0.55), transparent 70%),
-    var(--color-ink);
+    radial-gradient(120% 80% at 50% 110%, rgba(58, 42, 120, 0.35), transparent 60%),
+    radial-gradient(80% 60% at 50% 40%, rgba(11, 20, 48, 0.8), transparent 70%),
+    var(--color-midnight);
   color: var(--color-bone);
 }
 
@@ -75,7 +75,7 @@
 /* ==========================================================================
    Live 3D stage
    ========================================================================== */
-.im-live { height: 820svh; }
+.im-live { height: 720svh; }
 .im-live .im-stage {
   position: sticky;
   top: 0;
@@ -233,7 +233,7 @@
   top: 50%;
   width: clamp(250px, 32vw, 460px);
   margin-left: calc(clamp(250px, 32vw, 460px) / -2);
-  margin-top: calc(clamp(250px, 32vw, 460px) * -0.375);
+  margin-top: calc(clamp(250px, 32vw, 460px) * -0.28125);
   will-change: transform, opacity;
 }
 .im-live .im-slot.is-live { pointer-events: auto; }
@@ -308,11 +308,11 @@
 .im-live .im-skip.is-hidden { opacity: 0; pointer-events: none; }
 
 @media (max-width: 767px) {
-  .im-live { height: 760svh; }
+  .im-live { height: 680svh; }
   .im-live .im-slot {
     width: 74vw;
     margin-left: -37vw;
-    margin-top: calc(74vw * -0.375);
+    margin-top: calc(74vw * -0.28125);
   }
   .im-live .im-pillar { display: none; }
   .im-live .im-index { display: none; }
@@ -328,4 +328,28 @@
   0% { transform: scaleY(0); opacity: 1; }
   60% { transform: scaleY(1); opacity: 1; }
   100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* ---------- The owner's image cards (intro) ---------- */
+.im-card--art { aspect-ratio: 16 / 9; }
+.im-card--art .im-card__media img { opacity: 0.95; transform: scale(1.02); }
+.im-card--art .im-card__veil {
+  background:
+    linear-gradient(115deg, rgba(255, 240, 201, 0.22) 0%, rgba(255, 240, 201, 0) 30%),
+    linear-gradient(to top, rgba(5, 7, 15, 0.75), rgba(5, 7, 15, 0) 55%);
+}
+.im-card--art .im-card__body { gap: 0.35rem; }
+.im-card--art { border-color: rgba(242, 214, 151, 0.35); box-shadow: inset 0 1px 0 rgba(255, 240, 201, 0.4), 0 0 40px rgba(160, 140, 255, 0.12), 0 30px 80px -30px rgba(0, 0, 0, 0.8); }
+
+/* Static layout: show the art cards as a small gallery */
+.immersive:not(.im-live) .im-final { display: none; }
+
+.im-final__cue {
+  display: block;
+  width: 1px;
+  height: 64px;
+  margin: 2.4rem auto 0;
+  background: linear-gradient(to bottom, var(--color-gold-soft), transparent);
+  transform-origin: top;
+  animation: im-cue 2.4s var(--ease-cinema) infinite;
 }

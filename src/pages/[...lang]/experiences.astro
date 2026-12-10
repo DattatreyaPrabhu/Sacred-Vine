@@ -1,0 +1,121 @@
+---
+/** Experiences: an overview of what a stay holds, drawn from the Ceremonies, Journey and Amazon pages. */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Scene from '../../components/Scene.astro';
+import Sparkles from '../../components/Sparkles.astro';
+import Mist from '../../components/Mist.astro';
+import NextChapter from '../../components/NextChapter.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { href, langPaths, t } from '../../i18n/ui';
+import type { Lang } from '../../config';
+import { photoSrc, photoSrcset } from '../../lib/media';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+
+const c = {
+  en: {
+    title: 'Experiences',
+    desc: 'What a stay at Sacred Vine holds: traditional ceremonies, a plant dieta, flower baths, integration circles, and time with the forest and river.',
+    eyebrow: 'Experiences',
+    hero: 'What your days <em>hold</em>',
+    heroAlt: 'Inside an empty round ceremonial space with a thatched roof, a radiating wooden floor and screened walls open to the forest',
+    lede: 'Ceremony, solitude, care and the forest itself. Each stay is shaped by a living tradition and by the guidance of the curandero, never by a fixed itinerary.',
+    gridEyebrow: 'Six threads',
+    gridTitle: 'The heart of a <em>stay</em>',
+    items: [
+      { k: 'Ceremony', t: 'Ayahuasca ceremonies', d: 'Night ceremonies in the maloca, led within a living Amazonian tradition and guided by icaros, the sacred songs.', link: 'ceremonies' },
+      { k: 'Dieta', t: 'The plant dieta', d: 'Time with one master plant, a simple diet and quiet solitude in your tambo, explained step by step before you begin.', link: 'ceremonies' },
+      { k: 'Water', t: 'Flower & plant baths', d: 'Fragrant baths offered between ceremonies to ground, refresh and close the work.' },
+      { k: 'Circle', t: 'Integration', d: 'Group circles and one-to-one sessions to share, listen and make sense of what arises.', link: 'the-journey' },
+      { k: 'Forest', t: 'The forest & the river', d: 'Slow walks among giant trees, mornings on the river deck, birdsong, mist and rain.', link: 'the-amazon' },
+      { k: 'Rest', t: 'Rest & solitude', d: 'Unscheduled hours in your tambo, your hammock and your own thoughts. Nothing here is rushed.', link: 'accommodation' },
+    ],
+    more: 'Read more',
+    choiceEyebrow: 'Always your choice',
+    choiceTitle: 'Nothing is <em>compulsory</em>',
+    choice: 'You may decline any ceremony, plant or practice at any time, and you can ask questions before every step. Every stay begins with medical screening, and our team is present and awake throughout every ceremony.',
+    choiceCta: 'Safety & screening',
+    ctaTitle: 'When you are ready, we will <em>listen</em> first.',
+    ctaText: 'Every stay begins with an application and a personal conversation with our team.',
+  },
+  es: {
+    title: 'Experiencias',
+    desc: 'Lo que incluye una estadía en Sacred Vine: ceremonias tradicionales, una dieta de plantas, baños de flores, círculos de integración y tiempo con el bosque y el río.',
+    eyebrow: 'Experiencias',
+    hero: 'Lo que guardan tus <em>días</em>',
+    heroAlt: 'Interior vacío de un espacio ceremonial redondo con techo de hoja, piso de madera radial y paredes de malla abiertas al bosque',
+    lede: 'Ceremonia, soledad, cuidado y el bosque mismo. Cada estadía se guía por una tradición viva y por el curandero, nunca por un itinerario fijo.',
+    gridEyebrow: 'Seis hilos',
+    gridTitle: 'El corazón de una <em>estadía</em>',
+    items: [
+      { k: 'Ceremonia', t: 'Ceremonias de ayahuasca', d: 'Ceremonias nocturnas en la maloca, dentro de una tradición amazónica viva y guiadas por los ícaros, los cantos sagrados.', link: 'ceremonies' },
+      { k: 'Dieta', t: 'La dieta de plantas', d: 'Tiempo con una planta maestra, una alimentación sencilla y soledad tranquila en tu tambo, explicado paso a paso antes de empezar.', link: 'ceremonies' },
+      { k: 'Agua', t: 'Baños de flores y plantas', d: 'Baños aromáticos entre ceremonias para enraizar, refrescar y cerrar el trabajo.' },
+      { k: 'Círculo', t: 'Integración', d: 'Círculos grupales y sesiones individuales para compartir, escuchar y dar sentido a lo vivido.', link: 'the-journey' },
+      { k: 'Bosque', t: 'El bosque y el río', d: 'Caminatas lentas entre árboles gigantes, mañanas en el mirador del río, aves, neblina y lluvia.', link: 'the-amazon' },
+      { k: 'Descanso', t: 'Descanso y soledad', d: 'Horas libres en tu tambo, tu hamaca y tus propios pensamientos. Aquí nada se apresura.', link: 'accommodation' },
+    ],
+    more: 'Leer más',
+    choiceEyebrow: 'Siempre es tu decisión',
+    choiceTitle: 'Nada es <em>obligatorio</em>',
+    choice: 'Puedes rechazar cualquier ceremonia, planta o práctica en cualquier momento, y preguntar antes de cada paso. Cada estadía comienza con una evaluación médica, y nuestro equipo está presente y despierto durante todas las ceremonias.',
+    choiceCta: 'Seguridad y evaluación',
+    ctaTitle: 'Cuando estés listo, primero te <em>escucharemos.</em>',
+    ctaText: 'Cada estadía comienza con una postulación y una conversación personal con nuestro equipo.',
+  },
+}[lang];
+---
+
+<Base lang={lang} title={c.title} description={c.desc}>
+  <PageHero lang={lang} scene="maloca" seed={7} src="/media/pillar-ceremonies.webp" alt={c.heroAlt} index="✦" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
+
+  <!-- Glass cards floating over the clearing -->
+  <section class="relative overflow-hidden py-28 md:py-44">
+    <div class="absolute inset-[-12%_0]" data-parallax="0.25">
+      <img src={photoSrc('tambo-clearing', 1280)} srcset={photoSrcset('tambo-clearing')} sizes="100vw" alt="" loading="lazy" class="media-grade h-full w-full object-cover" />
+    </div>
+    <div class="absolute inset-0 bg-gradient-to-b from-forest-950 via-forest-950/55 to-forest-950"></div>
+    <Mist position="mid" opacity={0.5} />
+    <Sparkles count={26} seed={41} />
+    <div class="container-x relative">
+      <SectionHead index="01" eyebrow={c.gridEyebrow} title={c.gridTitle} class="max-w-3xl" />
+      <div class="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 md:mt-24">
+        {c.items.map((it, i) => {
+          const body = (
+            <>
+              <p class="flex items-center gap-3"><span class="index-num text-gold" data-pagefind-ignore>{String(i + 1).padStart(2, '0')}</span><span class="eyebrow text-bone/60">{it.k}</span></p>
+              <h3 class="mt-6 font-display text-3xl md:text-4xl">{it.t}</h3>
+              <p class="mt-4 leading-relaxed text-bone/72">{it.d}</p>
+              {it.link && <span class="eyebrow mt-8 inline-flex items-center gap-3 text-gold-soft">{c.more} <span aria-hidden="true">→</span></span>}
+            </>
+          );
+          return it.link ? (
+            <a href={href(lang, it.link)} class:list={['glass-card glass-card--link block', i % 3 === 1 && 'lg:translate-y-12']} data-reveal style={`--d:${(i % 3) * 0.1}s`}>{body}</a>
+          ) : (
+            <article class:list={['glass-card', i % 3 === 1 && 'lg:translate-y-12']} data-reveal style={`--d:${(i % 3) * 0.1}s`}>{body}</article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-28 md:py-40">
+    <div class="container-x grid items-center gap-14 lg:grid-cols-12">
+      <div class="aspect-[4/5] overflow-hidden lg:col-span-5" data-mask>
+        <div class="h-full"><Scene src="/media/pillar-safety.webp" position="63% 50%" alt="" lang={lang} class="h-full w-full" /></div>
+      </div>
+      <div class="lg:col-span-6 lg:col-start-7">
+        <SectionHead index="02" eyebrow={c.choiceEyebrow} title={c.choiceTitle} />
+        <p class="mt-8 max-w-lg leading-relaxed text-bone/75" data-reveal>{c.choice}</p>
+        <a href={href(lang, 'safety')} class="btn btn-ghost mt-10" data-magnetic data-reveal><span>{c.choiceCta}</span></a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand lang={lang} title={c.ctaTitle} text={c.ctaText} />
+  <NextChapter lang={lang} slug="accommodation" scene="tambo" seed={8} />
+</Base>

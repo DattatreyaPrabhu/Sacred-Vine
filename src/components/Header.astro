@@ -14,7 +14,12 @@ const { lang, tone } = Astro.props;
 const ui = t(lang);
 const slug = slugFromPath(Astro.url.pathname);
 const other: Lang = lang === 'en' ? 'es' : 'en';
-const previews: SceneName[] = ['dawn', 'dawn', 'tambo', 'garden', 'maloca', 'river', 'mist', 'leaf', 'canopy', 'night', 'fire', 'mist'];
+const previewFor: Record<string, SceneName> = {
+  '': 'dawn', 'healing-journey': 'dawn', 'our-story': 'tambo', 'the-retreat': 'garden', experiences: 'maloca', accommodation: 'tambo',
+  ceremonies: 'maloca', 'the-amazon': 'river', 'the-journey': 'mist', preparation: 'dawn', safety: 'leaf', gallery: 'canopy',
+  films: 'night', faq: 'fire', contact: 'mist',
+};
+const previews: SceneName[] = nav.map((n) => previewFor[n.slug] ?? 'mist');
 ---
 
 <header
@@ -29,7 +34,8 @@ const previews: SceneName[] = ['dawn', 'dawn', 'tambo', 'garden', 'maloca', 'riv
     </a>
 
     <div class="flex items-center gap-2 sm:gap-4">
-      <nav class="mr-2 hidden items-center gap-7 xl:flex" aria-label="Primary">
+      {/* On the home page the hub itself is the navigation, so the inline links step aside. */}
+      <nav class:list={['mr-2 hidden items-center gap-7', slug !== '' && 'xl:flex']} aria-label="Primary">
         {
           nav.slice(1, 6).map((n, i) => (
             <a href={href(lang, n.slug)} class:list={['link-line text-[0.7rem] font-medium tracking-[0.2em] whitespace-nowrap uppercase', i > 2 && 'hidden 2xl:inline']} aria-current={slug === n.slug ? 'page' : undefined}>

@@ -8,14 +8,17 @@ export const nav = [
   { slug: 'healing-journey', en: 'Healing Journey', es: 'Camino de Sanación' },
   { slug: 'our-story', en: 'Our Story', es: 'Nuestra Historia' },
   { slug: 'the-retreat', en: 'The Retreat', es: 'El Retiro' },
+  { slug: 'experiences', en: 'Experiences', es: 'Experiencias' },
+  { slug: 'accommodation', en: 'Accommodation', es: 'Alojamiento' },
   { slug: 'ceremonies', en: 'Our Ceremonies', es: 'Nuestras Ceremonias' },
   { slug: 'the-amazon', en: 'The Amazon', es: 'La Amazonía' },
   { slug: 'the-journey', en: 'The Journey', es: 'El Viaje' },
+  { slug: 'preparation', en: 'Preparation', es: 'Preparación' },
   { slug: 'safety', en: 'Safety & Screening', es: 'Seguridad y Evaluación' },
   { slug: 'gallery', en: 'Gallery', es: 'Galería' },
   { slug: 'films', en: 'Films', es: 'Películas' },
   { slug: 'faq', en: 'FAQ', es: 'Preguntas' },
-  { slug: 'contact', en: 'Contact', es: 'Contacto' },
+  { slug: 'contact', en: 'Contact & Bookings', es: 'Contacto y Reservas' },
 ] as const;
 
 export const ui = {

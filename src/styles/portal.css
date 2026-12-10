@@ -1,0 +1,96 @@
+/* Portal transition overlay (src/scripts/portal.ts) */
+.portal {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  pointer-events: none;
+}
+.portal__win {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(242, 214, 151, 0.8), 0 0 60px rgba(242, 214, 151, 0.45), 0 0 140px rgba(160, 140, 255, 0.35);
+  will-change: left, top, width, height, transform;
+}
+.portal__win img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(1.1) saturate(1.05);
+}
+.portal__edge {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(255, 240, 201, 0.25), transparent 35%, transparent 65%, rgba(160, 140, 255, 0.2));
+}
+.portal__bloom {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 240, 201, 0.95) 0%, rgba(242, 214, 151, 0.55) 22%, rgba(212, 162, 76, 0.2) 45%, transparent 70%);
+  mix-blend-mode: screen;
+}
+.portal__dust {
+  position: absolute;
+  inset: -10%;
+  opacity: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 22%, #fff0c9, transparent),
+    radial-gradient(1.2px 1.2px at 32% 68%, #f2d697, transparent),
+    radial-gradient(1.8px 1.8px at 58% 18%, #fff0c9, transparent),
+    radial-gradient(1.2px 1.2px at 74% 52%, #d4a24c, transparent),
+    radial-gradient(1.6px 1.6px at 88% 80%, #fff0c9, transparent),
+    radial-gradient(1.2px 1.2px at 44% 88%, #f2d697, transparent),
+    radial-gradient(1.4px 1.4px at 22% 46%, #f2d697, transparent),
+    radial-gradient(1.2px 1.2px at 66% 34%, #fff0c9, transparent);
+  background-size: 340px 340px;
+}
+.portal--arrive .portal__win { box-shadow: none; }
+
+/* "All destinations": the way back to the hub from every page */
+.hub-return {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 48px;
+  padding: 0.55rem 1.1rem 0.55rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 214, 151, 0.35);
+  background: linear-gradient(135deg, rgba(11, 20, 48, 0.72), rgba(5, 7, 15, 0.72));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 240, 201, 0.18);
+  color: var(--color-bone);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: border-color 0.6s var(--ease-silk), box-shadow 0.6s var(--ease-silk), transform 0.6s var(--ease-silk);
+}
+.hub-return:hover,
+.hub-return:focus-visible {
+  border-color: rgba(242, 214, 151, 0.8);
+  box-shadow: 0 0 30px rgba(242, 214, 151, 0.3), 0 0 60px rgba(160, 140, 255, 0.2);
+  transform: translateY(-2px);
+}
+.hub-return__icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 40% 35%, rgba(255, 240, 201, 0.25), rgba(160, 140, 255, 0.12));
+  color: var(--color-gold-soft);
+}
+@media (min-width: 768px) {
+  .hub-return { left: 1.75rem; bottom: 1.75rem; }
+}
+@media (max-width: 420px) {
+  .hub-return__text { display: none; }
+  .hub-return { padding-right: 0.6rem; }
+}

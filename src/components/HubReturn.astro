@@ -1,0 +1,19 @@
+---
+/** Floating "All destinations" button: the way back to the home hub from every inner page. */
+import type { Lang } from '../config';
+import { href } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const label = { en: 'All destinations', es: 'Todos los destinos' }[lang];
+---
+<a href={`${href(lang)}#hub`} class="hub-return" aria-label={label} data-pagefind-ignore>
+  <span class="hub-return__icon" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+      <rect x="3" y="4" width="7" height="9" rx="1.2"></rect>
+      <rect x="14" y="3" width="7" height="6" rx="1.2"></rect>
+      <rect x="13" y="12" width="8" height="9" rx="1.2"></rect>
+      <rect x="4" y="16" width="6" height="5" rx="1.2"></rect>
+    </svg>
+  </span>
+  <span class="hub-return__text">{label}</span>
+</a>

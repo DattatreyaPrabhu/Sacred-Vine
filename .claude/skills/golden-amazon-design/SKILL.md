@@ -32,6 +32,9 @@ Rules:
 - Light "highlight" sections (programmes, the CTA band, key info blocks) use `bg-ruby-light text-ink`. Their italic `<em>` accents automatically shade ruby to amber. Do not use plain white.
 - Gold is an accent, never a large flat fill. Keep text contrast at WCAG AA.
 
+## Cosmic home (intro + hub): an owner-approved exception
+The home page (`index.astro`) is a cosmic space: midnight/navy backgrounds, violet and gold light, stars, orbital lines. Its tokens are `midnight`, `navy`, `navy-700`, `violet`, `violet-deep`. Keep these to the intro and hub only; once a visitor passes through a portal, every inner page is Golden Amazon. Gold, Bodoni Moda and Jost are shared by both worlds. Read `CLAUDE.md` ("Home page: intro → hub → portal") before touching it.
+
 ## Typography
 - Headings: Bodoni Moda (`font-display`), editorial and high-contrast. Sizes: `text-[length:var(--text-display)]` (home hero), `--text-headline` (page heroes, CTA), `--text-title`.
 - One or two key words per heading in `<em>`. They render as shimmering gold italics. Keep any trailing punctuation inside the `<em>`.

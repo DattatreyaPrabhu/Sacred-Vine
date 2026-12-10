@@ -1,0 +1,143 @@
+---
+/** Preparation: the weeks before arrival. Built from The Journey and Safety pages; specifics come with the preparation guide. */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Mist from '../../components/Mist.astro';
+import GoldDust from '../../components/GoldDust.astro';
+import NextChapter from '../../components/NextChapter.astro';
+import { href, langPaths, t } from '../../i18n/ui';
+import type { Lang } from '../../config';
+import { photoSrc, photoSrcset } from '../../lib/media';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+
+const c = {
+  en: {
+    title: 'Preparation',
+    desc: 'How to prepare for a stay at Sacred Vine: application and medical screening, medication guidance with your own doctor, the pre-retreat diet, travel and packing.',
+    eyebrow: 'Preparation',
+    hero: 'Arrive ready, <em>not rushed</em>',
+    heroAlt: 'A guest seated on a mattress receives a small cup from a man in embroidered clothing, beside a woman in traditional dress, inside a thatched space',
+    lede: 'Preparation begins weeks before you travel. We walk through each step with you, and nothing is decided until you feel ready.',
+    warnTitle: 'Before anything else: your medication',
+    warn: 'Ayahuasca can interact dangerously with some medications, including SSRIs and other antidepressants, MAOIs and some other prescriptions. Never stop or change a medication without your own doctor. We review this with you during screening.',
+    warnCta: 'Read Safety & Screening',
+    stepsEyebrow: 'Step by step',
+    stepsTitle: 'The weeks <em>before</em>',
+    steps: [
+      { h: 'Apply', d: 'Tell us about yourself, your health and your intentions through the application form.', link: 'apply' },
+      { h: 'Medical screening', d: 'An honest review of your health and medications. Some conditions mean a retreat is not safe, and we will tell you clearly.', link: 'safety' },
+      { h: 'A personal call', d: 'A conversation with our team to answer your questions and talk through what to expect.' },
+      { h: 'Medication guidance', d: 'Any changes are planned with your own doctor, never on your own and never at short notice.' },
+      { h: 'The pre-retreat diet', d: 'A simple, clean diet in the days before you arrive. Full guidance comes with your preparation guide. [Details to be confirmed.]' },
+      { h: 'Travel & packing', d: 'Help with flights, transfers and what to bring to the forest.' },
+    ],
+    packEyebrow: 'What to bring',
+    packTitle: 'Light, simple, <em>practical</em>',
+    pack: ['Light long-sleeved clothing', 'Comfortable layers for cool nights', 'Insect repellent', 'A head torch', 'A refillable water bottle', 'A notebook for reflection'],
+    packNote: 'A suggested list. Your full packing list arrives with your preparation guide. [To be confirmed.]',
+    innerEyebrow: 'Inner preparation',
+    innerTitle: 'Slow down <em>before</em> you arrive',
+    inner: 'Many guests find it helps to spend a little more quiet time in the weeks before: walking, writing, reducing screens and noise, and reflecting honestly on why they are coming. There is no right way to feel before a retreat.',
+  },
+  es: {
+    title: 'Preparación',
+    desc: 'Cómo prepararte para una estadía en Sacred Vine: postulación y evaluación médica, orientación sobre medicamentos con tu propio médico, la dieta previa, el viaje y el equipaje.',
+    eyebrow: 'Preparación',
+    hero: 'Llega listo, <em>sin prisa</em>',
+    heroAlt: 'Una huésped sentada sobre un colchón recibe una pequeña taza de un hombre con ropa bordada, junto a una mujer con vestido tradicional, dentro de un espacio de hoja',
+    lede: 'La preparación comienza semanas antes de viajar. Recorremos cada paso contigo, y nada se decide hasta que te sientas listo.',
+    warnTitle: 'Antes que nada: tus medicamentos',
+    warn: 'La ayahuasca puede interactuar de forma peligrosa con algunos medicamentos, incluidos los ISRS y otros antidepresivos, los IMAO y otras recetas. Nunca suspendas ni cambies un medicamento sin tu propio médico. Lo revisamos contigo durante la evaluación.',
+    warnCta: 'Leer Seguridad y Evaluación',
+    stepsEyebrow: 'Paso a paso',
+    stepsTitle: 'Las semanas <em>antes</em>',
+    steps: [
+      { h: 'Postula', d: 'Cuéntanos sobre ti, tu salud y tus intenciones a través del formulario de postulación.', link: 'apply' },
+      { h: 'Evaluación médica', d: 'Una revisión honesta de tu salud y tus medicamentos. Algunas condiciones hacen que un retiro no sea seguro, y te lo diremos con claridad.', link: 'safety' },
+      { h: 'Una llamada personal', d: 'Una conversación con nuestro equipo para responder tus preguntas y hablar de lo que puedes esperar.' },
+      { h: 'Orientación sobre medicamentos', d: 'Cualquier cambio se planifica con tu propio médico, nunca por tu cuenta ni a último momento.' },
+      { h: 'La dieta previa', d: 'Una alimentación sencilla y limpia en los días antes de llegar. La guía completa llega con tu guía de preparación. [Detalles por confirmar.]' },
+      { h: 'Viaje y equipaje', d: 'Ayuda con vuelos, traslados y qué traer al bosque.' },
+    ],
+    packEyebrow: 'Qué traer',
+    packTitle: 'Ligero, sencillo, <em>práctico</em>',
+    pack: ['Ropa ligera de manga larga', 'Capas cómodas para noches frescas', 'Repelente de insectos', 'Una linterna frontal', 'Una botella de agua reutilizable', 'Un cuaderno para reflexionar'],
+    packNote: 'Una lista sugerida. Tu lista completa llega con tu guía de preparación. [Por confirmar.]',
+    innerEyebrow: 'Preparación interior',
+    innerTitle: 'Ve más despacio <em>antes</em> de llegar',
+    inner: 'A muchos huéspedes les ayuda dedicar un poco más de tiempo tranquilo en las semanas previas: caminar, escribir, reducir pantallas y ruido, y reflexionar con honestidad sobre por qué vienen. No hay una forma correcta de sentirse antes de un retiro.',
+  },
+}[lang];
+---
+
+<Base lang={lang} title={c.title} description={c.desc}>
+  <PageHero lang={lang} scene="dawn" seed={11} src="/media/pillar-journey.webp" alt={c.heroAlt} index="✦" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
+
+  <!-- Safety first: clear, easy to find -->
+  <section class="pt-20 md:pt-28">
+    <div class="container-x">
+      <div class="glass-card flex flex-col gap-6 border-gold/40 md:flex-row md:items-center md:justify-between" data-reveal>
+        <div class="max-w-2xl">
+          <p class="eyebrow text-gold">{c.warnTitle}</p>
+          <p class="mt-4 leading-relaxed text-bone/85">{c.warn}</p>
+        </div>
+        <a href={href(lang, 'safety')} class="btn btn-gold shrink-0" data-magnetic><span>{c.warnCta}</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Timeline of glass steps along a golden line -->
+  <section class="py-28 md:py-40">
+    <div class="container-x grid gap-16 lg:grid-cols-12">
+      <SectionHead index="01" eyebrow={c.stepsEyebrow} title={c.stepsTitle} class="lg:col-span-4 lg:self-start lg:sticky lg:top-32" />
+      <ol class="relative space-y-5 lg:col-span-7 lg:col-start-6">
+        <span class="absolute top-2 bottom-2 left-[1.15rem] w-px bg-gradient-to-b from-gold via-gold/40 to-transparent" data-draw aria-hidden="true"></span>
+        {c.steps.map((s, i) => (
+          <li class="relative pl-14" data-reveal style={`--d:${i * 0.05}s`}>
+            <span class="absolute top-6 left-0 grid h-9 w-9 place-items-center rounded-full border border-gold/60 bg-forest-950 font-display text-sm text-gold-soft" data-pagefind-ignore>{i + 1}</span>
+            {s.link ? (
+              <a href={href(lang, s.link)} class="glass-card glass-card--link block">
+                <h3 class="font-display text-3xl">{s.h}</h3>
+                <p class="mt-3 leading-relaxed text-bone/75">{s.d}</p>
+                <span class="eyebrow mt-5 inline-flex gap-3 text-gold-soft">{ui.readMore} <span aria-hidden="true">→</span></span>
+              </a>
+            ) : (
+              <div class="glass-card">
+                <h3 class="font-display text-3xl">{s.h}</h3>
+                <p class="mt-3 leading-relaxed text-bone/75">{s.d}</p>
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="relative overflow-hidden py-28 md:py-44">
+    <div class="absolute inset-[-12%_0]" data-parallax="0.25">
+      <img src={photoSrc('tambo-clearing', 1280)} srcset={photoSrcset('tambo-clearing')} sizes="100vw" alt="" loading="lazy" class="media-grade h-full w-full object-cover" />
+    </div>
+    <div class="absolute inset-0 bg-gradient-to-b from-forest-950 via-forest-950/50 to-forest-950"></div>
+    <Mist position="mid" opacity={0.55} />
+    <GoldDust density={0.8} />
+    <div class="container-x relative grid gap-10 lg:grid-cols-12">
+      <div class="glass-card lg:col-span-6" data-reveal>
+        <SectionHead index="02" eyebrow={c.packEyebrow} title={c.packTitle} />
+        <ul class="mt-8 grid gap-x-6 sm:grid-cols-2">
+          {c.pack.map((p) => <li class="flex items-center gap-3 border-b border-bone/10 py-3.5 text-sm text-bone/85"><span class="h-1.5 w-1.5 rotate-45 bg-gold"></span>{p}</li>)}
+        </ul>
+        <p class="mt-6 text-sm text-bone/55">{c.packNote}</p>
+      </div>
+      <div class="glass-card self-end lg:col-span-5 lg:col-start-8 lg:translate-y-16" data-reveal style="--d:.15s">
+        <SectionHead index="03" eyebrow={c.innerEyebrow} title={c.innerTitle} />
+        <p class="mt-8 leading-relaxed text-bone/80">{c.inner}</p>
+      </div>
+    </div>
+  </section>
+
+  <NextChapter lang={lang} slug="safety" scene="leaf" seed={6} />
+</Base>

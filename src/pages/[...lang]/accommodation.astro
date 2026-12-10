@@ -1,0 +1,116 @@
+---
+/** Accommodation: the private tambos and shared spaces. Facts come from The Retreat page; unknowns are bracketed. */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Scene from '../../components/Scene.astro';
+import Mist from '../../components/Mist.astro';
+import NextChapter from '../../components/NextChapter.astro';
+import { href, langPaths } from '../../i18n/ui';
+import type { Lang } from '../../config';
+import { photoSrc, photoSrcset } from '../../lib/media';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+
+const c = {
+  en: {
+    title: 'Accommodation',
+    desc: 'Private raised tambos with thatched roofs, private bathrooms and terraces facing the trees, plus the shared spaces of the reserve.',
+    eyebrow: 'Accommodation',
+    hero: 'Your own <em>tambo</em> in the trees',
+    heroAlt: 'A thatched pavilion beside a wooden cabin in a rainforest clearing',
+    lede: 'A simple, considered home in the forest: somewhere to rest, reflect and listen during your stay.',
+    tamboEyebrow: 'The tambo',
+    tamboTitle: 'Built of wood, palm and <em>quiet</em>',
+    tambo: [
+      'Each guest stays in a private tambo: a traditional raised wooden dwelling with a thatched roof, screened against insects and open to the sounds of the forest. During a dieta, your tambo becomes your sanctuary for rest, reflection and solitude.',
+      'Interiors are simple and considered: natural materials, a comfortable bed with mosquito net, a private bathroom, a hammock and a small terrace facing the trees. [Exact specifications to be confirmed.]',
+    ],
+    tamboAlt: 'A round thatched tambo in a rainforest clearing at golden hour',
+    features: ['Private tambo with terrace', 'Private bathroom', 'Mosquito-screened', 'Hammock and reading space', 'Daily care visits during dieta', 'Filtered drinking water'],
+    careEyebrow: 'Everyday care',
+    careTitle: 'Looked after, <em>gently</em>',
+    care: [
+      { t: 'Dieta meals', d: 'Simple dieta meals, prepared to the curandero’s guidance and delivered to your tambo.' },
+      { t: 'Daily visits', d: 'A member of our team checks in with you every day of your dieta.' },
+      { t: 'Shared spaces', d: 'The maloca, the river deck and the integration house, for ceremony, conversation and meals outside of dieta.' },
+      { t: 'Practical details', d: 'Electricity, connectivity, laundry and room availability. [To be confirmed by the owner.]' },
+    ],
+    retreatCta: 'See the whole reserve',
+  },
+  es: {
+    title: 'Alojamiento',
+    desc: 'Tambos privados elevados con techo de hoja, baño privado y terraza frente a los árboles, además de los espacios compartidos de la reserva.',
+    eyebrow: 'Alojamiento',
+    hero: 'Tu propio <em>tambo</em> entre los árboles',
+    heroAlt: 'Una maloca de hoja junto a una cabaña de madera en un claro de la selva',
+    lede: 'Un hogar sencillo y cuidado en el bosque: un lugar para descansar, reflexionar y escuchar durante tu estadía.',
+    tamboEyebrow: 'El tambo',
+    tamboTitle: 'Hecho de madera, palma y <em>silencio</em>',
+    tambo: [
+      'Cada huésped se aloja en un tambo privado: una vivienda tradicional de madera elevada con techo de hojas, protegida contra insectos y abierta a los sonidos del bosque. Durante la dieta, tu tambo se convierte en tu santuario de descanso, reflexión y soledad.',
+      'Los interiores son sencillos y cuidados: materiales naturales, una cama cómoda con mosquitero, baño privado, una hamaca y una pequeña terraza frente a los árboles. [Especificaciones exactas por confirmar.]',
+    ],
+    tamboAlt: 'Un tambo redondo con techo de hoja en un claro de la selva, a la hora dorada',
+    features: ['Tambo privado con terraza', 'Baño privado', 'Protección contra mosquitos', 'Hamaca y espacio de lectura', 'Visitas diarias durante la dieta', 'Agua potable filtrada'],
+    careEyebrow: 'Cuidado diario',
+    careTitle: 'Acompañado, con <em>suavidad</em>',
+    care: [
+      { t: 'Comidas de dieta', d: 'Comidas sencillas de dieta, preparadas según la guía del curandero y llevadas a tu tambo.' },
+      { t: 'Visitas diarias', d: 'Un miembro de nuestro equipo te visita cada día de tu dieta.' },
+      { t: 'Espacios compartidos', d: 'La maloca, el mirador del río y la casa de integración, para la ceremonia, la conversación y las comidas fuera de la dieta.' },
+      { t: 'Detalles prácticos', d: 'Electricidad, conectividad, lavandería y disponibilidad. [Por confirmar por el propietario.]' },
+    ],
+    retreatCta: 'Ver toda la reserva',
+  },
+}[lang];
+---
+
+<Base lang={lang} title={c.title} description={c.desc}>
+  <PageHero lang={lang} scene="tambo" seed={9} photo="pavilion-cabin" alt={c.heroAlt} index="✦" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
+
+  <section class="py-28 md:py-44">
+    <div class="container-x grid gap-16 lg:grid-cols-12">
+      <div class="relative lg:col-span-6">
+        <div class="aspect-[4/5] overflow-hidden" data-mask>
+          <div class="h-full"><Scene photo="tambo-clearing" alt={c.tamboAlt} lang={lang} class="h-full w-full" /></div>
+        </div>
+        <!-- floating glass detail card -->
+        <ul class="glass-card absolute -right-4 -bottom-10 hidden w-72 space-y-2 text-sm text-bone/85 md:block lg:-right-12" data-reveal style="--d:.2s">
+          {c.features.slice(0, 4).map((f) => <li class="flex items-center gap-3"><span class="h-1.5 w-1.5 rotate-45 bg-gold"></span>{f}</li>)}
+        </ul>
+      </div>
+      <div class="self-center lg:col-span-5 lg:col-start-8">
+        <SectionHead index="01" eyebrow={c.tamboEyebrow} title={c.tamboTitle} />
+        <div class="prose-lux mt-10" data-reveal>{c.tambo.map((p) => <p>{p}</p>)}</div>
+        <ul class="mt-10 grid grid-cols-1 gap-x-8 border-t border-bone/10 sm:grid-cols-2" data-reveal>
+          {c.features.map((s) => <li class="flex items-center gap-3 border-b border-bone/10 py-4 text-sm text-bone/80"><span class="h-1 w-1 rounded-full bg-gold"></span>{s}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="relative overflow-hidden py-28 md:py-44">
+    <div class="absolute inset-[-12%_0]" data-parallax="0.3">
+      <img src={photoSrc('tambo-cabin', 1280)} srcset={photoSrcset('tambo-cabin')} sizes="100vw" alt="" loading="lazy" class="media-grade h-full w-full object-cover" />
+    </div>
+    <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/60 to-forest-950/80"></div>
+    <Mist position="low" opacity={0.6} />
+    <div class="container-x relative">
+      <SectionHead index="02" eyebrow={c.careEyebrow} title={c.careTitle} class="max-w-2xl" />
+      <div class="mt-16 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        {c.care.map((x, i) => (
+          <article class="glass-card" data-reveal style={`--d:${i * 0.08}s`}>
+            <span class="index-num text-gold" data-pagefind-ignore>{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="mt-5 font-display text-3xl">{x.t}</h3>
+            <p class="mt-3 text-[0.95rem] leading-relaxed text-bone/75">{x.d}</p>
+          </article>
+        ))}
+      </div>
+      <a href={href(lang, 'the-retreat')} class="btn btn-ghost mt-14" data-magnetic data-reveal><span>{c.retreatCta}</span></a>
+    </div>
+  </section>
+
+  <NextChapter lang={lang} slug="preparation" scene="dawn" seed={4} />
+</Base>
