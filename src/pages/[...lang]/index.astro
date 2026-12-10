@@ -17,6 +17,7 @@ import Sparkles from '../../components/Sparkles.astro';
 import { href, langPaths, t } from '../../i18n/ui';
 import { SITE, type Lang } from '../../config';
 import { photoSrc } from '../../lib/media';
+import { PACKAGES } from '../../data/retreats';
 
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
@@ -34,15 +35,18 @@ const introImgs = ['intro-reach', 'intro-origin', 'intro-threshold', 'intro-inne
  * (min of 1vw and 1.6svh), ar = aspect ratio, z = depth in px (negative = further away).
  */
 const panels = [
-  { slug: 'our-story', img: '/media/philosophy-hosts.webp', pos: '50% 40%', x: 18, y: 52, w: 15, ar: '4/5', z: -40 },
-  { slug: 'the-retreat', img: photoSrc('tambo-clearing', 1280), pos: '50% 50%', x: 37, y: 49, w: 20, ar: '3/4', z: 30 },
-  { slug: 'experiences', img: '/media/pillar-ceremonies.webp', pos: '50% 45%', x: 58, y: 42, w: 18, ar: '4/3', z: 0 },
-  { slug: 'accommodation', img: photoSrc('tambo-cabin', 1280), pos: '50% 50%', x: 80, y: 48, w: 15, ar: '3/4', z: -60 },
-  { slug: 'safety', img: '/media/pillar-safety.webp', pos: '63% 50%', x: 20, y: 82, w: 16, ar: '4/3', z: -20 },
-  { slug: 'preparation', img: '/media/pillar-journey.webp', pos: '45% 55%', x: 38.5, y: 82, w: 12, ar: '4/5', z: 10 },
-  { slug: 'faq', img: '/media/pillar-amazon.webp', pos: '40% 50%', x: 58, y: 71, w: 16, ar: '1/1', z: -30 },
-  { slug: 'contact', img: photoSrc('pavilion-cabin', 1280), pos: '50% 50%', x: 79, y: 81, w: 17, ar: '4/3', z: 20 },
+  { slug: 'our-story', img: '/media/philosophy-hosts.webp', pos: '50% 40%', x: 18, y: 33, w: 15, ar: '4/5', z: -40 },
+  { slug: 'the-retreat', img: photoSrc('tambo-clearing', 1280), pos: '50% 50%', x: 37, y: 30, w: 20, ar: '3/4', z: 30 },
+  { slug: 'experiences', img: '/media/pillar-ceremonies.webp', pos: '50% 45%', x: 58, y: 23, w: 18, ar: '4/3', z: 0 },
+  { slug: 'accommodation', img: photoSrc('tambo-cabin', 1280), pos: '50% 50%', x: 80, y: 30, w: 15, ar: '3/4', z: -60 },
+  { slug: 'safety', img: '/media/pillar-safety.webp', pos: '63% 50%', x: 20, y: 76, w: 16, ar: '4/3', z: -20 },
+  { slug: 'preparation', img: '/media/pillar-journey.webp', pos: '45% 55%', x: 38.5, y: 76, w: 12, ar: '4/5', z: 10 },
+  { slug: 'faq', img: '/media/pillar-amazon.webp', pos: '40% 50%', x: 58, y: 64, w: 16, ar: '1/1', z: -30 },
+  { slug: 'contact', img: photoSrc('pavilion-cabin', 1280), pos: '50% 50%', x: 79, y: 75, w: 17, ar: '4/3', z: 20 },
 ];
+
+/** The featured card at the top of the hub: Retreat & Experiences (portal → /retreats). */
+const featThumbs = ['ayahuasca', 'bobinsana', 'plant-wisdom'].map((s) => PACKAGES.find((p) => p.slug === s)!);
 
 const copy = {
   en: {
@@ -54,6 +58,15 @@ const copy = {
     hero: 'Return to the <em>quiet</em> intelligence of the forest',
     heroSub: 'A small, carefully held retreat for traditional plant dietas and ayahuasca ceremonies, deep in the Peruvian Amazon.',
     begin: 'Choose where your <em>journey</em> begins',
+    feat: {
+      eyebrow: 'Featured journeys',
+      title: 'Retreat <em>&amp;</em> Experiences',
+      text: 'Amazonian plant dietas, traditional wisdom, cultural learning and guided journeys into the natural world.',
+      chips: ['Plant dietas', 'Shipibo-Konibo wisdom', 'Group retreats', 'Guided rainforest'],
+      count: 'packages',
+      cta: 'Explore the packages',
+    },
+    fieldEyebrow: 'Explore the sanctuary',
     hubEyebrow: 'Destinations',
     hubTitle: 'Choose where to <em>begin</em>',
     hubHint: 'Move to explore · Select a window to enter',
@@ -77,6 +90,15 @@ const copy = {
     hero: 'Vuelve a la inteligencia <em>silenciosa</em> del bosque',
     heroSub: 'Un retiro pequeño y cuidadosamente sostenido para dietas tradicionales de plantas y ceremonias de ayahuasca, en lo profundo de la Amazonía peruana.',
     begin: 'Elige dónde comienza tu <em>viaje</em>',
+    feat: {
+      eyebrow: 'Viajes destacados',
+      title: 'Retiros <em>y</em> Experiencias',
+      text: 'Dietas de plantas amazónicas, sabiduría tradicional, aprendizaje cultural y viajes guiados al mundo natural.',
+      chips: ['Dietas de plantas', 'Sabiduría shipibo-konibo', 'Retiros en grupo', 'Selva guiada'],
+      count: 'paquetes',
+      cta: 'Explorar los paquetes',
+    },
+    fieldEyebrow: 'Explora el santuario',
     hubEyebrow: 'Destinos',
     hubTitle: 'Elige por dónde <em>empezar</em>',
     hubHint: 'Muévete para explorar · Elige una ventana para entrar',
@@ -153,13 +175,10 @@ const copy = {
 
   <!-- ============ STAGE 2: the navigation hub ============ -->
   <section id="hub" class="hub" aria-labelledby="hub-title">
-    <div class="hub-room" aria-hidden="true">
+    <div class="hub-sky" aria-hidden="true">
       <div class="hub-nebula"></div>
-      <canvas class="hub-canvas"></canvas>
-      <div class="hub-beam"></div>
-      <div class="hub-floor"><span></span><span></span><span></span></div>
-      <Mist position="low" opacity={0.16} class="hub-mist" />
-      <Sparkles count={34} seed={23} class="hub-sparkles" />
+      <Mist position="low" opacity={0.14} class="hub-mist" />
+      <Sparkles count={44} seed={23} class="hub-sparkles" />
     </div>
 
     <header class="hub-head container-x">
@@ -168,27 +187,68 @@ const copy = {
       <p class="hub-hint eyebrow mt-4">{copy.hubHint}</p>
     </header>
 
-    <ul class="hub-panels">
-      {panels.map((p, i) => {
-        const [title, text] = copy.panels[p.slug];
-        return (
-          <li class="hub-slot" data-low={p.y > 65 ? '' : undefined} style={`--x:${p.x};--y:${p.y};--w:${p.w};--ar:${p.ar};--z:${p.z};--i:${i}`}>
-            <a href={href(lang, p.slug)} class="hub-panel" data-portal data-cursor={ui.discover}>
-              <span class="hub-panel__frame">
+    <!-- Featured: Retreat & Experiences -->
+    <div class="hub-feature" data-portal-slot>
+      <a href={href(lang, 'retreats')} class="hfeat" data-portal="warp" data-cursor={ui.discover}>
+        <span class="hfeat__halo" aria-hidden="true"></span>
+        <span class="hfeat__frame" data-portal-frame>
+          <span class="hfeat__layer hfeat__layer--back" data-depth="-1">
+            <img data-portal-img src={photoSrc('tambo-clearing', 2000)} srcset={`${photoSrc('tambo-clearing', 1280)} 1280w, ${photoSrc('tambo-clearing', 2000)} 2000w`} sizes="90vw" alt="" loading="lazy" decoding="async" class="media-grade" style="object-position:50% 45%" />
+          </span>
+          <span class="hfeat__tint" aria-hidden="true"></span>
+          <canvas class="hfeat__canvas" aria-hidden="true"></canvas>
+          <span class="hfeat__layer hfeat__layer--mist" data-depth="0.6" aria-hidden="true"></span>
+          <span class="hfeat__shade" aria-hidden="true"></span>
+          <span class="hfeat__thumbs" aria-hidden="true">
+            {featThumbs.map((p, i) => (
+              <span class="hfeat__thumb" style={`--i:${i}`} data-depth={String(0.6 + i * 0.5)}>
                 <img src={p.img} alt="" loading="lazy" decoding="async" class="media-grade" style={`object-position:${p.pos}`} />
-                <span class="hub-panel__shade"></span>
-                <span class="hub-panel__sheen"></span>
+                <span>{p[lang].short}</span>
               </span>
-              <span class="hub-panel__label">
-                <span class="index-num" data-pagefind-ignore>{String(i + 1).padStart(2, '0')}</span>
-                <span class="hub-panel__title font-display">{title}</span>
-                <span class="hub-panel__text">{text}</span>
-              </span>
-            </a>
-          </li>
-        );
-      })}
-    </ul>
+            ))}
+          </span>
+          <span class="hfeat__body" data-depth="0.35">
+            <span class="hfeat__eyebrow eyebrow"><span class="hfeat__dot"></span>{copy.feat.eyebrow} · {PACKAGES.length} {copy.feat.count}</span>
+            <span class="hfeat__title font-display" set:html={copy.feat.title}></span>
+            <span class="hfeat__text">{copy.feat.text}</span>
+            <span class="hfeat__chips">{copy.feat.chips.map((c) => <span>{c}</span>)}</span>
+            <span class="hfeat__cta"><span>{copy.feat.cta}</span><svg width="34" height="12" viewBox="0 0 34 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 6h32M27 1l5 5-5 5"></path></svg></span>
+          </span>
+          <span class="hfeat__rim" aria-hidden="true"></span>
+        </span>
+      </a>
+    </div>
+
+    <!-- The eight destinations -->
+    <div class="hub-field">
+      <div class="hub-room" aria-hidden="true">
+        <canvas class="hub-canvas"></canvas>
+        <div class="hub-beam"></div>
+        <div class="hub-floor"><span></span><span></span><span></span></div>
+      </div>
+      <p class="hub-field__head eyebrow container-x">{copy.fieldEyebrow}</p>
+      <ul class="hub-panels">
+        {panels.map((p, i) => {
+          const [title, text] = copy.panels[p.slug];
+          return (
+            <li class="hub-slot" data-low={p.y > 55 ? '' : undefined} style={`--x:${p.x};--y:${p.y};--w:${p.w};--ar:${p.ar};--z:${p.z};--i:${i}`}>
+              <a href={href(lang, p.slug)} class="hub-panel" data-portal data-cursor={ui.discover}>
+                <span class="hub-panel__frame">
+                  <img src={p.img} alt="" loading="lazy" decoding="async" class="media-grade" style={`object-position:${p.pos}`} />
+                  <span class="hub-panel__shade"></span>
+                  <span class="hub-panel__sheen"></span>
+                </span>
+                <span class="hub-panel__label">
+                  <span class="index-num" data-pagefind-ignore>{String(i + 1).padStart(2, '0')}</span>
+                  <span class="hub-panel__title font-display">{title}</span>
+                  <span class="hub-panel__text">{text}</span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   </section>
 </Base>
 

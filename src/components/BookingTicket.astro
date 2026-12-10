@@ -1,0 +1,30 @@
+---
+/** The booking summary "ticket" used by the offer, payment and confirmation pages. Filled by booking-pages.ts. */
+import type { Lang } from '../config';
+interface Props { lang: Lang; rows: string[]; title?: string }
+const { lang, rows, title } = Astro.props;
+const L: Record<string, [string, string]> = {
+  ref: ['Booking reference', 'Referencia de reserva'],
+  name: ['Guest name', 'Nombre del huésped'],
+  pkg: ['Package', 'Paquete'],
+  arrival: ['Arrival', 'Llegada'],
+  departure: ['Departure', 'Salida'],
+  duration: ['Duration', 'Duración'],
+  room: ['Accommodation', 'Alojamiento'],
+  guests: ['Guests', 'Huéspedes'],
+  price: ['Package price', 'Precio del paquete'],
+  valid: ['Offer valid until', 'Oferta válida hasta'],
+  status: ['Status', 'Estado'],
+};
+const k = lang === 'es' ? 1 : 0;
+---
+<div class="ticket p-7 md:p-10">
+  {title && <p class="eyebrow text-gold-soft">{title}</p>}
+  <p class="eyebrow mt-4 text-bone/50">{L.ref[k]}</p>
+  <p class="ticket__ref" data-f="ref">—</p>
+  <dl class="mt-6">
+    {rows.filter((r) => r !== 'ref').map((r) => (
+      <div class="review-row"><dt>{L[r][k]}</dt><dd data-f={r}>—</dd></div>
+    ))}
+  </dl>
+</div>

@@ -1,0 +1,91 @@
+---
+/** Fun stuff to bring: things for the quiet hours. No booking section. */
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/retreats.css';
+import Mist from '../../../components/Mist.astro';
+import Sparkles from '../../../components/Sparkles.astro';
+import SunRays from '../../../components/SunRays.astro';
+import GoldDust from '../../../components/GoldDust.astro';
+import SectionHead from '../../../components/SectionHead.astro';
+import { href, langPaths } from '../../../i18n/ui';
+import type { Lang } from '../../../config';
+import { photoSrc, photoSrcset } from '../../../lib/media';
+import { CLOSING, INFO_CARDS, TO_BRING } from '../../../data/retreats';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const card = INFO_CARDS[1];
+const items = TO_BRING[lang];
+// Simple line icons, one per item, in the same order as TO_BRING
+const icons = [
+  '<rect x="6" y="6" width="28" height="28" rx="3"/><circle cx="13" cy="13" r="2"/><circle cx="27" cy="27" r="2"/><circle cx="20" cy="20" r="2"/>',
+  '<path d="M14 34h12M16 30h8l-1-10h-6zM17 20c-3-2-2-7 3-8 5 1 6 6 3 8M20 8v4"/>',
+  '<rect x="8" y="10" width="16" height="22" rx="2"/><rect x="16" y="6" width="16" height="22" rx="2"/>',
+  '<path d="M8 10c5-2 9-1 12 2 3-3 7-4 12-2v22c-5-2-9-1-12 2-3-3-7-4-12-2zM20 12v22"/>',
+  '<path d="M10 30l4-1 16-16-3-3-16 16zM25 12l3 3M8 34h24"/>',
+  '<rect x="10" y="6" width="20" height="28" rx="2"/><path d="M15 13h10M15 19h10M15 25h6"/>',
+  '<path d="M20 6a14 14 0 1 0 0 28c2 0 3-1 3-3s-2-3 0-5h4a7 7 0 0 0 7-7c0-7-6-13-14-13z"/><circle cx="13" cy="17" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="26" cy="15" r="2"/>',
+];
+const c = {
+  en: {
+    desc: 'Games, books and art to bring for the quiet hours of your Sacred Vine stay in the Amazon.',
+    back: 'All packages',
+    eyebrow: 'Before you travel',
+    lede: 'Between ceremonies and walks there is time to rest, play and create. A few of these will make the quiet hours even sweeter.',
+    listEyebrow: 'Pack a little joy',
+    included: 'What’s included',
+  },
+  es: {
+    desc: 'Juegos, libros y arte para traer en las horas tranquilas de tu estadía en Sacred Vine, en la Amazonía.',
+    back: 'Todos los paquetes',
+    eyebrow: 'Antes de viajar',
+    lede: 'Entre ceremonias y caminatas hay tiempo para descansar, jugar y crear. Algunas de estas cosas harán aún más dulces las horas tranquilas.',
+    listEyebrow: 'Trae un poco de alegría',
+    included: 'Qué incluye',
+  },
+}[lang];
+---
+<Base lang={lang} title={card[lang].title} description={c.desc}>
+  <section class="rx-hero !min-h-[78svh]">
+    <div class="rx-hero__media" data-hero-media>
+      <img src={photoSrc('pavilion-cabin', 2000)} srcset={photoSrcset('pavilion-cabin')} sizes="100vw" alt="" class="media-grade" style="object-position:50% 55%" fetchpriority="high" />
+    </div>
+    <div class="rx-hero__shade"></div>
+    <Mist opacity={0.55} />
+    <SunRays x="22%" y="-14%" />
+    <GoldDust />
+    <div class="container-x relative w-full pt-40 pb-20">
+      <a href={href(lang, 'retreats')} class="eyebrow mb-10 inline-flex items-center gap-3 text-bone/70 transition hover:text-gold-soft" data-hero-fade><span aria-hidden="true">←</span> {c.back}</a>
+      <p class="eyebrow mb-6 text-gold-soft" data-hero-fade>{c.eyebrow}</p>
+      <h1 class="rx-shine text-[length:var(--text-headline)] leading-[1.02]" data-split data-split-hero set:html={card[lang].title.replace(/(\S+)$/, '<em>$1</em>')} />
+      <p class="mt-8 max-w-xl text-base leading-relaxed text-bone/75 md:text-lg" data-hero-fade>{c.lede}</p>
+    </div>
+  </section>
+
+  <section class="relative overflow-hidden py-24 md:py-36">
+    <Sparkles count={26} seed={93} />
+    <div class="container-x relative">
+      <SectionHead index="01" eyebrow={c.listEyebrow} title={card[lang].title} />
+      <ul class="tri-list mt-14">
+        {items.map((it, i) => (
+          <li class="glass-card" data-reveal style={`--d:${(i % 3) * 0.08}s`}>
+            <svg class="text-gold-soft" width="44" height="44" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[i]} />
+            <h2 class="mt-6 font-display text-3xl">{it.t}</h2>
+            <p class="mt-3 leading-relaxed text-bone/70">{it.d}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="relative overflow-hidden py-24 text-center md:py-32">
+    <GoldDust density={0.6} />
+    <div class="container-x relative">
+      <p class="rx-shine mx-auto max-w-4xl font-display text-[length:var(--text-title)] leading-[1.15] text-balance" data-split set:html={CLOSING[lang].replace(/(Amazon|Amazonía)/, '<em>$1</em>')} />
+      <div class="mt-12 flex flex-wrap justify-center gap-3" data-reveal>
+        <a href={href(lang, 'retreats/whats-included')} class="btn btn-ghost" data-magnetic><span>{c.included} →</span></a>
+        <a href={href(lang, 'retreats')} class="btn btn-gold" data-magnetic><span>{c.back}</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

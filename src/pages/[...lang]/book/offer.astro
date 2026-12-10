@@ -1,0 +1,120 @@
+---
+/**
+ * Booking offer & agreement. Sacred Vine sends the guest a signed link to this page after
+ * their screening is reviewed (created at /book/admin). "?preview=1" shows an example built
+ * from the guest's own enquiry on this device, clearly marked as a preview.
+ */
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/retreats.css';
+import Mist from '../../../components/Mist.astro';
+import GoldDust from '../../../components/GoldDust.astro';
+import BookingData from '../../../components/BookingData.astro';
+import BookingTicket from '../../../components/BookingTicket.astro';
+import { href, langPaths } from '../../../i18n/ui';
+import type { Lang } from '../../../config';
+import { photoSrc } from '../../../lib/media';
+import { POLICIES } from '../../../data/retreats';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const pol = POLICIES[lang];
+const c = {
+  en: {
+    title: 'Your booking offer',
+    eyebrow: 'Booking offer & agreement',
+    hero: 'Your booking <em>offer</em>',
+    lede: 'Your screening has been reviewed and a place is offered to you. Please read the agreement, then continue to payment to confirm your booking.',
+    preview: 'Preview: this is an example built from the enquiry you sent from this device. Your real offer is sent to you by email after our team has reviewed your screening.',
+    invalid: 'We could not find a booking offer here. Please open the link in your offer email, or contact us and we will send it again.',
+    expired: 'This offer has expired. Please contact us and we will check availability again.',
+    offerTitle: 'Your offer',
+    agreeTitle: 'Booking <em>agreement</em>',
+    terms: 'Booking terms',
+    cancel: 'Cancellation & refunds',
+    safety: 'Safety & participation',
+    a1: 'I have read and accept the booking terms.',
+    a2: 'I have read and accept the cancellation and refund policy.',
+    a3: 'I confirm the safety and participation requirements.',
+    sig: 'Type your full name to sign',
+    missing: 'Please complete these before you continue:',
+    go: 'Accept & continue to payment',
+    contact: 'Contact us',
+    stages: ['Enquiry', 'Review', 'Offer', 'Payment', 'Confirmed'],
+  },
+  es: {
+    title: 'Tu oferta de reserva',
+    eyebrow: 'Oferta de reserva y acuerdo',
+    hero: 'Tu oferta de <em>reserva</em>',
+    lede: 'Tu evaluación ha sido revisada y te ofrecemos un lugar. Lee el acuerdo y continúa al pago para confirmar tu reserva.',
+    preview: 'Vista previa: este es un ejemplo creado a partir de la consulta que enviaste desde este dispositivo. Tu oferta real te llega por correo después de que nuestro equipo revise tu evaluación.',
+    invalid: 'No encontramos una oferta de reserva aquí. Abre el enlace de tu correo de oferta o contáctanos y te lo enviaremos de nuevo.',
+    expired: 'Esta oferta ha caducado. Contáctanos y volveremos a revisar la disponibilidad.',
+    offerTitle: 'Tu oferta',
+    agreeTitle: 'Acuerdo de <em>reserva</em>',
+    terms: 'Términos de la reserva',
+    cancel: 'Cancelación y reembolsos',
+    safety: 'Seguridad y participación',
+    a1: 'He leído y acepto los términos de la reserva.',
+    a2: 'He leído y acepto la política de cancelación y reembolso.',
+    a3: 'Confirmo los requisitos de seguridad y participación.',
+    sig: 'Escribe tu nombre completo para firmar',
+    missing: 'Completa lo siguiente antes de continuar:',
+    go: 'Aceptar y continuar al pago',
+    contact: 'Contáctanos',
+    stages: ['Consulta', 'Revisión', 'Oferta', 'Pago', 'Confirmada'],
+  },
+}[lang];
+---
+<Base lang={lang} title={c.title} description={c.lede} noindex>
+  <BookingData lang={lang} page="offer" />
+  <section class="relative overflow-hidden pt-36 pb-12 md:pt-44">
+    <div class="absolute inset-0" aria-hidden="true">
+      <img src={photoSrc('pavilion-cabin', 1280)} alt="" class="media-grade h-full w-full object-cover opacity-35" />
+      <div class="absolute inset-0 bg-gradient-to-b from-forest-950/50 via-forest-950/85 to-forest-950"></div>
+    </div>
+    <Mist opacity={0.4} />
+    <GoldDust density={0.5} />
+    <div class="container-x relative">
+      <ol class="bk-steps mb-10" aria-label={c.eyebrow}>{c.stages.map((s, i) => <li data-state={i < 2 ? 'done' : i === 2 ? 'current' : ''}>{s}</li>)}</ol>
+      <p class="eyebrow text-gold-soft" data-hero-fade>{c.eyebrow}</p>
+      <h1 class="rx-shine mt-4 text-[length:var(--text-headline)] leading-[1.02]" data-split data-split-hero set:html={c.hero} />
+      <p class="mt-6 max-w-2xl leading-relaxed text-bone/75 md:text-lg" data-hero-fade>{c.lede}</p>
+    </div>
+  </section>
+
+  <section class="relative pb-28 md:pb-40">
+    <div class="container-x">
+      <p class="mb-8 hidden rounded-2xl border border-violet/40 bg-violet/10 p-5 text-sm leading-relaxed" data-show="preview">{c.preview}</p>
+      <div class="mb-8 hidden bk-alert" data-show="invalid">{c.invalid} <a class="underline" href={href(lang, 'contact')}>{c.contact}</a></div>
+      <div class="mb-8 hidden bk-alert" data-show="expired">{c.expired} <a class="underline" href={href(lang, 'contact')}>{c.contact}</a></div>
+
+      <form class="grid gap-10 lg:grid-cols-12" data-offer-form novalidate>
+        <div class="lg:col-span-5">
+          <div class="lg:sticky lg:top-28" data-reveal>
+            <BookingTicket lang={lang} title={c.offerTitle} rows={['ref', 'name', 'pkg', 'arrival', 'departure', 'duration', 'room', 'guests', 'price', 'valid']} />
+          </div>
+        </div>
+        <div class="grid gap-6 lg:col-span-7">
+          <h2 class="font-display text-[length:var(--text-title)] leading-tight" set:html={c.agreeTitle} />
+          {[[c.terms, pol.terms], [c.cancel, pol.cancellation], [c.safety, pol.safety]].map(([t, items]) => (
+            <div class="glass-card" data-reveal>
+              <h3 class="font-display text-2xl md:text-3xl">{t}</h3>
+              <ul class="tick-list mt-5 text-bone/78">{(items as string[]).map((it) => <li>{it}</li>)}</ul>
+            </div>
+          ))}
+          <div class="hidden" data-alert role="alert" tabindex="-1" data-missing={c.missing}></div>
+          <div class="grid gap-3">
+            <label class="choice"><input type="checkbox" required />{c.a1}</label>
+            <label class="choice"><input type="checkbox" required />{c.a2}</label>
+            <label class="choice"><input type="checkbox" required />{c.a3}</label>
+          </div>
+          <div class="field mt-4"><label for="of-sig">{c.sig} *</label><input id="of-sig" class="input font-display italic" required autocomplete="name" data-sig /></div>
+          <button type="submit" class="btn btn-gold mt-4 justify-center" data-magnetic><span>{c.go} →</span></button>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>
+<script>
+  import '../../../scripts/booking-pages';
+</script>

@@ -1,0 +1,559 @@
+---
+/**
+ * The guest booking journey, step by step (logic: src/scripts/book.ts):
+ *   1. Dates & availability  2. Your details (enquiry)  3. Suitability screening
+ *   4. Review → sent to Sacred Vine (Netlify Forms, form "booking-enquiry")
+ * Every step checks its required fields and will not continue until they are complete.
+ * After review, Sacred Vine sends a booking offer (/book/offer) → payment (/book/payment)
+ * → confirmation (/book/confirmed).
+ * Dates, prices and the medical reviewer's details are placeholders (src/data/retreats.ts).
+ */
+import Base from '../../layouts/Base.astro';
+import '../../styles/retreats.css';
+import Sparkles from '../../components/Sparkles.astro';
+import Mist from '../../components/Mist.astro';
+import GoldDust from '../../components/GoldDust.astro';
+import { href, langPaths } from '../../i18n/ui';
+import type { Lang } from '../../config';
+import { photoSrc } from '../../lib/media';
+import { LENGTHS, PACKAGES, RETREAT_DATES, ROOMS, STATUS_LABEL, lengthLabel } from '../../data/retreats';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const locale = lang === 'es' ? 'es-PE' : 'en-GB';
+const fmt = (d: Date) => d.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const dates = RETREAT_DATES.map((d) => {
+  const len = LENGTHS.find((l) => l.id === d.length)!;
+  const a = new Date(d.start + 'T00:00:00Z');
+  const b = new Date(a.getTime() + (len.days - 1) * 86400000);
+  return { ...d, days: len.days, nights: len.nights, arrival: a.toISOString().slice(0, 10), departure: b.toISOString().slice(0, 10), arrivalL: fmt(a), departureL: fmt(b) };
+});
+const capacity = ROOMS.count * ROOMS.perRoom;
+
+const c = {
+  en: {
+    title: 'Book a retreat',
+    desc: 'Check dates and availability, send your enquiry and complete your confidential suitability screening for a Sacred Vine retreat.',
+    eyebrow: 'The guest booking journey',
+    hero: 'Book your <em>retreat</em>',
+    lede: 'Choose your dates, tell us about yourself and complete a confidential screening. Nothing is charged today: our team reviews every enquiry personally before sending you a booking offer.',
+    journey: ['Discover the retreat', 'Explore packages', 'See the shamans'],
+    steps: ['Dates', 'Your details', 'Screening', 'Review'],
+    stepWord: 'Step',
+    of: 'of',
+    sample: 'Sample dates shown while the retreat calendar is being prepared. [Real dates and availability to be added by Sacred Vine.]',
+    s1Title: 'Check dates & <em>availability</em>',
+    experience: 'Your experience',
+    length: 'Length of stay',
+    all: 'All lengths',
+    arrive: 'Arrive',
+    depart: 'Depart',
+    nights: 'nights',
+    days: 'days',
+    placesLeft: (n: number) => (n === 1 ? '1 place left' : `${n} places left`),
+    noneLeft: 'No places left',
+    anyPkg: 'All packages',
+    someP: 'Selected packages',
+    noDates: 'No upcoming dates match this experience and length. Try another length, or ask us about other dates below.',
+    otherDates: 'None of these dates suit me. I would like to ask about other dates.',
+    guests: 'Number of guests',
+    guestsHint: `The retreat has ${ROOMS.count} guest rooms, each for up to ${ROOMS.perRoom} people.`,
+    room: 'Accommodation',
+    private: 'Private room',
+    privateD: `A room for you (and a companion). Up to ${ROOMS.perRoom} people per room.`,
+    shared: 'Shared room',
+    sharedD: 'Share a room with one other guest. For one person.',
+    roomUnavailable: 'Not available for these dates',
+    waitlist: 'This retreat is fully booked. Send your details to join the waiting list and we will contact you if a place opens.',
+    enquiry: 'Places on these dates are offered by enquiry. Send your details and our team will be in touch.',
+    s2Title: 'Your <em>details</em>',
+    f: {
+      first: 'First name', last: 'Last name', email: 'Email', phone: 'Phone, including country code', phoneP: '+44 7700 900000', country: 'Country of residence',
+      pkg: 'Package', arrival: 'Preferred arrival', departure: 'Preferred departure', guests: 'Number of guests', accom: 'Accommodation',
+      exp: 'Previous experience (optional)', expHint: 'Any previous experience of plant dietas, ceremonies or retreats.', message: 'Message', messageP: 'Questions or anything you would like us to know',
+      consent: 'I give Sacred Vine permission to contact me by email, phone or WhatsApp about this enquiry.',
+      privacy: 'I have read the privacy notice below and understand how my information will be used.',
+    },
+    expOpts: ['None, this would be my first time', 'Some experience of ceremonies or retreats', 'I have completed a plant dieta before', 'Prefer to discuss'],
+    privacyTitle: 'Privacy notice',
+    privacy: [
+      'Your enquiry and screening answers are used only to assess your enquiry and suitability, prepare your stay and keep you safe. They are read only by the Sacred Vine team and the person responsible for reviewing screening.',
+      'We never sell or share your information for marketing. Health information is kept confidential and deleted when it is no longer needed. You can ask to see, correct or delete your information at any time.',
+      '[Full privacy notice, data controller details, retention periods and storage location to be confirmed by Sacred Vine.]',
+    ],
+    s3Title: 'Suitability <em>screening</em>',
+    s3Intro: 'Some plant practices are not safe for everyone. These questions let a qualified reviewer check that participation is appropriate for you. Please answer fully and honestly; write “none” where something does not apply. Your answers are confidential.',
+    s3Safety: 'Never stop or change a prescribed medication without your doctor. Some medications, including antidepressants, interact dangerously with ayahuasca.',
+    safetyLink: 'Read Safety & Screening',
+    sA: 'A. Screening information',
+    sc: [
+      { n: 'medical_history', l: 'Relevant medical history', why: 'Some conditions, such as heart conditions, high blood pressure, epilepsy or recent surgery, can make plant practices unsafe.' },
+      { n: 'current_medications', l: 'Current medications', why: 'Ayahuasca and some teacher plants interact dangerously with certain medications, including SSRIs and other antidepressants. Include the name and dose.' },
+      { n: 'supplements_substances', l: 'Supplements and other substances', why: 'Herbal supplements (such as St John’s Wort or 5-HTP), recreational drugs and alcohol can interact with the plants or the dieta.' },
+      { n: 'physical_health', l: 'Relevant physical health concerns', why: 'So we can plan for mobility, diet, heat and the physical demands of the rainforest and ceremonies.' },
+      { n: 'mental_health_history', l: 'Relevant mental health history', why: 'Some mental health histories, personal or in the family (for example psychosis or bipolar disorder), mean participation may not be appropriate.' },
+      { n: 'allergies', l: 'Allergies', why: 'To keep meals, plant preparations and insect protection safe for you.' },
+      { n: 'adverse_reactions', l: 'Previous adverse reactions', why: 'Any difficult reactions to plant medicines, anaesthetics or medications help the reviewer assess risk.' },
+    ],
+    pregnant: 'Pregnancy or breastfeeding',
+    pregnantWhy: 'Plant medicines are not considered safe during pregnancy or while breastfeeding.',
+    pregOpts: ['No', 'Yes', 'Not applicable'],
+    emergency: 'Emergency contact',
+    emergencyWhy: 'Someone we can contact if you need support or in an emergency during your stay.',
+    eName: 'Name', eRel: 'Relationship', ePhone: 'Phone, including country code',
+    other: 'Other information (optional)',
+    otherWhy: 'Anything else that might help us assess suitability and care for you well.',
+    sB: 'B. Medical & professional review',
+    review: [
+      ['Who reviews your screening', '[Name, role and professional registration of the reviewer to be confirmed by Sacred Vine.]'],
+      ['Their qualifications & responsibilities', '[Qualifications and professional responsibilities to be confirmed by Sacred Vine.]'],
+      ['When further assessment is needed', 'For example: current or recent medications, heart or blood pressure conditions, a mental health history or a previous adverse reaction. [Full criteria to be confirmed by the reviewer.]'],
+      ['When participation is not appropriate', 'For example: medications that cannot safely be paused, pregnancy or breastfeeding, or a personal or family history of psychosis. [Full criteria to be confirmed by the reviewer.]'],
+      ['Independent medical advice', 'Where needed, we will ask you to speak with your own doctor and may ask for written confirmation before your place is confirmed.'],
+      ['How decisions are documented', 'Every screening decision is recorded in writing, kept confidential and shared with you. [Record-keeping process to be confirmed by Sacred Vine.]'],
+    ],
+    notSubstitute: 'A traditional practitioner or retreat guide is not a substitute for a qualified medical professional.',
+    sC: 'C. Informed consent',
+    sCIntro: 'Please read each statement and tick to confirm you understand it. You can ask us about any of them before you continue.',
+    consentItems: [
+      ['The nature of the activity', 'Plant dietas and ceremonies are traditional practices involving the drinking of plant preparations, a restricted diet and periods of solitude, guided by traditional practitioners.'],
+      ['Known risks and uncertainties', 'Effects vary from person to person and cannot be predicted. Experiences can be physically and emotionally intense.'],
+      ['Potential medication interactions', 'Some medications and supplements can interact dangerously with the plants. I have listed everything I take.'],
+      ['Possible adverse reactions', 'These may include nausea, vomiting, diarrhoea, raised heart rate or blood pressure, anxiety or distressing experiences.'],
+      ['Alternatives, including not participating', 'I can choose other experiences or not participate at all, and nothing is compulsory.'],
+      ['My right to decline or withdraw consent', 'I can decline any practice or withdraw my consent at any time, without having to give a reason.'],
+      ['Emergency procedures', 'The team has emergency procedures, including access to medical care. [Details of medical cover and nearest hospital to be confirmed by Sacred Vine.]'],
+      ['Confidentiality and information handling', 'My information is kept confidential and used only as described in the privacy notice.'],
+    ],
+    consentPrefix: 'I understand:',
+    truthful: 'The information I have given is true and complete, and I will tell Sacred Vine about any change to my health or medication before my stay.',
+    s4Title: 'Review your <em>enquiry</em>',
+    s4Intro: 'Please check everything below. You can go back to any step to change it.',
+    edit: 'Edit',
+    nextTitle: 'What happens next',
+    nextSteps: [
+      ['Review', 'Our team reads your enquiry and the reviewer assesses your screening. We may contact you with questions.'],
+      ['Booking offer', 'If everything is suitable, you receive a booking offer and agreement by email, with your dates, room and price.'],
+      ['Payment', 'You accept the agreement and pay securely online, by bank transfer or by an agreed instalment plan.'],
+      ['Confirmed', 'You receive your booking confirmation, travel information and preparation guidance.'],
+    ],
+    back: 'Back',
+    next: 'Continue',
+    submit: 'Send my enquiry',
+    sending: 'Sending…',
+    missing: 'Please complete these before you continue:',
+    error: 'Something went wrong sending your enquiry. Please try again, or contact us by email or WhatsApp.',
+    doneTitle: 'Thank <em>you</em>',
+    doneText: 'Your enquiry has reached our team. Keep your reference: we will use it in every message about your booking.',
+    ref: 'Your reference',
+    preview: 'Preview the next steps',
+    home: 'Back to the retreats',
+    summary: { date: 'Dates', pkg: 'Package', type: 'Request', guests: 'Guests', room: 'Accommodation', name: 'Name', email: 'Email', phone: 'Phone', country: 'Country', exp: 'Experience', message: 'Message', screening: 'Screening', consent: 'Consent' },
+    types: { reservation: 'Reservation request', waitlist: 'Waiting list', enquiry: 'Enquiry' },
+    screeningDone: 'Completed (confidential)',
+    consentDone: 'All statements confirmed',
+    otherDatesL: 'Other dates requested',
+  },
+  es: {
+    title: 'Reservar un retiro',
+    desc: 'Consulta fechas y disponibilidad, envía tu consulta y completa tu evaluación confidencial de idoneidad para un retiro en Sacred Vine.',
+    eyebrow: 'El camino de reserva',
+    hero: 'Reserva tu <em>retiro</em>',
+    lede: 'Elige tus fechas, cuéntanos sobre ti y completa una evaluación confidencial. Hoy no se cobra nada: nuestro equipo revisa personalmente cada consulta antes de enviarte una oferta de reserva.',
+    journey: ['Descubre el retiro', 'Explora los paquetes', 'Conoce a los chamanes'],
+    steps: ['Fechas', 'Tus datos', 'Evaluación', 'Revisión'],
+    stepWord: 'Paso',
+    of: 'de',
+    sample: 'Se muestran fechas de ejemplo mientras se prepara el calendario del retiro. [Fechas y disponibilidad reales por añadir por Sacred Vine.]',
+    s1Title: 'Fechas y <em>disponibilidad</em>',
+    experience: 'Tu experiencia',
+    length: 'Duración de la estadía',
+    all: 'Todas',
+    arrive: 'Llegada',
+    depart: 'Salida',
+    nights: 'noches',
+    days: 'días',
+    placesLeft: (n: number) => (n === 1 ? 'Queda 1 lugar' : `Quedan ${n} lugares`),
+    noneLeft: 'Sin lugares',
+    anyPkg: 'Todos los paquetes',
+    someP: 'Paquetes seleccionados',
+    noDates: 'No hay fechas próximas para esta experiencia y duración. Prueba otra duración o consúltanos por otras fechas más abajo.',
+    otherDates: 'Ninguna de estas fechas me conviene. Quiero consultar por otras fechas.',
+    guests: 'Número de huéspedes',
+    guestsHint: `El retiro tiene ${ROOMS.count} habitaciones, cada una para un máximo de ${ROOMS.perRoom} personas.`,
+    room: 'Alojamiento',
+    private: 'Habitación privada',
+    privateD: `Una habitación para ti (y un acompañante). Máximo ${ROOMS.perRoom} personas por habitación.`,
+    shared: 'Habitación compartida',
+    sharedD: 'Comparte habitación con otro huésped. Para una persona.',
+    roomUnavailable: 'No disponible en estas fechas',
+    waitlist: 'Este retiro está completo. Envía tus datos para unirte a la lista de espera y te contactaremos si se libera un lugar.',
+    enquiry: 'Los lugares en estas fechas se ofrecen por consulta. Envía tus datos y nuestro equipo se pondrá en contacto.',
+    s2Title: 'Tus <em>datos</em>',
+    f: {
+      first: 'Nombre', last: 'Apellido', email: 'Correo electrónico', phone: 'Teléfono, con código de país', phoneP: '+51 900 000 000', country: 'País de residencia',
+      pkg: 'Paquete', arrival: 'Llegada preferida', departure: 'Salida preferida', guests: 'Número de huéspedes', accom: 'Alojamiento',
+      exp: 'Experiencia previa (opcional)', expHint: 'Cualquier experiencia previa con dietas de plantas, ceremonias o retiros.', message: 'Mensaje', messageP: 'Preguntas o cualquier cosa que quieras contarnos',
+      consent: 'Autorizo a Sacred Vine a contactarme por correo, teléfono o WhatsApp sobre esta consulta.',
+      privacy: 'He leído el aviso de privacidad y entiendo cómo se usará mi información.',
+    },
+    expOpts: ['Ninguna, sería mi primera vez', 'Algo de experiencia con ceremonias o retiros', 'Ya he completado una dieta de plantas', 'Prefiero conversarlo'],
+    privacyTitle: 'Aviso de privacidad',
+    privacy: [
+      'Tu consulta y tus respuestas de evaluación se usan solo para valorar tu consulta y tu idoneidad, preparar tu estadía y cuidar tu seguridad. Solo las lee el equipo de Sacred Vine y la persona responsable de revisar la evaluación.',
+      'Nunca vendemos ni compartimos tu información con fines comerciales. La información de salud se mantiene confidencial y se elimina cuando ya no es necesaria. Puedes pedir ver, corregir o eliminar tu información en cualquier momento.',
+      '[Aviso de privacidad completo, responsable del tratamiento, plazos de conservación y lugar de almacenamiento por confirmar por Sacred Vine.]',
+    ],
+    s3Title: 'Evaluación de <em>idoneidad</em>',
+    s3Intro: 'Algunas prácticas con plantas no son seguras para todos. Estas preguntas permiten que un revisor cualificado compruebe que la participación es adecuada para ti. Responde de forma completa y sincera; escribe “ninguno” cuando algo no aplique. Tus respuestas son confidenciales.',
+    s3Safety: 'Nunca suspendas ni cambies un medicamento recetado sin tu médico. Algunos medicamentos, incluidos los antidepresivos, interactúan peligrosamente con la ayahuasca.',
+    safetyLink: 'Leer Seguridad y Evaluación',
+    sA: 'A. Información de evaluación',
+    sc: [
+      { n: 'medical_history', l: 'Historial médico relevante', why: 'Algunas condiciones, como problemas cardíacos, presión alta, epilepsia o una cirugía reciente, pueden hacer que las prácticas con plantas no sean seguras.' },
+      { n: 'current_medications', l: 'Medicamentos actuales', why: 'La ayahuasca y algunas plantas maestras interactúan peligrosamente con ciertos medicamentos, incluidos los ISRS y otros antidepresivos. Indica nombre y dosis.' },
+      { n: 'supplements_substances', l: 'Suplementos y otras sustancias', why: 'Los suplementos herbales (como la hierba de San Juan o el 5-HTP), las drogas recreativas y el alcohol pueden interactuar con las plantas o la dieta.' },
+      { n: 'physical_health', l: 'Problemas de salud física relevantes', why: 'Para planificar la movilidad, la alimentación, el calor y las exigencias físicas de la selva y las ceremonias.' },
+      { n: 'mental_health_history', l: 'Historial de salud mental relevante', why: 'Algunos antecedentes de salud mental, personales o familiares (por ejemplo, psicosis o trastorno bipolar), pueden hacer que la participación no sea adecuada.' },
+      { n: 'allergies', l: 'Alergias', why: 'Para que las comidas, las preparaciones de plantas y la protección contra insectos sean seguras para ti.' },
+      { n: 'adverse_reactions', l: 'Reacciones adversas previas', why: 'Cualquier reacción difícil a plantas medicinales, anestésicos o medicamentos ayuda al revisor a valorar el riesgo.' },
+    ],
+    pregnant: 'Embarazo o lactancia',
+    pregnantWhy: 'Las plantas medicinales no se consideran seguras durante el embarazo ni la lactancia.',
+    pregOpts: ['No', 'Sí', 'No aplica'],
+    emergency: 'Contacto de emergencia',
+    emergencyWhy: 'Alguien a quien podamos contactar si necesitas apoyo o en caso de emergencia durante tu estadía.',
+    eName: 'Nombre', eRel: 'Parentesco', ePhone: 'Teléfono, con código de país',
+    other: 'Otra información (opcional)',
+    otherWhy: 'Cualquier otra cosa que nos ayude a valorar tu idoneidad y a cuidarte bien.',
+    sB: 'B. Revisión médica y profesional',
+    review: [
+      ['Quién revisa tu evaluación', '[Nombre, cargo y colegiatura profesional del revisor por confirmar por Sacred Vine.]'],
+      ['Sus cualificaciones y responsabilidades', '[Cualificaciones y responsabilidades profesionales por confirmar por Sacred Vine.]'],
+      ['Cuándo se necesita una valoración adicional', 'Por ejemplo: medicamentos actuales o recientes, problemas cardíacos o de presión, antecedentes de salud mental o una reacción adversa previa. [Criterios completos por confirmar por el revisor.]'],
+      ['Cuándo la participación no es adecuada', 'Por ejemplo: medicamentos que no pueden suspenderse con seguridad, embarazo o lactancia, o antecedentes personales o familiares de psicosis. [Criterios completos por confirmar por el revisor.]'],
+      ['Consejo médico independiente', 'Cuando sea necesario, te pediremos que consultes con tu propio médico y podremos solicitar una confirmación por escrito antes de confirmar tu lugar.'],
+      ['Cómo se documentan las decisiones', 'Cada decisión de evaluación se registra por escrito, se mantiene confidencial y se comparte contigo. [Proceso de registro por confirmar por Sacred Vine.]'],
+    ],
+    notSubstitute: 'Un practicante tradicional o un guía del retiro no sustituye a un profesional médico cualificado.',
+    sC: 'C. Consentimiento informado',
+    sCIntro: 'Lee cada afirmación y márcala para confirmar que la entiendes. Puedes preguntarnos sobre cualquiera de ellas antes de continuar.',
+    consentItems: [
+      ['La naturaleza de la actividad', 'Las dietas de plantas y las ceremonias son prácticas tradicionales que incluyen beber preparaciones de plantas, una alimentación restringida y periodos de soledad, guiadas por practicantes tradicionales.'],
+      ['Riesgos e incertidumbres conocidos', 'Los efectos varían de una persona a otra y no se pueden predecir. Las experiencias pueden ser física y emocionalmente intensas.'],
+      ['Posibles interacciones con medicamentos', 'Algunos medicamentos y suplementos pueden interactuar peligrosamente con las plantas. He indicado todo lo que tomo.'],
+      ['Posibles reacciones adversas', 'Pueden incluir náuseas, vómitos, diarrea, aumento del ritmo cardíaco o de la presión, ansiedad o experiencias angustiantes.'],
+      ['Alternativas, incluida la de no participar', 'Puedo elegir otras experiencias o no participar en absoluto, y nada es obligatorio.'],
+      ['Mi derecho a rechazar o retirar el consentimiento', 'Puedo rechazar cualquier práctica o retirar mi consentimiento en cualquier momento, sin dar explicaciones.'],
+      ['Procedimientos de emergencia', 'El equipo cuenta con procedimientos de emergencia, incluido el acceso a atención médica. [Detalles de cobertura médica y hospital más cercano por confirmar por Sacred Vine.]'],
+      ['Confidencialidad y tratamiento de la información', 'Mi información se mantiene confidencial y se usa solo como se describe en el aviso de privacidad.'],
+    ],
+    consentPrefix: 'Entiendo:',
+    truthful: 'La información que he dado es verdadera y completa, y avisaré a Sacred Vine de cualquier cambio en mi salud o medicación antes de mi estadía.',
+    s4Title: 'Revisa tu <em>consulta</em>',
+    s4Intro: 'Revisa todo lo siguiente. Puedes volver a cualquier paso para cambiarlo.',
+    edit: 'Editar',
+    nextTitle: 'Qué pasa después',
+    nextSteps: [
+      ['Revisión', 'Nuestro equipo lee tu consulta y el revisor valora tu evaluación. Puede que te contactemos con preguntas.'],
+      ['Oferta de reserva', 'Si todo es adecuado, recibes por correo una oferta de reserva y un acuerdo con tus fechas, habitación y precio.'],
+      ['Pago', 'Aceptas el acuerdo y pagas de forma segura en línea, por transferencia bancaria o con un plan de cuotas acordado.'],
+      ['Confirmada', 'Recibes la confirmación de tu reserva, la información de viaje y la guía de preparación.'],
+    ],
+    back: 'Atrás',
+    next: 'Continuar',
+    submit: 'Enviar mi consulta',
+    sending: 'Enviando…',
+    missing: 'Completa lo siguiente antes de continuar:',
+    error: 'Algo salió mal al enviar tu consulta. Inténtalo de nuevo o escríbenos por correo o WhatsApp.',
+    doneTitle: '<em>Gracias</em>',
+    doneText: 'Tu consulta ha llegado a nuestro equipo. Guarda tu referencia: la usaremos en cada mensaje sobre tu reserva.',
+    ref: 'Tu referencia',
+    preview: 'Ver los próximos pasos',
+    home: 'Volver a los retiros',
+    summary: { date: 'Fechas', pkg: 'Paquete', type: 'Solicitud', guests: 'Huéspedes', room: 'Alojamiento', name: 'Nombre', email: 'Correo', phone: 'Teléfono', country: 'País', exp: 'Experiencia', message: 'Mensaje', screening: 'Evaluación', consent: 'Consentimiento' },
+    types: { reservation: 'Solicitud de reserva', waitlist: 'Lista de espera', enquiry: 'Consulta' },
+    screeningDone: 'Completada (confidencial)',
+    consentDone: 'Todas las afirmaciones confirmadas',
+    otherDatesL: 'Consulta por otras fechas',
+  },
+}[lang];
+
+// Strings the script needs
+const i18n = {
+  missing: c.missing, sending: c.sending, error: c.error, types: c.types, summary: c.summary, screeningDone: c.screeningDone, consentDone: c.consentDone,
+  otherDatesL: c.otherDatesL, private: c.private, shared: c.shared, stepWord: c.stepWord, of: c.of, nights: c.nights, edit: c.edit, locale,
+  pkgTitles: Object.fromEntries(PACKAGES.map((p) => [p.slug, p[lang].title])),
+};
+---
+
+<Base lang={lang} title={c.title} description={c.desc} noindex>
+  <section class="relative overflow-hidden pt-36 pb-14 md:pt-44">
+    <div class="absolute inset-0" aria-hidden="true">
+      <img src={photoSrc('tambo-clearing', 1280)} alt="" class="media-grade h-full w-full object-cover opacity-40" />
+      <div class="absolute inset-0 bg-gradient-to-b from-forest-950/60 via-forest-950/80 to-forest-950"></div>
+    </div>
+    <Mist opacity={0.45} />
+    <GoldDust density={0.6} />
+    <div class="container-x relative">
+      <ol class="mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-bone/55" data-hero-fade>
+        {c.journey.map((j, i) => (
+          <li class="eyebrow flex items-center gap-4"><a href={href(lang, i === 0 ? 'the-retreat' : 'retreats')} class="transition hover:text-gold-soft">{j}</a><span aria-hidden="true" class="text-gold">→</span></li>
+        ))}
+        <li class="eyebrow text-gold-soft">{c.title}</li>
+      </ol>
+      <h1 class="rx-shine text-[length:var(--text-headline)] leading-[1.02]" data-split data-split-hero set:html={c.hero} />
+      <p class="mt-6 max-w-2xl leading-relaxed text-bone/75 md:text-lg" data-hero-fade>{c.lede}</p>
+    </div>
+  </section>
+
+  <section class="relative pb-28 md:pb-40">
+    <Sparkles count={14} seed={101} />
+    <div class="container-x relative">
+      <form
+        name="booking-enquiry"
+        method="POST"
+        action={href(lang, 'book')}
+        data-netlify="true"
+        netlify-honeypot="bot-field"
+        data-booking
+        data-i18n={JSON.stringify(i18n)}
+        data-dates={JSON.stringify(dates)}
+        data-rooms={JSON.stringify(ROOMS)}
+        novalidate
+      >
+        <input type="hidden" name="form-name" value="booking-enquiry" />
+        <input type="hidden" name="subject" value="New booking enquiry · Sacred Vine (%{submissionId})" />
+        <input type="hidden" name="language" value={lang} />
+        <input type="hidden" name="reference" data-bk-ref />
+        <input type="hidden" name="booking_type" data-bk-type />
+        <input type="hidden" name="date_id" data-bk-date-id />
+        <input type="hidden" name="duration" data-bk-duration />
+        <p class="hidden"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+
+        <!-- progress -->
+        <div class="sticky top-24 z-20 -mx-2 mb-10 rounded-full px-2 py-2 backdrop-blur-md" data-bk-progress>
+          <ol class="bk-steps">
+            {c.steps.map((s, i) => <li data-bk-step-label={i} data-state={i === 0 ? 'current' : ''}><span class="index-num" data-pagefind-ignore>0{i + 1}</span>{s}</li>)}
+          </ol>
+        </div>
+
+        <div class="hidden" data-bk-alert role="alert" tabindex="-1"></div>
+
+        <!-- ============ 1. Dates & availability ============ -->
+        <fieldset class="bk-panel grid gap-10" data-bk-step="0">
+          <legend class="sr-only">{c.steps[0]}</legend>
+          <h2 class="font-display text-[length:var(--text-title)] leading-tight" set:html={c.s1Title} />
+          <p class="rounded-2xl border border-violet/40 bg-violet/10 p-4 text-sm leading-relaxed text-bone/80">{c.sample}</p>
+
+          <div class="grid gap-8 md:grid-cols-2">
+            <div class="field">
+              <label for="bk-pkg">{c.experience} *</label>
+              <select id="bk-pkg" class="input" name="package" required data-bk-pkg>
+                {PACKAGES.map((p) => <option value={p.slug}>{p[lang].title}</option>)}
+              </select>
+            </div>
+            <div class="field">
+              <span class="mb-3 block text-[0.68rem] font-medium tracking-[0.26em] uppercase opacity-70">{c.length}</span>
+              <div class="flex flex-wrap gap-2" role="radiogroup" aria-label={c.length}>
+                <label class="chip"><input type="radio" name="length_filter" value="all" checked data-bk-len />{c.all}</label>
+                {LENGTHS.map((l) => <label class="chip"><input type="radio" name="length_filter" value={l.id} data-bk-len />{lengthLabel(l.id, lang)}</label>)}
+              </div>
+            </div>
+          </div>
+
+          <div role="radiogroup" aria-label={c.s1Title.replace(/<[^>]+>/g, '')} class="grid gap-4 md:grid-cols-2 xl:grid-cols-3" data-bk-dates>
+            {dates.map((d) => (
+              <label class="date-card" data-bk-date={d.id} data-len={d.length} data-pkgs={d.packages === 'any' ? 'any' : d.packages.join(' ')}>
+                <input type="radio" name="retreat_date" value={`${d.arrival} → ${d.departure} (${d.id})`} data-id={d.id} disabled={d.status === 'unavailable'} />
+                <span class="flex items-center justify-between gap-3">
+                  <span class:list={['status', `status--${d.status}`]}>{STATUS_LABEL[lang][d.status]}</span>
+                  <span class="eyebrow text-bone/50">{lengthLabel(d.length, lang)}</span>
+                </span>
+                <span class="grid grid-cols-2 gap-3">
+                  <span><span class="eyebrow block text-bone/45">{c.arrive}</span><span class="mt-1 block font-display text-lg leading-snug">{d.arrivalL}</span></span>
+                  <span><span class="eyebrow block text-bone/45">{c.depart}</span><span class="mt-1 block font-display text-lg leading-snug">{d.departureL}</span></span>
+                </span>
+                <span class="flex items-center justify-between gap-3 text-sm text-bone/65">
+                  <span>{d.days} {c.days} · {d.nights} {c.nights}</span>
+                  <span class="flex items-center gap-2">
+                    <span class="places" aria-hidden="true">{Array.from({ length: capacity }, (_, k) => <i class:list={[k < d.placesLeft && 'on']}></i>)}</span>
+                    <span>{d.placesLeft ? c.placesLeft(d.placesLeft) : c.noneLeft}</span>
+                  </span>
+                </span>
+                <span class="text-xs text-bone/45">{d.packages === 'any' ? c.anyPkg : `${c.someP}: ${d.packages.map((s) => PACKAGES.find((p) => p.slug === s)![lang].short).join(', ')}`}</span>
+              </label>
+            ))}
+          </div>
+          <p class="hidden rounded-2xl border border-bone/15 p-5 text-bone/70" data-bk-nodates>{c.noDates}</p>
+          <label class="choice"><input type="checkbox" name="other_dates" value="yes" data-bk-other />{c.otherDates}</label>
+
+          <p class="hidden rounded-2xl border border-ruby-light/40 bg-ruby-light/10 p-5 text-sm leading-relaxed" data-bk-note="full">{c.waitlist}</p>
+          <p class="hidden rounded-2xl border border-violet/40 bg-violet/10 p-5 text-sm leading-relaxed" data-bk-note="enquiry">{c.enquiry}</p>
+
+          <div class="grid gap-8 md:grid-cols-2">
+            <div class="field">
+              <label for="bk-guests">{c.guests} *</label>
+              <select id="bk-guests" class="input" name="guests" required data-bk-guests>
+                {Array.from({ length: capacity }, (_, k) => <option value={k + 1}>{k + 1}</option>)}
+              </select>
+              <p class="mt-3 text-sm leading-relaxed text-bone/55">{c.guestsHint}</p>
+            </div>
+            <div class="field">
+              <span class="mb-3 block text-[0.68rem] font-medium tracking-[0.26em] uppercase opacity-70">{c.room} *</span>
+              <div class="grid gap-3" role="radiogroup" aria-label={c.room}>
+                <label class="choice" data-bk-room="private"><input type="radio" name="accommodation" value="Private room" required /><span><span class="block">{c.private}</span><span class="block text-sm text-bone/55">{c.privateD}</span><span class="hidden text-sm text-ruby-light" data-bk-room-na>{c.roomUnavailable}</span></span></label>
+                <label class="choice" data-bk-room="shared"><input type="radio" name="accommodation" value="Shared room" /><span><span class="block">{c.shared}</span><span class="block text-sm text-bone/55">{c.sharedD}</span><span class="hidden text-sm text-ruby-light" data-bk-room-na>{c.roomUnavailable}</span></span></label>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- ============ 2. Your details ============ -->
+        <fieldset class="bk-panel grid gap-9" data-bk-step="1" hidden>
+          <legend class="sr-only">{c.steps[1]}</legend>
+          <h2 class="font-display text-[length:var(--text-title)] leading-tight" set:html={c.s2Title} />
+          <div class="grid gap-9 sm:grid-cols-2">
+            <div class="field"><label for="bk-first">{c.f.first} *</label><input id="bk-first" class="input" name="first_name" required autocomplete="given-name" /></div>
+            <div class="field"><label for="bk-last">{c.f.last} *</label><input id="bk-last" class="input" name="last_name" required autocomplete="family-name" /></div>
+            <div class="field"><label for="bk-email">{c.f.email} *</label><input id="bk-email" class="input" type="email" name="email" required autocomplete="email" /></div>
+            <div class="field"><label for="bk-phone">{c.f.phone} *</label><input id="bk-phone" class="input" type="tel" name="phone" required autocomplete="tel" placeholder={c.f.phoneP} pattern="^\+[0-9][0-9 ()\-]{6,}$" /></div>
+            <div class="field"><label for="bk-country">{c.f.country} *</label><input id="bk-country" class="input" name="country" required autocomplete="country-name" /></div>
+            <div class="field">
+              <label for="bk-pkg2">{c.f.pkg} *</label>
+              <input id="bk-pkg2" class="input" readonly tabindex="-1" data-bk-pkg-mirror />
+            </div>
+            <div class="field"><label for="bk-arr">{c.f.arrival} *</label><input id="bk-arr" class="input" type="date" name="preferred_arrival" required data-bk-arrival /></div>
+            <div class="field"><label for="bk-dep">{c.f.departure} *</label><input id="bk-dep" class="input" type="date" name="preferred_departure" required data-bk-departure /></div>
+            <div class="field"><label for="bk-g2">{c.f.guests} *</label><input id="bk-g2" class="input" readonly tabindex="-1" data-bk-guests-mirror /></div>
+            <div class="field"><label for="bk-acc2">{c.f.accom} *</label><input id="bk-acc2" class="input" readonly tabindex="-1" data-bk-room-mirror /></div>
+          </div>
+          <div class="field">
+            <label for="bk-exp">{c.f.exp}</label>
+            <select id="bk-exp" class="input" name="previous_experience">
+              <option value="">—</option>
+              {c.expOpts.map((o) => <option value={o}>{o}</option>)}
+            </select>
+            <p class="why">{c.f.expHint}</p>
+          </div>
+          <div class="field"><label for="bk-msg">{c.f.message}</label><textarea id="bk-msg" class="input" name="message" rows="4" placeholder={c.f.messageP}></textarea></div>
+
+          <details class="glass-card !p-6">
+            <summary class="cursor-pointer font-display text-2xl">{c.privacyTitle}</summary>
+            <div class="mt-5 grid gap-3 text-sm leading-relaxed text-bone/70">{c.privacy.map((p) => <p>{p}</p>)}</div>
+          </details>
+          <div class="grid gap-3">
+            <label class="choice"><input type="checkbox" name="contact_consent" value="yes" required />{c.f.consent}</label>
+            <label class="choice"><input type="checkbox" name="privacy_acknowledged" value="yes" required />{c.f.privacy}</label>
+          </div>
+        </fieldset>
+
+        <!-- ============ 3. Screening ============ -->
+        <fieldset class="bk-panel grid gap-10" data-bk-step="2" hidden>
+          <legend class="sr-only">{c.steps[2]}</legend>
+          <h2 class="font-display text-[length:var(--text-title)] leading-tight" set:html={c.s3Title} />
+          <p class="max-w-3xl leading-relaxed text-bone/75">{c.s3Intro}</p>
+          <p class="rounded-2xl border border-ruby-light/45 bg-ruby-light/10 p-5 text-sm leading-relaxed text-bone/85">
+            {c.s3Safety} <a href={href(lang, 'safety')} target="_blank" class="text-gold-soft underline underline-offset-4">{c.safetyLink}</a>
+          </p>
+
+          <h3 class="font-display text-3xl text-gold-soft">{c.sA}</h3>
+          <div class="grid gap-9 md:grid-cols-2">
+            {c.sc.map((q) => (
+              <div class="field">
+                <label for={`bk-${q.n}`}>{q.l} *</label>
+                <textarea id={`bk-${q.n}`} class="input" name={q.n} rows="3" required></textarea>
+                <p class="why">{q.why}</p>
+              </div>
+            ))}
+            <div class="field">
+              <span class="mb-3 block text-[0.68rem] font-medium tracking-[0.26em] uppercase opacity-70">{c.pregnant} *</span>
+              <div class="flex flex-wrap gap-2" role="radiogroup" aria-label={c.pregnant}>
+                {c.pregOpts.map((o, i) => <label class="choice !py-2"><input type="radio" name="pregnant_or_breastfeeding" value={['No', 'Yes', 'Not applicable'][i]} required={i === 0} />{o}</label>)}
+              </div>
+              <p class="why">{c.pregnantWhy}</p>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h4 class="font-display text-2xl">{c.emergency} *</h4>
+            <p class="why">{c.emergencyWhy}</p>
+            <div class="mt-6 grid gap-8 md:grid-cols-3">
+              <div class="field"><label for="bk-en">{c.eName} *</label><input id="bk-en" class="input" name="emergency_contact_name" required /></div>
+              <div class="field"><label for="bk-er">{c.eRel} *</label><input id="bk-er" class="input" name="emergency_contact_relationship" required /></div>
+              <div class="field"><label for="bk-ep">{c.ePhone} *</label><input id="bk-ep" class="input" type="tel" name="emergency_contact_phone" required pattern="^\+[0-9][0-9 ()\-]{6,}$" /></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="bk-other">{c.other}</label>
+            <textarea id="bk-other" class="input" name="other_information" rows="3"></textarea>
+            <p class="why">{c.otherWhy}</p>
+          </div>
+
+          <div class="glass-card">
+            <h3 class="font-display text-3xl text-gold-soft">{c.sB}</h3>
+            <dl class="mt-6">
+              {c.review.map(([k, v]) => <div class="review-row"><dt>{k}</dt><dd class="text-bone/80">{v}</dd></div>)}
+            </dl>
+            <p class="mt-6 rounded-xl border border-gold/40 bg-gold/10 p-4 text-sm leading-relaxed text-bone/90">{c.notSubstitute}</p>
+          </div>
+
+          <div class="grid gap-4">
+            <h3 class="font-display text-3xl text-gold-soft">{c.sC}</h3>
+            <p class="text-bone/70">{c.sCIntro}</p>
+            {c.consentItems.map(([t, d], i) => (
+              <label class="choice">
+                <input type="checkbox" name={`consent_${i + 1}`} value={t} required />
+                <span><span class="block font-medium">{c.consentPrefix} {t}</span><span class="mt-1 block text-sm text-bone/65">{d}</span></span>
+              </label>
+            ))}
+            <label class="choice"><input type="checkbox" name="consent_truthful" value="yes" required />{c.truthful}</label>
+          </div>
+        </fieldset>
+
+        <!-- ============ 4. Review ============ -->
+        <fieldset class="bk-panel grid gap-10" data-bk-step="3" hidden>
+          <legend class="sr-only">{c.steps[3]}</legend>
+          <h2 class="font-display text-[length:var(--text-title)] leading-tight" set:html={c.s4Title} />
+          <p class="text-bone/70">{c.s4Intro}</p>
+          <div class="grid gap-8 lg:grid-cols-12">
+            <dl class="glass-card lg:col-span-7" data-bk-review></dl>
+            <div class="lg:col-span-5">
+              <h3 class="font-display text-3xl">{c.nextTitle}</h3>
+              <ol class="itin mt-6">
+                {c.nextSteps.map(([t, d]) => <li><div class="py-3"><p class="font-display text-xl">{t}</p><p class="mt-1 text-sm leading-relaxed text-bone/65">{d}</p></div></li>)}
+              </ol>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="mt-12 flex items-center justify-between gap-4 border-t border-bone/10 pt-8" data-bk-nav>
+          <button type="button" class="btn btn-ghost invisible" data-bk-prev><span>← {c.back}</span></button>
+          <button type="button" class="btn btn-gold" data-bk-next><span>{c.next} →</span></button>
+          <button type="submit" class="btn btn-gold hidden" data-bk-submit><span>{c.submit}</span></button>
+        </div>
+
+        <!-- ============ Sent ============ -->
+        <div class="bk-panel hidden py-10 text-center" data-bk-done tabindex="-1">
+          <p class="rx-shine font-display text-[length:var(--text-headline)]" set:html={c.doneTitle} />
+          <p class="mx-auto mt-6 max-w-lg leading-relaxed text-bone/75">{c.doneText}</p>
+          <p class="eyebrow mt-10 text-bone/50">{c.ref}</p>
+          <p class="ticket__ref mt-2" data-bk-done-ref></p>
+          <ol class="mx-auto mt-12 grid max-w-4xl gap-4 text-left md:grid-cols-4">
+            {c.nextSteps.map(([t, d], i) => (
+              <li class="glass-card !p-5"><p class="index-num text-gold">0{i + 1}</p><p class="mt-3 font-display text-xl">{t}</p><p class="mt-2 text-sm leading-relaxed text-bone/65">{d}</p></li>
+            ))}
+          </ol>
+          <div class="mt-12 flex flex-wrap justify-center gap-3">
+            <a href={href(lang, 'book/offer') + '?preview=1'} class="btn btn-ghost"><span>{c.preview} →</span></a>
+            <a href={href(lang, 'retreats')} class="btn btn-gold"><span>{c.home}</span></a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../../scripts/book';
+</script>

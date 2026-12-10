@@ -1,0 +1,147 @@
+---
+/**
+ * Payment. Card payments go through Stripe Checkout (netlify/functions/checkout.mts): the guest
+ * types their card on Stripe's secure page, so this site never sees or stores card numbers.
+ * Bank transfer and agreed instalment plans are arranged with the team.
+ */
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/retreats.css';
+import Mist from '../../../components/Mist.astro';
+import GoldDust from '../../../components/GoldDust.astro';
+import BookingData from '../../../components/BookingData.astro';
+import BookingTicket from '../../../components/BookingTicket.astro';
+import { href, langPaths } from '../../../i18n/ui';
+import { SITE, type Lang } from '../../../config';
+import { photoSrc } from '../../../lib/media';
+import { BANK } from '../../../data/retreats';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const c = {
+  en: {
+    title: 'Payment',
+    eyebrow: 'Secure payment',
+    hero: 'Confirm your <em>place</em>',
+    lede: 'Choose how you would like to pay. Your booking is confirmed as soon as your payment is received.',
+    preview: 'Preview: online payment opens from the link in your booking offer email, once our team has approved your booking.',
+    invalid: 'We could not find an approved booking offer here. Please open the link in your offer email.',
+    summary: 'Your booking',
+    method: 'Payment method',
+    card: 'Credit or debit card',
+    cardD: 'Visa, Mastercard, American Express, Apple Pay and Google Pay, on Stripe’s secure checkout.',
+    bank: 'Bank transfer',
+    bankD: 'Pay directly into our bank account. Your place is held while the transfer arrives.',
+    inst: 'Approved instalment plan',
+    instD: 'Pay in parts, by prior agreement with our team.',
+    payCard: 'Pay securely with Stripe',
+    redirect: 'Opening secure checkout…',
+    secure: 'Payments are processed by Stripe, a PCI DSS Level 1 certified payment provider. You enter your card details on Stripe’s own secure page: Sacred Vine never sees or stores your card number.',
+    notReady: 'Online card payment is being set up. Please choose bank transfer, or contact us and we will help you pay.',
+    priceNotSet: 'The price for this booking has not been confirmed yet. Please contact us.',
+    failed: 'We could not open the secure checkout. Please try again in a moment, or contact us.',
+    bankTitle: 'Bank details',
+    bankRows: [['Account name', BANK.accountName], ['Bank', BANK.bank], ['IBAN / account', BANK.iban], ['SWIFT / BIC', BANK.swift]],
+    bankRef: 'Payment reference',
+    bankNote: `Please use your booking reference as the payment reference, and email your transfer receipt to ${SITE.email}. Any bank charges are paid by the sender.`,
+    bankGo: 'I will pay by bank transfer',
+    instText: 'Instalment plans are agreed with our team before payment. If your offer includes a plan, we will send a separate secure link for each instalment. To ask about paying in instalments, contact us.',
+    instGo: 'Ask about instalments',
+    stages: ['Enquiry', 'Review', 'Offer', 'Payment', 'Confirmed'],
+  },
+  es: {
+    title: 'Pago',
+    eyebrow: 'Pago seguro',
+    hero: 'Confirma tu <em>lugar</em>',
+    lede: 'Elige cómo quieres pagar. Tu reserva se confirma en cuanto recibimos tu pago.',
+    preview: 'Vista previa: el pago en línea se abre desde el enlace de tu correo de oferta, una vez que nuestro equipo apruebe tu reserva.',
+    invalid: 'No encontramos una oferta de reserva aprobada aquí. Abre el enlace de tu correo de oferta.',
+    summary: 'Tu reserva',
+    method: 'Método de pago',
+    card: 'Tarjeta de crédito o débito',
+    cardD: 'Visa, Mastercard, American Express, Apple Pay y Google Pay, en el pago seguro de Stripe.',
+    bank: 'Transferencia bancaria',
+    bankD: 'Paga directamente en nuestra cuenta bancaria. Tu lugar queda reservado mientras llega la transferencia.',
+    inst: 'Plan de cuotas aprobado',
+    instD: 'Paga por partes, con acuerdo previo con nuestro equipo.',
+    payCard: 'Pagar de forma segura con Stripe',
+    redirect: 'Abriendo el pago seguro…',
+    secure: 'Los pagos los procesa Stripe, un proveedor de pagos certificado PCI DSS Nivel 1. Introduces los datos de tu tarjeta en la página segura de Stripe: Sacred Vine nunca ve ni guarda el número de tu tarjeta.',
+    notReady: 'El pago con tarjeta en línea se está configurando. Elige transferencia bancaria o contáctanos y te ayudaremos a pagar.',
+    priceNotSet: 'El precio de esta reserva aún no está confirmado. Contáctanos.',
+    failed: 'No pudimos abrir el pago seguro. Inténtalo de nuevo en un momento o contáctanos.',
+    bankTitle: 'Datos bancarios',
+    bankRows: [['Titular', BANK.accountName], ['Banco', BANK.bank], ['IBAN / cuenta', BANK.iban], ['SWIFT / BIC', BANK.swift]],
+    bankRef: 'Referencia del pago',
+    bankNote: `Usa tu referencia de reserva como referencia del pago y envía el comprobante a ${SITE.email}. Las comisiones bancarias corren por cuenta de quien envía.`,
+    bankGo: 'Pagaré por transferencia',
+    instText: 'Los planes de cuotas se acuerdan con nuestro equipo antes del pago. Si tu oferta incluye un plan, te enviaremos un enlace seguro para cada cuota. Para consultar por el pago en cuotas, contáctanos.',
+    instGo: 'Consultar por cuotas',
+    stages: ['Consulta', 'Revisión', 'Oferta', 'Pago', 'Confirmada'],
+  },
+}[lang];
+---
+<Base lang={lang} title={c.title} description={c.lede} noindex>
+  <BookingData lang={lang} page="payment" />
+  <section class="relative overflow-hidden pt-36 pb-12 md:pt-44">
+    <div class="absolute inset-0" aria-hidden="true">
+      <img src={photoSrc('tambo-cabin', 1280)} alt="" class="media-grade h-full w-full object-cover opacity-35" />
+      <div class="absolute inset-0 bg-gradient-to-b from-forest-950/50 via-forest-950/85 to-forest-950"></div>
+    </div>
+    <Mist opacity={0.4} />
+    <GoldDust density={0.5} />
+    <div class="container-x relative">
+      <ol class="bk-steps mb-10">{c.stages.map((s, i) => <li data-state={i < 3 ? 'done' : i === 3 ? 'current' : ''}>{s}</li>)}</ol>
+      <p class="eyebrow text-gold-soft" data-hero-fade>{c.eyebrow}</p>
+      <h1 class="rx-shine mt-4 text-[length:var(--text-headline)] leading-[1.02]" data-split data-split-hero set:html={c.hero} />
+      <p class="mt-6 max-w-2xl leading-relaxed text-bone/75 md:text-lg" data-hero-fade>{c.lede}</p>
+    </div>
+  </section>
+
+  <section class="relative pb-28 md:pb-40">
+    <div class="container-x">
+      <p class="mb-8 hidden rounded-2xl border border-violet/40 bg-violet/10 p-5 text-sm leading-relaxed" data-show="preview">{c.preview}</p>
+      <div class="mb-8 hidden bk-alert" data-show="invalid">{c.invalid}</div>
+      <div class="grid gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-5 lg:order-2">
+          <div class="lg:sticky lg:top-28" data-reveal>
+            <BookingTicket lang={lang} title={c.summary} rows={['ref', 'name', 'pkg', 'arrival', 'departure', 'room', 'guests', 'price']} />
+          </div>
+        </div>
+        <div class="grid content-start gap-6 lg:col-span-7" data-pay>
+          <h2 class="font-display text-[length:var(--text-title)] leading-tight">{c.method}</h2>
+          <div class="grid gap-4" role="radiogroup" aria-label={c.method}>
+            <label class="pay-opt"><input type="radio" name="method" value="card" checked /><span class="font-display text-2xl">{c.card}</span><span class="text-sm text-bone/65">{c.cardD}</span>
+              <span class="mt-1 flex gap-2 text-bone/60" aria-hidden="true">
+                {['VISA', 'MC', 'AMEX', 'Apple Pay', 'G Pay'].map((b) => <span class="rounded-md border border-bone/20 px-2 py-1 text-[0.6rem] font-semibold tracking-[0.12em]">{b}</span>)}
+              </span>
+            </label>
+            <label class="pay-opt"><input type="radio" name="method" value="bank" /><span class="font-display text-2xl">{c.bank}</span><span class="text-sm text-bone/65">{c.bankD}</span></label>
+            <label class="pay-opt"><input type="radio" name="method" value="instalments" /><span class="font-display text-2xl">{c.inst}</span><span class="text-sm text-bone/65">{c.instD}</span></label>
+          </div>
+
+          <div class="glass-card bk-panel" data-method="card">
+            <p class="secure-note"><svg class="mt-0.5 shrink-0 text-gold-soft" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>{c.secure}</p>
+            <div class="mt-6 hidden bk-alert" data-pay-msg role="alert" data-not-ready={c.notReady} data-price-not-set={c.priceNotSet} data-failed={c.failed}></div>
+            <button type="button" class="btn btn-gold mt-6 w-full justify-center" data-pay-card data-redirect={c.redirect}><span>{c.payCard} →</span></button>
+          </div>
+          <div class="glass-card bk-panel" data-method="bank" hidden>
+            <h3 class="font-display text-2xl">{c.bankTitle}</h3>
+            <dl class="mt-4">
+              {c.bankRows.map(([k, v]) => <div class="review-row"><dt>{k}</dt><dd>{v}</dd></div>)}
+              <div class="review-row"><dt>{c.bankRef}</dt><dd class="font-display text-xl text-gold-soft" data-f="ref">—</dd></div>
+            </dl>
+            <p class="mt-5 text-sm leading-relaxed text-bone/65">{c.bankNote}</p>
+            <a class="btn btn-gold mt-6 w-full justify-center" data-pay-bank href={href(lang, 'book/confirmed')}><span>{c.bankGo} →</span></a>
+          </div>
+          <div class="glass-card bk-panel" data-method="instalments" hidden>
+            <p class="leading-relaxed text-bone/75">{c.instText}</p>
+            <a class="btn btn-ghost mt-6" href={href(lang, 'contact')}><span>{c.instGo} →</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  import '../../../scripts/booking-pages';
+</script>

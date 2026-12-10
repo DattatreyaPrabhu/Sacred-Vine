@@ -1,0 +1,161 @@
+---
+/**
+ * Retreats & Experiences: every package as a floating 3D card (portal into its page),
+ * the two practical cards (What's included, Fun stuff to bring), the travel globe, and the
+ * closing invitation. Reached from the featured card in the home hub (warp portal).
+ */
+import Base from '../../layouts/Base.astro';
+import '../../styles/retreats.css';
+import SectionHead from '../../components/SectionHead.astro';
+import Mist from '../../components/Mist.astro';
+import Sparkles from '../../components/Sparkles.astro';
+import SunRays from '../../components/SunRays.astro';
+import GoldDust from '../../components/GoldDust.astro';
+import TravelGlobe from '../../components/TravelGlobe.astro';
+import { href, langPaths, t } from '../../i18n/ui';
+import type { Lang } from '../../config';
+import { photoSrc, photoSrcset } from '../../lib/media';
+import { CLOSING, INFO_CARDS, PACKAGES } from '../../data/retreats';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+
+const c = {
+  en: {
+    title: 'Retreats & Experiences',
+    desc: 'Amazonian plant dietas and retreat experiences in the Peruvian Amazon: Ayahuasca, Ayahuma, Bobinsana and Chiric Sanango dietas, Shipibo-Konibo plant wisdom, group retreats and guided rainforest journeys.',
+    eyebrow: 'Retreats & Experiences',
+    hero: 'Amazonian plant dietas <em>&amp;</em> retreat experiences',
+    lede: 'Discover the living traditions of the Amazon rainforest through a collection of plant dieta experiences, traditional wisdom, cultural learning and guided journeys into the natural world.',
+    intro: 'Our packages are designed to introduce guests to the remarkable relationship between Amazonian plants, traditional knowledge, the rainforest and the cultures that have cared for these traditions across generations.',
+    gridEyebrow: 'The packages',
+    gridTitle: 'Choose your <em>path</em>',
+    discover: 'Discover',
+    infoEyebrow: 'Before you travel',
+    infoTitle: 'Good to <em>know</em>',
+    book: 'Book a retreat',
+    ask: 'Ask us a question',
+    scroll: 'Scroll',
+  },
+  es: {
+    title: 'Retiros y Experiencias',
+    desc: 'Dietas de plantas amazónicas y experiencias de retiro en la Amazonía peruana: dietas de Ayahuasca, Ayahuma, Bobinsana y Chiric Sanango, sabiduría shipibo-konibo, retiros en grupo y viajes guiados por la selva.',
+    eyebrow: 'Retiros y Experiencias',
+    hero: 'Dietas de plantas amazónicas <em>y</em> experiencias de retiro',
+    lede: 'Descubre las tradiciones vivas de la selva amazónica a través de una colección de dietas de plantas, sabiduría tradicional, aprendizaje cultural y viajes guiados al mundo natural.',
+    intro: 'Nuestros paquetes están pensados para acercar a los huéspedes a la extraordinaria relación entre las plantas amazónicas, el conocimiento tradicional, la selva y las culturas que han cuidado estas tradiciones durante generaciones.',
+    gridEyebrow: 'Los paquetes',
+    gridTitle: 'Elige tu <em>camino</em>',
+    discover: 'Descubrir',
+    infoEyebrow: 'Antes de viajar',
+    infoTitle: 'Bueno <em>saber</em>',
+    book: 'Reservar un retiro',
+    ask: 'Haznos una pregunta',
+    scroll: 'Desliza',
+  },
+}[lang];
+---
+
+<Base lang={lang} title={c.title} description={c.desc}>
+  <!-- Hero: the same image the hub's warp portal opened onto -->
+  <section class="rx-hero">
+    <div class="rx-hero__media" data-hero-media>
+      <img src={photoSrc('tambo-clearing', 2000)} srcset={photoSrcset('tambo-clearing')} sizes="100vw" alt="" class="media-grade" style="object-position:50% 45%" fetchpriority="high" />
+    </div>
+    <div class="rx-hero__shade"></div>
+    <Mist opacity={0.65} />
+    <SunRays x="76%" y="-14%" />
+    <GoldDust />
+    <Sparkles count={24} seed={61} />
+    <div class="container-x relative w-full pt-40 pb-20 md:pb-28">
+      <div class="mb-8 flex items-center gap-4 text-bone/80" data-hero-fade data-pagefind-ignore>
+        <span class="index-num text-gold">✦</span>
+        <span class="h-px w-12 bg-gradient-to-r from-gold to-transparent"></span>
+        <span class="eyebrow">{c.eyebrow}</span>
+      </div>
+      <h1 class="rx-shine text-[length:var(--text-headline)] leading-[1.02] text-balance uppercase tracking-[0.02em]" data-split data-split-hero set:html={c.hero} />
+      <p class="mt-8 max-w-2xl text-base leading-relaxed text-bone/80 md:text-lg" data-hero-fade>{c.lede}</p>
+    </div>
+  </section>
+
+  <!-- Intro -->
+  <section class="relative overflow-hidden py-24 md:py-36">
+    <Sparkles count={18} seed={62} />
+    <div class="container-x grid items-center gap-12 lg:grid-cols-12">
+      <p class="font-display text-[clamp(1.6rem,3vw,2.6rem)] leading-[1.25] text-balance text-bone/90 lg:col-span-8" data-reveal>{c.intro}</p>
+      <div class="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end" data-reveal style="--d:.15s">
+        <a href={href(lang, 'book')} class="btn btn-gold" data-magnetic><span>{c.book}</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Packages -->
+  <section class="relative overflow-hidden pb-28 md:pb-40">
+    <div class="absolute inset-[-10%_0]" data-parallax="0.2" aria-hidden="true">
+      <img src={photoSrc('pavilion-cabin', 1280)} alt="" loading="lazy" class="media-grade h-full w-full object-cover opacity-25" />
+    </div>
+    <div class="absolute inset-0 bg-gradient-to-b from-forest-950 via-forest-950/80 to-forest-950" aria-hidden="true"></div>
+    <Mist position="mid" opacity={0.35} />
+    <div class="container-x relative">
+      <SectionHead index={String(PACKAGES.length).padStart(2, '0')} eyebrow={c.gridEyebrow} title={c.gridTitle} class="max-w-3xl" />
+      <ul class="pkg-grid mt-16 md:mt-24">
+        {PACKAGES.map((p, i) => (
+          <li data-reveal style={`--d:${(i % 3) * 0.1}s`}>
+            <a href={href(lang, `retreats/${p.slug}`)} class="pkg-card" data-tilt data-portal data-portal-slot data-cursor={c.discover}>
+              <span class="pkg-card__frame" data-portal-frame>
+                <img src={p.img} alt="" loading="lazy" decoding="async" class="media-grade" style={`object-position:${p.pos}`} />
+              </span>
+              <span class="tilt-glare" aria-hidden="true"></span>
+              <span class="pkg-card__body">
+                <span class="index-num text-gold" data-pagefind-ignore>{String(i + 1).padStart(2, '0')}</span>
+                <span class="pkg-card__title font-display">{p[lang].short}</span>
+                <span class="pkg-card__tag">{p[lang].tagline}</span>
+                <span class="pkg-card__go eyebrow">{c.discover} <span aria-hidden="true">→</span></span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- What's included / Fun stuff to bring -->
+  <section class="relative pb-28 md:pb-40">
+    <div class="container-x">
+      <SectionHead eyebrow={c.infoEyebrow} title={c.infoTitle} />
+      <ul class="mt-14 grid gap-6 md:grid-cols-2">
+        {INFO_CARDS.map((card, i) => (
+          <li data-reveal style={`--d:${i * 0.12}s`}>
+            <a href={href(lang, `retreats/${card.slug}`)} class="pkg-card pkg-card--wide" data-tilt="0.6" data-portal data-portal-slot data-cursor={c.discover}>
+              <span class="pkg-card__frame" data-portal-frame>
+                <img src={card.img} alt="" loading="lazy" decoding="async" class="media-grade" style={`object-position:${card.pos}`} />
+              </span>
+              <span class="tilt-glare" aria-hidden="true"></span>
+              <span class="pkg-card__body">
+                <span class="pkg-card__title font-display">{card[lang].title}</span>
+                <span class="pkg-card__tag">{card[lang].card}</span>
+                <span class="pkg-card__go eyebrow">{c.discover} <span aria-hidden="true">→</span></span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <TravelGlobe lang={lang} />
+
+  <!-- Closing invitation -->
+  <section class="relative overflow-hidden py-28 text-center md:py-44">
+    <SunRays x="50%" y="-30%" intensity={0.7} />
+    <GoldDust density={0.7} />
+    <div class="container-x relative">
+      <p class="rx-shine mx-auto max-w-4xl font-display text-[length:var(--text-headline)] leading-[1.08] text-balance" data-split set:html={CLOSING[lang].replace(/(Amazon|Amazonía)/, '<em>$1</em>')} />
+      <div class="mt-12 flex flex-wrap justify-center gap-3" data-reveal>
+        <a href={href(lang, 'book')} class="btn btn-gold" data-magnetic><span>{c.book}</span></a>
+        <a href={href(lang, 'contact')} class="btn btn-ghost" data-magnetic><span>{c.ask}</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -17,6 +17,8 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
+      // booking steps and the team's offer page stay out of search engines
+      filter: (page) => !/\/book(\/|$)/.test(new URL(page).pathname),
       i18n: { defaultLocale: 'en', locales: { en: 'en', es: 'es' } },
     }),
   ],

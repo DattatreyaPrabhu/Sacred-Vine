@@ -8,19 +8,31 @@
   --u: min(1vw, 1.6svh); /* room unit: keeps panels in proportion on wide or short screens */
   position: relative;
   isolation: isolate;
-  min-height: max(100svh, 760px);
   overflow: hidden;
   background: var(--color-midnight);
   color: var(--color-bone);
 }
 
-/* ---------- The room ---------- */
+/* ---------- The sky (whole hub) and the room (the destinations field) ---------- */
+.hub-sky,
 .hub-room {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   transition: opacity 1.2s var(--ease-cinema), transform 1.4s var(--ease-cinema), filter 1.2s;
+}
+.hub-sky { overflow: hidden; }
+.hub-field {
+  position: relative;
+  isolation: isolate;
+}
+.hub-field__head {
+  position: relative;
+  z-index: 2;
+  padding-top: 3rem;
+  text-align: center;
+  color: rgba(251, 244, 230, 0.55);
 }
 .hub-nebula {
   position: absolute;
@@ -203,11 +215,12 @@
    Desktop: the constellation
    ========================================================================== */
 @media (min-width: 900px) {
-  .hub { min-height: max(100svh, 700px); }
-  .hub-head {
+  .hub-head { padding-top: clamp(6.5rem, 12svh, 8rem); }
+  .hub-field { height: max(96svh, 680px); }
+  .hub-field__head {
     position: absolute;
     inset: 0 0 auto;
-    padding-top: clamp(6.5rem, 12svh, 8rem);
+    padding-top: 1.5rem;
   }
   .hub-panels {
     position: absolute;
@@ -242,8 +255,11 @@
 }
 
 /* Leaving through a portal: everything else dissolves */
-.is-portaling .hub-room { opacity: 0; transform: scale(1.18); filter: blur(8px); }
+.is-portaling .hub-room,
+.is-portaling .hub-sky { opacity: 0; transform: scale(1.18); filter: blur(8px); }
 .is-portaling .hub-slot:not(.is-chosen),
+.is-portaling .hub-feature:not(.is-chosen),
+.is-portaling .hub-field__head,
 .is-portaling .hub-head {
   opacity: 0 !important;
   filter: blur(10px);
@@ -266,6 +282,246 @@
 @media (prefers-reduced-motion: reduce) {
   .hub-nebula, .hub-beam, .hub-floor span { animation: none; }
   .hub-panel__sheen::after { display: none; }
+}
+
+/* ==========================================================================
+   Featured card: Retreat & Experiences
+   Layers (back → front): photo, violet/gold tint, 3D particle canvas, mist, shade,
+   floating package thumbnails, text, animated rim. hub.ts tilts the card to the cursor
+   and moves each [data-depth] layer by its own amount.
+   ========================================================================== */
+.hub-feature {
+  position: relative;
+  z-index: 3;
+  width: min(1240px, calc(100% - 2 * clamp(1.25rem, 4.5vw, 4.5rem)));
+  margin: 2.5rem auto 0;
+  perspective: 1600px;
+}
+.hfeat {
+  position: relative;
+  display: block;
+  color: var(--color-bone);
+  outline: none;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.hfeat__halo {
+  position: absolute;
+  inset: -8% -4%;
+  border-radius: 50%;
+  background:
+    radial-gradient(50% 50% at 30% 50%, rgba(242, 214, 151, 0.22), transparent 70%),
+    radial-gradient(50% 50% at 70% 50%, rgba(160, 140, 255, 0.24), transparent 70%);
+  filter: blur(40px);
+  opacity: 0.75;
+  animation: hfeat-halo 8s ease-in-out infinite;
+  pointer-events: none;
+}
+.hfeat__frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  max-height: 78svh;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--color-navy);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 201, 0.4),
+    0 40px 120px -40px rgba(0, 0, 0, 0.95),
+    0 0 80px rgba(160, 140, 255, 0.18),
+    0 0 40px rgba(242, 214, 151, 0.12);
+  transition: box-shadow 0.8s var(--ease-silk);
+}
+.hfeat__layer {
+  position: absolute;
+  inset: -6%;
+  display: block;
+  will-change: transform;
+}
+.hfeat__layer--back img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.72) saturate(1.05);
+  animation: hfeat-kenburns 34s ease-in-out infinite alternate;
+  transition: filter 0.9s var(--ease-silk);
+}
+.hfeat__tint {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 60% at 78% 30%, rgba(160, 140, 255, 0.32), transparent 70%),
+    radial-gradient(60% 50% at 20% 80%, rgba(212, 162, 76, 0.28), transparent 70%),
+    linear-gradient(180deg, rgba(5, 7, 15, 0.35), rgba(11, 20, 48, 0.25));
+  mix-blend-mode: soft-light;
+}
+.hfeat__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+}
+.hfeat__layer--mist {
+  background: url('/media/mist-a.webp') center / cover no-repeat;
+  opacity: 0.3;
+  mix-blend-mode: screen;
+  animation: hfeat-mist 40s linear infinite alternate;
+}
+.hfeat__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(5, 7, 15, 0.94) 0%, rgba(5, 7, 15, 0.55) 38%, rgba(5, 7, 15, 0.05) 70%),
+    linear-gradient(to right, rgba(5, 7, 15, 0.55), transparent 60%);
+}
+
+/* Floating thumbnails: a glimpse of what's inside */
+.hfeat__thumbs { display: none; }
+.hfeat__thumb {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(251, 244, 230, 0.28);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.85), 0 0 30px rgba(160, 140, 255, 0.18), inset 0 1px 0 rgba(255, 240, 201, 0.35);
+  animation: hfeat-float 7s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -2.3s);
+  will-change: transform;
+}
+.hfeat__thumb img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.9); }
+.hfeat__thumb span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0.7rem 0.8rem;
+  background: linear-gradient(to top, rgba(5, 7, 15, 0.85), transparent);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* Text */
+.hfeat__body {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: clamp(1.5rem, 4vw, 3.6rem);
+}
+.hfeat__eyebrow { display: inline-flex; align-items: center; gap: 0.7rem; color: var(--color-gold-soft); }
+.hfeat__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-gold-soft);
+  box-shadow: 0 0 0 0 rgba(242, 214, 151, 0.6);
+  animation: hfeat-pulse 2.4s ease-out infinite;
+}
+.hfeat__title {
+  font-size: clamp(2.6rem, 7.2vw, 6.6rem);
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  text-shadow: 0 4px 40px rgba(0, 0, 0, 0.55);
+}
+.hfeat__title em {
+  font-style: italic;
+  background: linear-gradient(100deg, #f2d697 10%, #fff0c9 35%, #c9b8ff 60%, #f2d697 90%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hfeat-shine 7s linear infinite;
+}
+.hfeat__text { max-width: 46ch; font-size: clamp(0.95rem, 1.2vw, 1.12rem); line-height: 1.6; color: rgba(251, 244, 230, 0.82); }
+.hfeat__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.hfeat__chips span {
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 244, 230, 0.2);
+  background: rgba(251, 244, 230, 0.07);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+.hfeat__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.6rem;
+  min-height: 52px;
+  padding: 0.9rem 1.6rem;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #d4a24c, #f2d697 45%, #fff0c9 60%, #d4a24c);
+  background-size: 200% 100%;
+  color: var(--color-ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  box-shadow: 0 0 30px rgba(242, 214, 151, 0.35);
+  transition: background-position 1s var(--ease-silk), box-shadow 0.8s var(--ease-silk), gap 0.6s var(--ease-silk);
+}
+
+/* Animated rim: a slow turning band of gold and violet light around the card */
+.hfeat__rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--rim, 0deg), rgba(242, 214, 151, 0.95), rgba(160, 140, 255, 0.2) 18%, rgba(160, 140, 255, 0.85) 34%, rgba(242, 214, 151, 0.15) 52%, rgba(255, 240, 201, 0.95) 70%, rgba(160, 140, 255, 0.25) 86%, rgba(242, 214, 151, 0.95));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: hfeat-rim 9s linear infinite;
+  pointer-events: none;
+}
+@property --rim { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+/* Hover / focus */
+.hfeat:hover .hfeat__frame,
+.hfeat:focus-visible .hfeat__frame,
+.hub-feature.is-chosen .hfeat__frame {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 201, 0.6),
+    0 50px 140px -40px rgba(0, 0, 0, 0.95),
+    0 0 120px rgba(160, 140, 255, 0.35),
+    0 0 60px rgba(242, 214, 151, 0.35);
+}
+.hfeat:hover .hfeat__layer--back img,
+.hfeat:focus-visible .hfeat__layer--back img { filter: brightness(0.9) saturate(1.12); }
+.hfeat:hover .hfeat__cta,
+.hfeat:focus-visible .hfeat__cta { background-position: 100% 0; gap: 1.5rem; box-shadow: 0 0 50px rgba(242, 214, 151, 0.55); }
+.hfeat:focus-visible .hfeat__rim { padding: 2.5px; }
+
+@media (min-width: 700px) {
+  .hfeat__frame { aspect-ratio: 16 / 10; }
+}
+@media (min-width: 900px) {
+  .hub-feature { margin-top: 3rem; }
+  .hfeat__frame { aspect-ratio: 16 / 8.2; min-height: 520px; }
+  .hfeat__body { right: 42%; }
+  .hfeat__thumbs { position: absolute; inset: 0; display: block; perspective: 900px; }
+  .hfeat__thumb:nth-child(1) { right: 26%; top: 14%; width: 15%; aspect-ratio: 3 / 4; }
+  .hfeat__thumb:nth-child(2) { right: 6%; top: 24%; width: 18%; aspect-ratio: 4 / 5; }
+  .hfeat__thumb:nth-child(3) { right: 27%; top: 58%; width: 14%; aspect-ratio: 1; }
+}
+
+@keyframes hfeat-rim { to { --rim: 360deg; } }
+@keyframes hfeat-halo { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.9; transform: scale(1.04); } }
+@keyframes hfeat-kenburns { from { transform: scale(1.04) translate3d(-1%, 0, 0); } to { transform: scale(1.14) translate3d(1.5%, -1.5%, 0); } }
+@keyframes hfeat-mist { from { transform: translate3d(-4%, 0, 0); } to { transform: translate3d(4%, -2%, 0); } }
+@keyframes hfeat-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+@keyframes hfeat-pulse { 0% { box-shadow: 0 0 0 0 rgba(242, 214, 151, 0.6); } 100% { box-shadow: 0 0 0 12px rgba(242, 214, 151, 0); } }
+@keyframes hfeat-shine { to { background-position: -220% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hfeat__halo, .hfeat__layer--back img, .hfeat__layer--mist, .hfeat__thumb, .hfeat__dot, .hfeat__title em, .hfeat__rim { animation: none; }
 }
 
 /* Short laptop screens: give the panels the room the hint line would take */

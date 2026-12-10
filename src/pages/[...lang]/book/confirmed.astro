@@ -1,0 +1,122 @@
+---
+/**
+ * Booking confirmed. After a card payment Stripe returns here with ?session_id=…; the page asks
+ * the server (checkout-status) whether it was really paid before saying "confirmed".
+ * After choosing bank transfer the booking shows as held until the transfer arrives.
+ */
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/retreats.css';
+import Mist from '../../../components/Mist.astro';
+import GoldDust from '../../../components/GoldDust.astro';
+import SunRays from '../../../components/SunRays.astro';
+import BookingData from '../../../components/BookingData.astro';
+import BookingTicket from '../../../components/BookingTicket.astro';
+import TravelGlobe from '../../../components/TravelGlobe.astro';
+import { href, langPaths } from '../../../i18n/ui';
+import { SITE, type Lang } from '../../../config';
+import { photoSrc } from '../../../lib/media';
+import { POLICIES } from '../../../data/retreats';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const pol = POLICIES[lang];
+const c = {
+  en: {
+    title: 'Booking confirmed',
+    eyebrow: 'Booking confirmed',
+    hero: 'Welcome to the <em>Amazon</em>',
+    paid: 'Your payment has been received and your place is confirmed. A confirmation has been sent to your email.',
+    bank: 'Your place is held. Your booking is confirmed as soon as your bank transfer arrives; we will email you when it does.',
+    preview: 'Preview: this is how your confirmation will look once your booking is paid.',
+    checking: 'Checking your payment…',
+    unpaid: 'We have not received this payment yet. If you have just paid, please wait a moment and refresh, or contact us.',
+    details: 'Your booking',
+    terms: 'Terms',
+    cancel: 'Cancellation',
+    safety: 'Safety',
+    contact: 'Contact',
+    whatsapp: 'WhatsApp',
+    prep: 'Preparation guide',
+    bring: 'Fun stuff to bring',
+    stages: ['Enquiry', 'Review', 'Offer', 'Payment', 'Confirmed'],
+    st: { paid: 'Paid · confirmed', bank: 'Held · awaiting bank transfer', preview: 'Preview' },
+  },
+  es: {
+    title: 'Reserva confirmada',
+    eyebrow: 'Reserva confirmada',
+    hero: 'Bienvenido a la <em>Amazonía</em>',
+    paid: 'Hemos recibido tu pago y tu lugar está confirmado. Te hemos enviado una confirmación por correo.',
+    bank: 'Tu lugar está reservado. Tu reserva se confirma en cuanto llegue tu transferencia; te escribiremos cuando la recibamos.',
+    preview: 'Vista previa: así se verá tu confirmación cuando tu reserva esté pagada.',
+    checking: 'Comprobando tu pago…',
+    unpaid: 'Aún no hemos recibido este pago. Si acabas de pagar, espera un momento y actualiza la página, o contáctanos.',
+    details: 'Tu reserva',
+    terms: 'Términos',
+    cancel: 'Cancelación',
+    safety: 'Seguridad',
+    contact: 'Contacto',
+    whatsapp: 'WhatsApp',
+    prep: 'Guía de preparación',
+    bring: 'Cosas divertidas para traer',
+    stages: ['Consulta', 'Revisión', 'Oferta', 'Pago', 'Confirmada'],
+    st: { paid: 'Pagada · confirmada', bank: 'Reservada · a la espera de la transferencia', preview: 'Vista previa' },
+  },
+}[lang];
+---
+<Base lang={lang} title={c.title} description={c.paid} noindex>
+  <BookingData lang={lang} page="confirmed" />
+  <section class="relative overflow-hidden pt-36 pb-12 md:pt-44">
+    <div class="absolute inset-0" aria-hidden="true">
+      <img src={photoSrc('tambo-clearing', 1280)} alt="" class="media-grade h-full w-full object-cover opacity-45" />
+      <div class="absolute inset-0 bg-gradient-to-b from-forest-950/40 via-forest-950/80 to-forest-950"></div>
+    </div>
+    <SunRays x="70%" y="-20%" />
+    <Mist opacity={0.45} />
+    <GoldDust />
+    <div class="container-x relative">
+      <ol class="bk-steps mb-10">{c.stages.map((s, i) => <li data-state={i < 4 ? 'done' : 'current'}>{s}</li>)}</ol>
+      <p class="eyebrow text-gold-soft" data-hero-fade>{c.eyebrow}</p>
+      <h1 class="rx-shine mt-4 text-[length:var(--text-headline)] leading-[1.02]" data-split data-split-hero set:html={c.hero} />
+      <p class="mt-6 max-w-2xl leading-relaxed text-bone/80 md:text-lg" data-hero-fade>
+        <span class="hidden" data-show="paid">{c.paid}</span>
+        <span class="hidden" data-show="bank">{c.bank}</span>
+        <span class="hidden" data-show="checking">{c.checking}</span>
+        <span class="hidden" data-show="preview">{c.preview}</span>
+      </p>
+      <div class="mt-6 hidden bk-alert" data-show="unpaid">{c.unpaid}</div>
+    </div>
+  </section>
+
+  <section class="relative pb-16">
+    <div class="container-x grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-6" data-reveal data-status-labels={JSON.stringify(c.st)}>
+        <BookingTicket lang={lang} title={c.details} rows={['ref', 'status', 'name', 'pkg', 'arrival', 'departure', 'duration', 'room', 'guests', 'price']} />
+      </div>
+      <div class="grid content-start gap-5 lg:col-span-6">
+        {[[c.terms, pol.terms], [c.cancel, pol.cancellation], [c.safety, pol.safety]].map(([t, items]) => (
+          <details class="glass-card !p-6" data-reveal>
+            <summary class="cursor-pointer font-display text-2xl">{t}</summary>
+            <ul class="tick-list mt-4 text-sm text-bone/75">{(items as string[]).map((it) => <li>{it}</li>)}</ul>
+          </details>
+        ))}
+        <div class="glass-card !p-6" data-reveal>
+          <p class="font-display text-2xl">{c.contact}</p>
+          <ul class="mt-4 grid gap-2 text-bone/80">
+            <li><a class="underline-offset-4 hover:underline" href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+            <li>{SITE.phone}</li>
+            <li><a class="underline-offset-4 hover:underline" href={`https://wa.me/${SITE.whatsapp}`}>{c.whatsapp}</a></li>
+          </ul>
+        </div>
+        <div class="flex flex-wrap gap-3" data-reveal>
+          <a href={href(lang, 'preparation')} class="btn btn-gold"><span>{c.prep}</span></a>
+          <a href={href(lang, 'retreats/what-to-bring')} class="btn btn-ghost"><span>{c.bring}</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <TravelGlobe lang={lang} />
+</Base>
+<script>
+  import '../../../scripts/booking-pages';
+</script>

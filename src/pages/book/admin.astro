@@ -1,0 +1,65 @@
+---
+/**
+ * Team only: create the signed booking-offer link to email to a guest whose screening has been
+ * reviewed and approved. Signing happens on the server (/api/offer-sign) with the team
+ * passphrase (OFFER_ADMIN_PASSPHRASE); only signed offers can be paid for online.
+ * Not linked from the site and hidden from search engines.
+ */
+import Base from '../../layouts/Base.astro';
+import '../../styles/retreats.css';
+import { LENGTHS, OFFER_VALID_DAYS, PACKAGES, lengthLabel } from '../../data/retreats';
+---
+<Base lang="en" title="Create a booking offer" description="Sacred Vine team: create a booking offer link." noindex>
+  <section class="pt-36 pb-28 md:pt-44">
+    <div class="container-x max-w-3xl">
+      <p class="eyebrow text-gold-soft">Team only</p>
+      <h1 class="mt-4 font-display text-[length:var(--text-title)]">Create a booking <em>offer</em></h1>
+      <p class="mt-6 leading-relaxed text-bone/70">Use the details from the guest’s enquiry once their screening has been reviewed and approved. Send the link to the guest by email. The link expires after the number of days you choose.</p>
+      <form class="mt-12 grid gap-8" data-admin novalidate>
+        <div class="grid gap-8 sm:grid-cols-2">
+          <div class="field"><label for="ad-ref">Booking reference *</label><input id="ad-ref" class="input" name="ref" required placeholder="SV-270208-AB12" pattern="^SV-\d{6}-[A-Z0-9]{4}$" /></div>
+          <div class="field"><label for="ad-name">Guest name *</label><input id="ad-name" class="input" name="name" required /></div>
+          <div class="field"><label for="ad-pkg">Package *</label><select id="ad-pkg" class="input" name="pkg">{PACKAGES.map((p) => <option value={p.slug}>{p.en.title}</option>)}</select></div>
+          <div class="field"><label for="ad-len">Length of stay *</label><select id="ad-len" class="input" name="len">{LENGTHS.map((l) => <option value={l.id}>{lengthLabel(l.id, 'en')}</option>)}</select></div>
+          <div class="field"><label for="ad-arr">Arrival date *</label><input id="ad-arr" class="input" type="date" name="arrival" required /></div>
+          <div class="field"><label for="ad-g">Guests *</label><select id="ad-g" class="input" name="guests">{[1, 2, 3, 4].map((n) => <option>{n}</option>)}</select></div>
+          <div class="field"><label for="ad-room">Accommodation *</label><select id="ad-room" class="input" name="room"><option value="private">Private room</option><option value="shared">Shared room (1 guest)</option></select></div>
+          <div class="field"><label for="ad-days">Offer valid for (days) *</label><input id="ad-days" class="input" type="number" name="days" min="1" max="60" value={OFFER_VALID_DAYS} required /></div>
+          <div class="field"><label for="ad-lang">Guest language</label><select id="ad-lang" class="input" name="lang"><option value="en">English</option><option value="es">Español</option></select></div>
+          <div class="field"><label for="ad-pass">Team passphrase *</label><input id="ad-pass" class="input" type="password" name="passphrase" required autocomplete="current-password" /></div>
+        </div>
+        <p class="hidden bk-alert" data-admin-msg role="alert"></p>
+        <button type="submit" class="btn btn-gold justify-center"><span>Create offer link</span></button>
+        <div class="glass-card hidden" data-admin-out>
+          <p class="eyebrow text-gold-soft">Offer link</p>
+          <p class="mt-4 break-all font-mono text-sm text-bone/85" data-admin-link></p>
+          <button type="button" class="btn btn-ghost mt-6" data-admin-copy><span>Copy link</span></button>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>
+<script>
+  function initAdmin() {
+    const form = document.querySelector<HTMLFormElement>('[data-admin]');
+    if (!form) return;
+    const msg = form.querySelector<HTMLElement>('[data-admin-msg]')!;
+    const out = form.querySelector<HTMLElement>('[data-admin-out]')!;
+    const link = form.querySelector<HTMLElement>('[data-admin-link]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.classList.add('hidden');
+      const bad = [...form.querySelectorAll<HTMLInputElement>('input[required]')].filter((i) => !i.checkValidity() || !i.value.trim());
+      if (bad.length) { msg.textContent = 'Please complete: ' + bad.map((i) => form.querySelector(`label[for="${i.id}"]`)?.textContent?.replace('*', '').trim()).join(', '); msg.classList.remove('hidden'); return; }
+      const f = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      const exp = new Date(Date.now() + Number(f.days) * 86400000).toISOString().slice(0, 10);
+      const res = await fetch('/api/offer-sign', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, guests: Number(f.guests), exp }) }).catch(() => null);
+      const data = res ? await res.json().catch(() => ({})) : {};
+      if (!res || !res.ok || !data.query) { msg.textContent = data.error || 'Could not create the link. Check the passphrase and settings.'; msg.classList.remove('hidden'); return; }
+      link.textContent = `${location.origin}${f.lang === 'es' ? '/es' : ''}/book/offer?${data.query}`;
+      out.classList.remove('hidden');
+    });
+    form.querySelector('[data-admin-copy]')?.addEventListener('click', () => navigator.clipboard?.writeText(link.textContent || ''));
+  }
+  document.addEventListener('astro:page-load', initAdmin);
+</script>

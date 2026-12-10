@@ -1,0 +1,67 @@
+---
+/**
+ * 3D travel information: a turning globe with a plane flying to Lima (src/scripts/globe.ts),
+ * beside the three legs of the journey. The final destination and transfer details are
+ * placeholders until the owner confirms the retreat's location.
+ */
+import type { Lang } from '../config';
+import SectionHead from './SectionHead.astro';
+import Sparkles from './Sparkles.astro';
+interface Props { lang: Lang; index?: string }
+const { lang, index } = Astro.props;
+const c = {
+  en: {
+    eyebrow: 'Getting here',
+    title: 'Your journey to <em>Peru</em>',
+    flying: 'Now flying from',
+    legs: [
+      { t: 'Fly to Lima', d: 'International flights arrive at Jorge Chávez International Airport (LIM), Lima, Peru.' },
+      { t: 'Onward to the Amazon', d: 'A connecting flight from Lima towards the retreat. [Destination airport to be confirmed by Sacred Vine.]' },
+      { t: 'Welcome & transfer', d: 'We share pick-up and drop-off information, help organise transport and assist with your luggage.' },
+    ],
+    tips: ['Check entry requirements for Peru for your nationality before you book flights.', 'We recommend travel insurance that covers your whole stay.'],
+    hint: 'Drag the globe to turn it',
+  },
+  es: {
+    eyebrow: 'Cómo llegar',
+    title: 'Tu viaje a <em>Perú</em>',
+    flying: 'Volando ahora desde',
+    legs: [
+      { t: 'Vuela a Lima', d: 'Los vuelos internacionales llegan al Aeropuerto Internacional Jorge Chávez (LIM), en Lima, Perú.' },
+      { t: 'Rumbo a la Amazonía', d: 'Un vuelo de conexión desde Lima hacia el retiro. [Aeropuerto de destino por confirmar por Sacred Vine.]' },
+      { t: 'Bienvenida y traslado', d: 'Te damos la información de recogida y traslado, te ayudamos a organizar el transporte y con tu equipaje.' },
+    ],
+    tips: ['Revisa los requisitos de entrada a Perú para tu nacionalidad antes de comprar vuelos.', 'Recomendamos un seguro de viaje que cubra toda tu estadía.'],
+    hint: 'Arrastra el globo para girarlo',
+  },
+}[lang];
+---
+<section class="relative overflow-hidden py-28 md:py-40">
+  <div class="absolute inset-0 bg-[radial-gradient(60%_50%_at_70%_50%,rgba(22,34,74,0.55),transparent_70%)]" aria-hidden="true"></div>
+  <Sparkles count={30} seed={77} />
+  <div class="container-x relative grid items-center gap-14 lg:grid-cols-12">
+    <div class="lg:col-span-5">
+      <SectionHead index={index} eyebrow={c.eyebrow} title={c.title} />
+      <p class="eyebrow mt-8 text-bone/55" data-reveal>{c.flying} <span class="text-gold-soft" data-globe-from>London</span> → Lima</p>
+      <ol class="globe-legs mt-8">
+        {c.legs.map((l) => (
+          <li data-globe-leg data-reveal>
+            <div><p class="font-display text-2xl">{l.t}</p><p class="mt-2 text-sm leading-relaxed text-bone/70">{l.d}</p></div>
+          </li>
+        ))}
+      </ol>
+      <ul class="tick-list mt-8 text-sm text-bone/65" data-reveal>
+        {c.tips.map((tip) => <li>{tip}</li>)}
+      </ul>
+    </div>
+    <div class="lg:col-span-7" data-reveal>
+      <div class="globe-wrap" data-globe>
+        <canvas role="img" aria-label={lang === 'es' ? 'Globo terráqueo con un avión volando hacia Lima, Perú' : 'A globe with a plane flying to Lima, Peru'}></canvas>
+      </div>
+      <p class="eyebrow mt-4 text-center text-bone/40">{c.hint}</p>
+    </div>
+  </div>
+</section>
+<script>
+  import '../scripts/globe';
+</script>

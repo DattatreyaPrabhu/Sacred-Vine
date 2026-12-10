@@ -1,0 +1,104 @@
+---
+/** What's included (three-column list) and what's not included. No booking section. */
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/retreats.css';
+import Mist from '../../../components/Mist.astro';
+import Sparkles from '../../../components/Sparkles.astro';
+import SunRays from '../../../components/SunRays.astro';
+import GoldDust from '../../../components/GoldDust.astro';
+import SectionHead from '../../../components/SectionHead.astro';
+import { href, langPaths } from '../../../i18n/ui';
+import type { Lang } from '../../../config';
+import { photoSrc, photoSrcset } from '../../../lib/media';
+import { CLOSING, INCLUDED, INFO_CARDS } from '../../../data/retreats';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const card = INFO_CARDS[0];
+const inc = INCLUDED[lang];
+const c = {
+  en: {
+    desc: 'Everything provided during your stay at Sacred Vine in the Peruvian Amazon, and what is not included.',
+    back: 'All packages',
+    eyebrow: 'Before you travel',
+    lede: 'Simple comforts, careful guidance and everything you need for a peaceful stay in the rainforest.',
+    incEyebrow: 'Included in every stay',
+    incTitle: 'What’s <em>included</em>',
+    notEyebrow: 'Life in the forest',
+    notText: 'The retreat lives close to nature. A few things work differently here, and we would rather you knew in advance.',
+    next: 'Fun stuff to bring',
+  },
+  es: {
+    desc: 'Todo lo que te ofrecemos durante tu estadía en Sacred Vine, en la Amazonía peruana, y lo que no incluye.',
+    back: 'Todos los paquetes',
+    eyebrow: 'Antes de viajar',
+    lede: 'Comodidades sencillas, una guía cuidadosa y todo lo necesario para una estadía tranquila en la selva.',
+    incEyebrow: 'Incluido en cada estadía',
+    incTitle: 'Qué <em>incluye</em>',
+    notEyebrow: 'La vida en el bosque',
+    notText: 'El retiro vive cerca de la naturaleza. Algunas cosas funcionan de otra manera aquí, y preferimos que lo sepas de antemano.',
+    next: 'Cosas divertidas para traer',
+  },
+}[lang];
+---
+<Base lang={lang} title={card[lang].title} description={c.desc}>
+  <section class="rx-hero !min-h-[78svh]">
+    <div class="rx-hero__media" data-hero-media>
+      <img src={photoSrc('tambo-cabin', 2000)} srcset={photoSrcset('tambo-cabin')} sizes="100vw" alt="" class="media-grade" fetchpriority="high" />
+    </div>
+    <div class="rx-hero__shade"></div>
+    <Mist opacity={0.55} />
+    <SunRays x="78%" y="-14%" />
+    <GoldDust />
+    <div class="container-x relative w-full pt-40 pb-20">
+      <a href={href(lang, 'retreats')} class="eyebrow mb-10 inline-flex items-center gap-3 text-bone/70 transition hover:text-gold-soft" data-hero-fade><span aria-hidden="true">←</span> {c.back}</a>
+      <p class="eyebrow mb-6 text-gold-soft" data-hero-fade>{c.eyebrow}</p>
+      <h1 class="rx-shine text-[length:var(--text-headline)] leading-[1.02]" data-split data-split-hero set:html={c.incTitle} />
+      <p class="mt-8 max-w-xl text-base leading-relaxed text-bone/75 md:text-lg" data-hero-fade>{c.lede}</p>
+    </div>
+  </section>
+
+  <section class="relative overflow-hidden py-24 md:py-36">
+    <Sparkles count={20} seed={91} />
+    <div class="container-x relative">
+      <SectionHead index="01" eyebrow={c.incEyebrow} title={c.incTitle} />
+      <div class="tri-list mt-14">
+        {inc.groups.map((g, i) => (
+          <div class="glass-card" data-reveal style={`--d:${i * 0.1}s`}>
+            <p class="index-num text-gold" data-pagefind-ignore>{String(i + 1).padStart(2, '0')}</p>
+            <h2 class="mt-4 font-display text-3xl">{g.t}</h2>
+            <ul class="tick-list mt-7 text-bone/80">{g.items.map((it) => <li>{it}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="relative overflow-hidden py-24 md:py-36">
+    <div class="absolute inset-[-10%_0]" data-parallax="0.2" aria-hidden="true">
+      <img src={photoSrc('pavilion-cabin', 1280)} alt="" loading="lazy" class="media-grade h-full w-full object-cover opacity-35" />
+    </div>
+    <div class="absolute inset-0 bg-gradient-to-b from-forest-950 via-forest-950/70 to-forest-950" aria-hidden="true"></div>
+    <Mist position="mid" opacity={0.4} />
+    <div class="container-x relative grid items-center gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <SectionHead index="02" eyebrow={c.notEyebrow} title={inc.notTitle} />
+        <p class="mt-8 max-w-md leading-relaxed text-bone/70" data-reveal>{c.notText}</p>
+      </div>
+      <div class="glass-card lg:col-span-6 lg:col-start-7" data-reveal>
+        <ul class="tick-list tick-list--no text-lg text-bone/85">{inc.not.map((it) => <li>{it}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="relative overflow-hidden py-24 text-center md:py-32">
+    <GoldDust density={0.6} />
+    <div class="container-x relative">
+      <p class="rx-shine mx-auto max-w-4xl font-display text-[length:var(--text-title)] leading-[1.15] text-balance" data-split set:html={CLOSING[lang].replace(/(Amazon|Amazonía)/, '<em>$1</em>')} />
+      <div class="mt-12 flex flex-wrap justify-center gap-3" data-reveal>
+        <a href={href(lang, 'retreats/what-to-bring')} class="btn btn-ghost" data-magnetic><span>{c.next} →</span></a>
+        <a href={href(lang, 'retreats')} class="btn btn-gold" data-magnetic><span>{c.back}</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

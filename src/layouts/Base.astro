@@ -19,9 +19,11 @@ interface Props {
   tone?: 'light' | 'dark';
   /** Play the golden sunrise intro. The home page has its own immersive opening instead. */
   intro?: boolean;
+  /** Keep the page out of search engines and site search (booking steps, admin). */
+  noindex?: boolean;
 }
 
-const { lang, title, description, tone = 'light', intro = true } = Astro.props;
+const { lang, title, description, tone = 'light', intro = true, noindex = false } = Astro.props;
 const ui = t(lang);
 const slug = slugFromPath(Astro.url.pathname);
 const fullTitle = slug ? `${title} — ${SITE.name}` : `${SITE.name} — ${title}`;
@@ -39,6 +41,7 @@ const alt = {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="en" href={alt.en} />
     <link rel="alternate" hreflang="es" href={alt.es} />
@@ -90,7 +93,7 @@ const alt = {
 
     <Header lang={lang} tone={tone} />
 
-    <main id="main" data-pagefind-body data-pagefind-meta={`title:${title}`}>
+    <main id="main" data-pagefind-body={noindex ? undefined : ''} data-pagefind-meta={noindex ? undefined : `title:${title}`}>
       <slot />
     </main>
 

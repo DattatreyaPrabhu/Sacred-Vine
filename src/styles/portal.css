@@ -47,6 +47,31 @@
   background-size: 340px 340px;
 }
 .portal--arrive .portal__win { box-shadow: none; }
+/* The page behind dissolves into the dark while the window grows */
+.portal__veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(120% 90% at 50% 50%, rgba(11, 20, 48, 0.9), rgba(5, 7, 15, 1));
+}
+/* Featured journeys: streaks of gold and violet light rushing past */
+.portal__warp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  margin: -75vmax 0 0 -75vmax;
+  opacity: 0;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(from 0deg, rgba(255, 240, 201, 0.55) 0deg 0.35deg, transparent 0.35deg 4.1deg),
+    repeating-conic-gradient(from 2deg, rgba(160, 140, 255, 0.4) 0deg 0.25deg, transparent 0.25deg 6.7deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 9%, #000 24%, #000 52%, transparent 70%);
+  mask-image: radial-gradient(circle, transparent 0 9%, #000 24%, #000 52%, transparent 70%);
+  filter: blur(0.6px);
+  mix-blend-mode: screen;
+}
 
 /* "All destinations": the way back to the hub from every page */
 .hub-return {

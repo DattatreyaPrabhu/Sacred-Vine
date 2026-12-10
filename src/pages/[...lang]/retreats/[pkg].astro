@@ -1,0 +1,299 @@
+---
+/**
+ * One retreat package. Sections, in the owner's order:
+ * Description → Itinerary → Meet the shamans → Book a retreat → closing invitation.
+ * Copy, prices and itineraries live in src/data/retreats.ts.
+ */
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/retreats.css';
+import Mist from '../../../components/Mist.astro';
+import Sparkles from '../../../components/Sparkles.astro';
+import SunRays from '../../../components/SunRays.astro';
+import GoldDust from '../../../components/GoldDust.astro';
+import SectionHead from '../../../components/SectionHead.astro';
+import { href } from '../../../i18n/ui';
+import type { Lang } from '../../../config';
+import { photoSrc } from '../../../lib/media';
+import { CLOSING, ITINERARY, LENGTHS, PACKAGES, PRICES, PRICE_CURRENCY, SHAMANS, formatPrice, lengthLabel, type RetreatPackage } from '../../../data/retreats';
+
+export function getStaticPaths() {
+  return (['en', 'es'] as Lang[]).flatMap((lang) =>
+    PACKAGES.map((p) => ({ params: { lang: lang === 'en' ? undefined : 'es', pkg: p.slug }, props: { lang, slug: p.slug } })),
+  );
+}
+const { lang, slug } = Astro.props as { lang: Lang; slug: RetreatPackage['slug'] };
+const idx = PACKAGES.findIndex((p) => p.slug === slug);
+const pkg = PACKAGES[idx];
+const next = PACKAGES[(idx + 1) % PACKAGES.length];
+const p = pkg[lang];
+const itin = ITINERARY[pkg.kind][lang];
+const prices = PRICES[pkg.slug];
+const shamanText = lang === 'es' ? SHAMANS.es : SHAMANS.en;
+const privateText = lang === 'es' ? SHAMANS.esPrivate : SHAMANS.enPrivate;
+
+const c = {
+  en: {
+    back: 'All packages',
+    pkgLabel: 'Package',
+    sections: [['description', 'Description'], ['itinerary', 'Itinerary'], ['shamans', 'Meet the shamans'], ['book', 'Book a retreat']],
+    descEyebrow: 'Description',
+    itinEyebrow: 'Itinerary',
+    itinTitle: 'How your days <em>unfold</em>',
+    itinNote: 'An illustrative outline. The exact programme depends on your length of stay and the guidance of the curandero, and is confirmed in your booking offer. [Detailed itinerary to be confirmed by Sacred Vine.]',
+    shEyebrow: 'Meet the shamans',
+    shTitle: 'Guided by <em>living</em> tradition',
+    photoSlot: 'A photograph of our healers will appear here',
+    privEyebrow: 'Private sessions',
+    privTitle: 'One-to-one <em>guidance</em>',
+    bookEyebrow: 'Reserve your place',
+    bookTitle: 'Book a <em>retreat</em>',
+    bookText: 'Choose your length of stay. Next, you will see upcoming dates and availability, send your enquiry and complete a confidential suitability screening.',
+    perPerson: 'per person',
+    book: 'Book',
+    priceNote: `Prices in ${PRICE_CURRENCY}, per person. Every booking is confirmed only after screening and review.`,
+    nextLabel: 'Next package',
+    alt: 'Retreat package image',
+  },
+  es: {
+    back: 'Todos los paquetes',
+    pkgLabel: 'Paquete',
+    sections: [['description', 'Descripción'], ['itinerary', 'Itinerario'], ['shamans', 'Conoce a los chamanes'], ['book', 'Reservar']],
+    descEyebrow: 'Descripción',
+    itinEyebrow: 'Itinerario',
+    itinTitle: 'Cómo se <em>despliegan</em> tus días',
+    itinNote: 'Un esquema ilustrativo. El programa exacto depende de la duración de tu estadía y de la guía del curandero, y se confirma en tu oferta de reserva. [Itinerario detallado por confirmar por Sacred Vine.]',
+    shEyebrow: 'Conoce a los chamanes',
+    shTitle: 'Guiados por una tradición <em>viva</em>',
+    photoSlot: 'Aquí aparecerá una fotografía de nuestros sanadores',
+    privEyebrow: 'Sesiones privadas',
+    privTitle: 'Guía <em>personal</em>',
+    bookEyebrow: 'Reserva tu lugar',
+    bookTitle: 'Reservar un <em>retiro</em>',
+    bookText: 'Elige la duración de tu estadía. Después verás las próximas fechas y la disponibilidad, enviarás tu consulta y completarás una evaluación confidencial de idoneidad.',
+    perPerson: 'por persona',
+    book: 'Reservar',
+    priceNote: `Precios en ${PRICE_CURRENCY}, por persona. Cada reserva se confirma solo después de la evaluación y la revisión.`,
+    nextLabel: 'Siguiente paquete',
+    alt: 'Imagen del paquete de retiro',
+  },
+}[lang];
+const wide = pkg.img.includes('-1280') ? pkg.img.replace('-1280', '-2000') : pkg.img;
+---
+
+<Base lang={lang} title={p.title} description={`${p.tagline}. ${p.intro[0]}`}>
+  <!-- Hero: the image the package card's portal opened onto -->
+  <section class="rx-hero">
+    <div class="rx-hero__media" data-hero-media>
+      <img src={pkg.img} alt="" class="media-grade" style={`object-position:${pkg.pos}`} fetchpriority="high" />
+    </div>
+    <div class="rx-hero__shade"></div>
+    <Mist opacity={0.55} />
+    <SunRays x="80%" y="-12%" intensity={0.65} />
+    <GoldDust />
+    <div class="container-x relative w-full pt-40 pb-20 md:pb-28">
+      <a href={href(lang, 'retreats')} class="eyebrow mb-10 inline-flex items-center gap-3 text-bone/70 transition hover:text-gold-soft" data-hero-fade><span aria-hidden="true">←</span> {c.back}</a>
+      <div class="mb-8 flex items-center gap-4 text-bone/80" data-hero-fade data-pagefind-ignore>
+        <span class="index-num text-gold">{String(idx + 1).padStart(2, '0')} / {String(PACKAGES.length).padStart(2, '0')}</span>
+        <span class="h-px w-12 bg-gradient-to-r from-gold to-transparent"></span>
+        <span class="eyebrow">{c.pkgLabel}</span>
+      </div>
+      <h1 class="rx-shine max-w-[16ch] text-[length:var(--text-headline)] leading-[1.02] text-balance" data-split data-split-hero>{p.title}</h1>
+      <p class="mt-8 max-w-xl font-display text-xl italic text-gold-soft md:text-2xl" data-hero-fade>{p.tagline}</p>
+    </div>
+  </section>
+
+  <nav class="rx-nav container-x -mt-7" aria-label={lang === 'es' ? 'Secciones del paquete' : 'Package sections'} data-rx-nav>
+    <ol>{c.sections.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ol>
+  </nav>
+
+  <!-- 1. Description -->
+  <section id="description" class="relative scroll-mt-28 overflow-hidden py-24 md:py-36">
+    <Sparkles count={16} seed={idx * 7 + 3} />
+    <div class="container-x grid items-start gap-14 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <SectionHead index="01" eyebrow={c.descEyebrow} title={p.short} as="h2" />
+        <div class="mt-10 grid gap-6 text-lg leading-relaxed text-bone/82">
+          {p.intro.map((para, i) => <p data-reveal style={`--d:${i * 0.08}s`}>{para}</p>)}
+        </div>
+      </div>
+      <div class="lg:col-span-5 lg:pt-24">
+        <div class="aspect-[4/5] overflow-hidden rounded-[24px]" data-mask>
+          <div class="h-full" data-parallax="0.12"><img src={wide} alt={c.alt} loading="lazy" class="media-grade h-full w-full object-cover" style={`object-position:${pkg.pos}`} /></div>
+        </div>
+      </div>
+    </div>
+
+    {p.blocks && (
+      <div class="container-x mt-16 grid gap-6 md:mt-24">
+        {p.blocks.map((b) =>
+          b.type === 'list' ? (
+            <div class="glass-card" data-reveal>
+              <h3 class="font-display text-3xl md:text-4xl">{b.title}</h3>
+              <ul class="tick-list mt-8 md:grid-cols-2 md:gap-x-10">{b.items.map((it) => <li>{it}</li>)}</ul>
+            </div>
+          ) : b.type === 'groups' ? (
+            <div>
+              {b.title && <h3 class="mb-8 font-display text-3xl md:text-4xl" data-reveal>{b.title}</h3>}
+              <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {b.items.map((g, i) => (
+                  <li class="glass-card" data-reveal style={`--d:${(i % 3) * 0.08}s`}>
+                    <p class="index-num text-gold" data-pagefind-ignore>{String(i + 1).padStart(2, '0')}</p>
+                    <h4 class="mt-4 font-display text-2xl md:text-3xl">{g.t}</h4>
+                    {g.d && <p class="mt-3 leading-relaxed text-bone/72">{g.d}</p>}
+                    {g.list && <ul class="tick-list mt-5 text-bone/78">{g.list.map((it) => <li>{it}</li>)}</ul>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p class="mx-auto mt-6 max-w-4xl text-center font-display text-[clamp(1.5rem,2.6vw,2.3rem)] leading-snug text-balance text-gold-soft italic" data-reveal>{b.text}</p>
+          ),
+        )}
+      </div>
+    )}
+  </section>
+
+  <!-- 2. Itinerary -->
+  <section id="itinerary" class="relative scroll-mt-28 overflow-hidden py-24 md:py-36">
+    <div class="absolute inset-[-10%_0]" data-parallax="0.2" aria-hidden="true">
+      <img src={photoSrc('tambo-clearing', 1280)} alt="" loading="lazy" class="media-grade h-full w-full object-cover opacity-30" />
+    </div>
+    <div class="absolute inset-0 bg-gradient-to-b from-forest-950 via-forest-950/75 to-forest-950" aria-hidden="true"></div>
+    <Mist position="mid" opacity={0.4} />
+    <div class="container-x relative grid gap-14 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <div class="lg:sticky lg:top-40">
+          <SectionHead index="02" eyebrow={c.itinEyebrow} title={c.itinTitle} />
+          <p class="mt-8 max-w-sm text-sm leading-relaxed text-bone/60" data-reveal>{c.itinNote}</p>
+        </div>
+      </div>
+      <ol class="itin lg:col-span-7 lg:col-start-6">
+        {itin.map((ph, i) => (
+          <li data-reveal style={`--d:${i * 0.06}s`}>
+            <div class="glass-card" data-tilt="0.4">
+              <p class="eyebrow text-gold-soft">{ph.when}</p>
+              <h3 class="mt-3 font-display text-2xl md:text-3xl">{ph.t}</h3>
+              <p class="mt-3 leading-relaxed text-bone/72">{ph.d}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 3. Meet the shamans -->
+  <section id="shamans" class="relative scroll-mt-28 overflow-hidden py-24 md:py-36">
+    <SunRays x="20%" y="-20%" intensity={0.55} />
+    <GoldDust density={0.8} />
+    <Sparkles count={22} seed={idx * 5 + 11} />
+    <div class="container-x relative grid items-start gap-14 lg:grid-cols-12">
+      <div class="lg:col-span-5 lg:sticky lg:top-32">
+        <div class="shaman-art" data-reveal>
+          <span class="shaman-art__ring" aria-hidden="true"></span>
+          <div class="shaman-art__photo">
+            <!-- TODO (owner): replace with a photo of the healers, e.g. <img src="/media/healers.webp" alt="…" /> -->
+            <div class="shaman-art__placeholder">
+              <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><circle cx="28" cy="28" r="27"></circle><path d="M28 10c6 7 6 15 0 22-6-7-6-15 0-22zM28 32v14M20 40c3-1 6 0 8 3 2-3 5-4 8-3"></path></svg>
+              <p class="eyebrow max-w-[18ch] leading-loose">{c.photoSlot}</p>
+            </div>
+          </div>
+          <div class="shaman-art__orb" aria-hidden="true"><img src="/media/pillar-safety.webp" alt="" loading="lazy" /></div>
+        </div>
+      </div>
+      <div class="lg:col-span-6 lg:col-start-7">
+        <SectionHead index="03" eyebrow={c.shEyebrow} title={c.shTitle} />
+        <div class="mt-10 grid gap-6 leading-relaxed text-bone/80 md:text-lg">
+          {shamanText.map((para, i) => <p data-reveal style={`--d:${i * 0.06}s`}>{para}</p>)}
+        </div>
+        <div class="glass-card mt-14" data-reveal>
+          <p class="eyebrow text-gold-soft">{c.privEyebrow}</p>
+          <h3 class="mt-4 font-display text-3xl md:text-4xl" set:html={c.privTitle} />
+          <div class="mt-6 grid gap-4 leading-relaxed text-bone/75">
+            {privateText.map((para) => <p>{para}</p>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Book a retreat -->
+  <section id="book" class="relative scroll-mt-28 overflow-hidden py-24 md:py-36">
+    <div class="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_40%,rgba(212,162,76,0.14),transparent_70%)]" aria-hidden="true"></div>
+    <div class="container-x relative grid gap-14 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <SectionHead index="04" eyebrow={c.bookEyebrow} title={c.bookTitle} />
+        <p class="mt-8 max-w-md leading-relaxed text-bone/72" data-reveal>{c.bookText}</p>
+      </div>
+      <form action={href(lang, 'book')} method="get" class="grid gap-4 lg:col-span-6 lg:col-start-7" data-reveal>
+        <input type="hidden" name="package" value={pkg.slug} />
+        <fieldset class="grid gap-4">
+          <legend class="sr-only">{lang === 'es' ? 'Duración de la estadía' : 'Length of stay'}</legend>
+          {LENGTHS.map((l, i) => (
+            <label class="length-opt">
+              <input type="radio" name="length" value={l.id} checked={i === 1} />
+              <span class="length-opt__dot" aria-hidden="true"></span>
+              <span>
+                <span class="block font-display text-2xl">{lengthLabel(l.id, lang)}</span>
+                <span class="mt-1 block text-sm text-bone/55">{l.days} {lang === 'es' ? 'días' : 'days'} · {l.nights} {lang === 'es' ? 'noches' : 'nights'}</span>
+              </span>
+              <span class="length-opt__price">{formatPrice(prices[l.id], lang)}<span class="block font-sans text-[0.62rem] tracking-[0.18em] text-bone/50 uppercase">{c.perPerson}</span></span>
+            </label>
+          ))}
+        </fieldset>
+        <button type="submit" class="btn btn-gold mt-4 w-full justify-center" data-magnetic><span>{c.book} →</span></button>
+        <p class="text-center text-xs leading-relaxed text-bone/50">{c.priceNote}</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Closing invitation + next package -->
+  <section class="relative overflow-hidden py-24 text-center md:py-36">
+    <GoldDust density={0.6} />
+    <div class="container-x relative">
+      <p class="rx-shine mx-auto max-w-4xl font-display text-[length:var(--text-title)] leading-[1.15] text-balance" data-split set:html={CLOSING[lang].replace(/(Amazon|Amazonía)/, '<em>$1</em>')} />
+    </div>
+  </section>
+  <a href={href(lang, `retreats/${next.slug}`)} class="group relative block overflow-hidden" data-portal data-portal-slot data-pagefind-ignore>
+    <span class="absolute inset-0 block" data-portal-frame>
+      <img src={next.img} alt="" loading="lazy" class="media-grade h-full w-full object-cover transition-transform duration-[2s] ease-[var(--ease-silk)] group-hover:scale-105" style={`object-position:${next.pos}`} />
+    </span>
+    <span class="absolute inset-0 bg-gradient-to-t from-ink/85 via-forest-950/45 to-forest-950/30"></span>
+    <span class="container-x relative flex min-h-[55svh] flex-col justify-end py-16 md:py-24">
+      <span class="eyebrow mb-6 text-gold">{c.nextLabel}</span>
+      <span class="flex items-end justify-between gap-8">
+        <span class="font-display text-[length:var(--text-headline)] leading-[0.95] transition duration-1000 group-hover:italic">{next[lang].short}</span>
+        <span class="eyebrow mb-4 hidden text-bone/70 md:block">{next[lang].tagline}</span>
+      </span>
+    </span>
+  </a>
+</Base>
+
+<script>
+  // Highlight the section the visitor is reading in the sticky section bar
+  function bindRxNav() {
+    const nav = document.querySelector('[data-rx-nav]');
+    if (!nav) return;
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')];
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.setAttribute('aria-current', String(a.hash === `#${e.target.id}`)));
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    links.forEach((a) => {
+      const s = document.querySelector(a.hash);
+      if (s) io.observe(s);
+      a.addEventListener('click', (ev) => {
+        if (!s) return;
+        ev.preventDefault();
+        const lenis = (window as any).svLenis;
+        lenis ? lenis.scrollTo(s, { offset: -90 }) : s.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+    document.addEventListener('astro:before-swap', () => io.disconnect(), { once: true });
+  }
+  document.addEventListener('astro:page-load', bindRxNav);
+</script>

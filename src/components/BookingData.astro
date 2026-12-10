@@ -1,0 +1,28 @@
+---
+/**
+ * Shared data for the offer, payment and confirmation pages (read by
+ * src/scripts/booking-pages.ts): package titles, lengths, prices and labels.
+ */
+import type { Lang } from '../config';
+import { SITE } from '../config';
+import { LENGTHS, OFFER_VALID_DAYS, PACKAGES, PRICES, PRICE_CURRENCY, PRIVATE_ROOM_SUPPLEMENT, lengthLabel } from '../data/retreats';
+interface Props { lang: Lang; page: 'offer' | 'payment' | 'confirmed' }
+const { lang, page } = Astro.props;
+const data = {
+  page,
+  lang,
+  locale: lang === 'es' ? 'es-PE' : 'en-GB',
+  currency: PRICE_CURRENCY,
+  supplement: PRIVATE_ROOM_SUPPLEMENT,
+  validDays: OFFER_VALID_DAYS,
+  prices: PRICES,
+  titles: Object.fromEntries(PACKAGES.map((p) => [p.slug, p[lang].title])),
+  lengths: Object.fromEntries(LENGTHS.map((l) => [l.id, { days: l.days, nights: l.nights, label: lengthLabel(l.id, lang) }])),
+  base: lang === 'es' ? '/es' : '',
+  contact: { email: SITE.email, phone: SITE.phone, whatsapp: SITE.whatsapp },
+  s: lang === 'es'
+    ? { tbc: '[Precio por confirmar]', nights: 'noches', days: 'días', private: 'Habitación privada', shared: 'Habitación compartida', perPerson: 'por persona', supplement: 'suplemento habitación privada', total: 'Total', guest: 'huésped', guests: 'huéspedes' }
+    : { tbc: '[Price to be confirmed]', nights: 'nights', days: 'days', private: 'Private room', shared: 'Shared room', perPerson: 'per person', supplement: 'private room supplement', total: 'Total', guest: 'guest', guests: 'guests' },
+};
+---
+<script type="application/json" id="bk-data" set:html={JSON.stringify(data)} />

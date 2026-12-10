@@ -49,6 +49,17 @@ The owner wants the site to feel like an immersive digital universe: cosmic spac
 - The previous home page lives at `/healing-journey` ("Camino de Sanación"). Static fallbacks exist for no-JS and reduced motion everywhere.
 - Still to do from the brief: full-screen rainforest video backgrounds (need owner footage), interactive location map (needs the location), interactive 3D galleries, more per-page variety, real photos for Accommodation/Experiences/Preparation, higher-resolution originals of the intro images.
 
+## Retreats & Experiences + booking (owner brief, 2026-12-10)
+- **Hub featured card** (top of `#hub` in `index.astro`, styles `.hfeat*` in `hub.css`, motion `startFeature()` in `hub.ts`): "Retreat & Experiences", a big card with its own 3D canvas (a turning double helix of light inside a slow star tunnel), cursor tilt, depth layers, floating package thumbnails and an animated gold/violet rim. It opens `/retreats` with the **warp portal** (`data-portal="warp"`). The 8 destination panels now sit below it in `.hub-field`.
+- **Portal** now works from any page: `[data-portal-frame]` marks the image that grows, `[data-portal-slot]` the element marked chosen; a dark veil dissolves the page behind.
+- **Data**: everything for packages lives in `src/data/retreats.ts`: 7 packages (owner copy, EN/ES), 2 info cards, lengths (5 days / 1 week / 2 weeks), `PRICES` (null = "[Price to be confirmed]"), `PRIVATE_ROOM_SUPPLEMENT`, `ROOMS` (2 rooms × 2 people), SAMPLE `RETREAT_DATES` with all five statuses, illustrative itineraries, the shamans copy, What's included / not included, Fun stuff to bring, `POLICIES` and `BANK` placeholders.
+- **Pages**: `/retreats` (intro, floating 3D package cards with tilt + portal, info cards, travel globe, closing pitch), `/retreats/[pkg]` (Description → Itinerary → Meet the shamans (photo slot TODO) → Book a retreat (3 lengths with prices) → closing pitch → next package), `/retreats/whats-included`, `/retreats/what-to-bring`.
+- **Booking journey** (`/book`, `src/scripts/book.ts`): dates & availability → details → suitability screening (with "why we ask", medical review, informed consent) → review → Netlify Form `booking-enquiry`. Each step blocks until complete. Then `/book/offer` (agreement) → `/book/payment` → `/book/confirmed` (`src/scripts/booking-pages.ts`). `?preview=1` shows an example from the guest's own enquiry, never payable.
+- **Payments**: Stripe Checkout via Netlify Functions (`netlify/functions/checkout.mts`, `checkout-status.mts`): card details are only ever typed on Stripe's page. Only **signed offers** can be paid: the team creates the offer link at `/book/admin` (`offer-sign.mts`). Netlify env vars needed: `STRIPE_SECRET_KEY`, `OFFER_SECRET` (32+ random characters), `OFFER_ADMIN_PASSPHRASE`. Amounts are computed on the server from `PRICES`.
+- **Travel globe** (`TravelGlobe.astro`, `src/scripts/globe.ts`, land dots in `public/data/land-dots.json` from Natural Earth via world-atlas): plane flying great-circle routes to Lima (LIM); drag to turn.
+- Generic 3D tilt for any `[data-tilt]` element: `src/scripts/tilt.ts` (do not put `data-tilt` on the same element as `data-reveal`).
+- Booking pages use `noindex` (Base prop) and are left out of the sitemap and site search.
+
 ## Content notes
 - Include a clear medical screening and safety page. Ayahuasca interacts dangerously with some medications (e.g. SSRIs, MAOI-related drugs). Do not make medical or healing-outcome claims. Describe the experience and the retreat's approach honestly.
 - Keep tone respectful toward the Amazonian traditions involved.
@@ -58,6 +69,7 @@ The owner wants the site to feel like an immersive digital universe: cosmic spac
 2. Dates, prices, what is included
 3. Tradition, facilitators and bios
 4. Photos and logo (use clearly marked placeholders until supplied)
+5. Prices, real retreat dates, detailed itineraries, healer photos/bios, terms, cancellation policy, bank details, the medical reviewer's name and qualifications, the destination airport (all marked in `src/data/retreats.ts` and the booking pages).
 
 ## Next steps
 1. Confirm Netlify deploys from main and enable Forms detection.
