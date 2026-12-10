@@ -17,11 +17,13 @@ if (!reduced) {
   gsap.ticker.add((time) => lenis?.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
 }
+// Shared with page scripts (e.g. the immersive home) that need to scroll smoothly.
+(window as any).svLenis = lenis;
 
 /* ---------- Intro (once per session) ---------- */
 let introDelay = 0;
 try {
-  if (!sessionStorage.getItem('sv-intro') && !reduced) introDelay = 2.7;
+  if (!sessionStorage.getItem('sv-intro') && !reduced && document.getElementById('intro')) introDelay = 2.7;
   sessionStorage.setItem('sv-intro', '1');
 } catch {}
 
@@ -593,3 +595,11 @@ document.addEventListener('astro:page-load', () => {
   document.fonts.ready.then(setup);
 });
 document.addEventListener('astro:before-swap', teardown);
+// Page swaps replace <html> attributes: restore the flags set by the inline head script,
+// so the sunrise intro never replays after the visitor has already seen an opening.
+document.addEventListener('astro:after-swap', () => {
+  root.classList.add('js');
+  try {
+    if (sessionStorage.getItem('sv-intro')) root.classList.add('intro-seen');
+  } catch {}
+});

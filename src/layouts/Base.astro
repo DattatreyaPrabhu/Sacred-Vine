@@ -15,9 +15,11 @@ interface Props {
   description: string;
   /** Header text colour over the first section. */
   tone?: 'light' | 'dark';
+  /** Play the golden sunrise intro. The home page has its own immersive opening instead. */
+  intro?: boolean;
 }
 
-const { lang, title, description, tone = 'light' } = Astro.props;
+const { lang, title, description, tone = 'light', intro = true } = Astro.props;
 const ui = t(lang);
 const slug = slugFromPath(Astro.url.pathname);
 const fullTitle = slug ? `${title} — ${SITE.name}` : `${SITE.name} — ${title}`;
@@ -64,8 +66,8 @@ const alt = {
 
     <Backdrop />
 
-    <!-- Intro: a golden sunrise, plays once per visit -->
-    <div id="intro" class="fixed inset-0 z-[90] flex items-center justify-center overflow-hidden bg-ink" aria-hidden="true" transition:persist="intro">
+    <!-- Intro: a golden sunrise, plays once per visit (not on the home page, which opens with the 3D scene) -->
+    {intro && <div id="intro" class="fixed inset-0 z-[90] flex items-center justify-center overflow-hidden bg-ink" aria-hidden="true" transition:persist="intro">
       <div class="intro-sun absolute left-1/2 top-[62%] h-[70vmax] w-[70vmax] -translate-x-1/2 -translate-y-1/2 rounded-full"></div>
       <div class="intro-rays absolute inset-0"></div>
       <div class="relative text-center">
@@ -77,7 +79,7 @@ const alt = {
         <span class="intro-line mx-auto mt-6 block h-px w-48 origin-center"></span>
         <p class="intro-sub eyebrow mt-6 text-gold-soft/80">{SITE.tagline[lang]}</p>
       </div>
-    </div>
+    </div>}
 
     <div id="cursor" class="pointer-events-none fixed top-0 left-0 z-[95] hidden md:block" aria-hidden="true" transition:persist="cursor">
       <span class="cursor-dot"></span>

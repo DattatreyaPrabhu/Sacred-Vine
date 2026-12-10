@@ -31,12 +31,20 @@ Goal: a high-end, calm, premium site with excellent UI/UX that builds trust with
 - Mobile-first, accessible, fast (target Lighthouse 90+)
 
 ## Pages (built)
-Home, Our Story, The Retreat, Our Ceremonies, The Amazon, The Journey, Safety & Screening,
+Home (immersive 3D opening), Healing Journey (the former home page), Our Story, The Retreat, Our Ceremonies, The Amazon, The Journey, Safety & Screening,
 Gallery, Films, FAQ, Contact, Apply. English at /slug, Spanish at /es/slug.
 Also: floating WhatsApp button, Pagefind search, Netlify Forms (application, enquiry).
 Style brief: world-class luxury eco retreat + award-winning creative agency; cinematic video,
 refined typography, sophisticated motion, elegant page transitions, excellent mobile.
 See README.md for structure and how to swap placeholder media.
+
+## Immersive home opening (2026-12-10)
+- Owner brief: a cinematic, immersive 3D opening modelled on a reference screen recording: 3D depth, floating glass cards, glassmorphism, glowing particles, parallax (scroll + cursor), cinematic transitions.
+- Files: `src/pages/[...lang]/index.astro` (markup + EN/ES copy), `src/styles/immersive.css`, `src/scripts/immersive.ts`.
+- Sequence (scroll-driven, pinned stage): golden vortex around a glass emblem → dive into a forest of light (headline) → particles twist into the vine (double helix) → 7 glass chapter cards orbit the vine → closing invitation. Canvas 2D with real 3D projection; no new libraries.
+- Static fallback for no-JS and reduced motion. The old sunrise intro (`Base.astro`, `intro` prop) is off on the home page and plays at most once per session elsewhere.
+- Cards are placeholders built from existing pages: the owner is sending the real card designs next, then the home page content/features.
+- The previous home page now lives at `/healing-journey` (`/es/healing-journey`, "Camino de Sanación") and is in the nav.
 
 ## Content notes
 - Include a clear medical screening and safety page. Ayahuasca interacts dangerously with some medications (e.g. SSRIs, MAOI-related drugs). Do not make medical or healing-outcome claims. Describe the experience and the retreat's approach honestly.

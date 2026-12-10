@@ -5,6 +5,7 @@ export const languages: Record<Lang, string> = { en: 'English', es: 'Español' }
 /** Route slugs are shared between languages; Spanish lives under /es/. */
 export const nav = [
   { slug: '', en: 'Home', es: 'Inicio' },
+  { slug: 'healing-journey', en: 'Healing Journey', es: 'Camino de Sanación' },
   { slug: 'our-story', en: 'Our Story', es: 'Nuestra Historia' },
   { slug: 'the-retreat', en: 'The Retreat', es: 'El Retiro' },
   { slug: 'ceremonies', en: 'Our Ceremonies', es: 'Nuestras Ceremonias' },
