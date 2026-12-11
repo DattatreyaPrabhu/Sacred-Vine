@@ -809,3 +809,22 @@ html.js [data-mask].is-in > * {
   transform: translateY(-4px);
   box-shadow: inset 0 1px 0 rgba(255, 240, 201, 0.35), 0 0 40px rgba(242, 214, 151, 0.18), 0 30px 70px -30px rgba(0, 0, 0, 0.65);
 }
+
+/* ------------------------------------------------------------------ */
+/* Owner request (2026-12-11): the mist, star sparkles, golden          */
+/* particles and glowing suns belong to the home page only.            */
+/* Every other page is calm and clear.                                 */
+/* ------------------------------------------------------------------ */
+body:not(.is-home) :is(.sun-rays, .mist, .sparkles, canvas[data-gold-dust], .media-glow, .scene-sun, .scene-rays, .scene-star, .scene-drift),
+body:not(.is-home) #intro :is(.intro-sun, .intro-rays) {
+  display: none !important;
+}
+body:not(.is-home) main > section:is(.bg-bone, .bg-sand, .bg-ruby-light) {
+  background-image: none;
+}
+body:not(.is-home) :is(main > section.bg-bone, main > section.bg-sand, main > section.bg-ruby-light, footer)::before {
+  box-shadow: none;
+}
+html.js body:not(.is-home) main > section.is-lit::after {
+  animation: none;
+}

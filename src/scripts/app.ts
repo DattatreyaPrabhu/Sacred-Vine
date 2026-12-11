@@ -187,6 +187,7 @@ type Mote = { x: number; y: number; r: number; vx: number; vy: number; tw: numbe
 function startGoldDust() {
   if (reduced) return;
   document.querySelectorAll<HTMLCanvasElement>('canvas[data-gold-dust]').forEach((canvas) => {
+    if (getComputedStyle(canvas).display === 'none') return; // hidden on inner pages
     const ctx2d = canvas.getContext('2d');
     if (!ctx2d) return;
     const density = parseFloat(canvas.dataset.goldDust || '1');

@@ -20,9 +20,11 @@ const c = {
       {
         t: 'The experience',
         qs: [
-          { q: 'I have never taken ayahuasca. Is this retreat suitable for me?', a: 'Yes. Many guests come for the first time. Our Introductory Retreat is designed as a gentle, well-supported first encounter, and you will be fully prepared before you arrive.' },
-          { q: 'What is a plant dieta?', a: 'A dieta is a period of drinking a single master plant while following a strict, simple diet and spending time in quiet solitude. It is the foundation of Amazonian plant medicine. Read more on our <a href="{ceremonies}">Ceremonies</a> page.' },
-          { q: 'How many ceremonies will I attend?', a: 'It depends on your programme: typically four ceremonies on the 8-day retreat, six on the 12-day retreat, and more on extended dietas. You may sit out any ceremony.' },
+          { q: 'I have never taken ayahuasca. Is this retreat suitable for me?', a: 'Many guests come for the first time. Suitability is decided through screening, and you will be fully prepared before you arrive.' },
+          { q: 'What is a traditional plant dieta?', a: 'It is a period of highly focused self-reflection and healing, working with a master plant and under the care of the shaman. Read more on our <a href="{ceremonies}">Ceremonies</a> page.' },
+          { q: 'What foods can I eat during a dieta?', a: 'Rice, vegetables, fish and water.' },
+          { q: 'How many ceremonies will I attend?', a: 'It depends on your package and length of stay. You may sit out any ceremony. [Ceremony numbers to be confirmed.]' },
+          { q: 'How long does a ceremony last?', a: 'Ceremonies can last several hours, usually 4 to 5 hours, with the duration varying depending on the ceremony and individual experience.' },
           { q: 'Will I vomit?', a: 'Purging is common and considered part of the cleansing process in the tradition. Not everyone purges, and facilitators are with you throughout.' },
           { q: 'Can you guarantee a particular outcome?', a: 'No. We make no promises about healing or results. Experiences vary greatly. What we can promise is a safe, honest and carefully held environment.' },
         ],
@@ -30,15 +32,18 @@ const c = {
       {
         t: 'Safety & health',
         qs: [
+          { q: 'Can I participate if I take medication?', a: 'All medications and supplements must be disclosed during screening. Some medications interact dangerously with ayahuasca, and never stop or change a medication without your prescribing doctor.' },
           { q: 'I take antidepressants. Can I attend?', a: 'Many antidepressants interact dangerously with ayahuasca. Please disclose all medication in your application, and never stop or change medication without your prescribing doctor. See <a href="{safety}">Safety & Screening</a>.' },
           { q: 'Is there medical support on site?', a: 'Facilitators trained in first aid are present at every ceremony, and we have a written emergency plan with transport to medical care. [Details to be confirmed.]' },
           { q: 'Why do you ask so many questions about my health?', a: 'Because some conditions and medications make ayahuasca unsafe. Honest screening protects you, other guests and our team.' },
+          { q: 'Do I need to follow a special diet before arriving?', a: 'Yes. Guests may be asked to follow specific dietary and lifestyle guidelines before arrival, which will be provided during the preparation process. See <a href="{preparation}">Preparation &amp; Expectations</a>.' },
         ],
       },
       {
         t: 'Travel & stay',
         qs: [
-          { q: 'How do I get to the retreat?', a: 'Fly into Lima, then take a domestic flight to the nearest city, where our team meets you for a road and river transfer. [Route to be confirmed.]' },
+          { q: 'How do I get to the retreat centre?', a: 'Guests travel to the arrival airport in Peru, Lima, then fly from Lima into Iquitos, where our team coordinates the onward transfer to the retreat centre: a boat journey along the Amazon River to Sinchicuy village and a short final walk. See <a href="{location}">Our location</a>.' },
+          { q: 'Is airport pickup included?', a: 'Yes. Augusto will pick you up from the airport in Iquitos and transfer you to the retreat centre.' },
           { q: 'Do I need vaccinations?', a: 'Please consult a travel health clinic. Yellow fever vaccination is commonly recommended for travel to the Peruvian Amazon.' },
           { q: 'Will I have phone or internet access?', a: 'Signal is limited and we encourage a digital pause during your stay, especially during dieta. Emergency communication is always available.' },
           { q: 'What should I pack?', a: 'Light, long-sleeved clothing, a rain jacket, a headlamp with red light, insect repellent and comfortable sandals. A full packing list is sent after booking.' },
@@ -47,9 +52,10 @@ const c = {
       {
         t: 'Booking',
         qs: [
-          { q: 'How do I book?', a: 'Every stay begins with an <a href="{apply}">application</a>. After a medical review and a personal call, we confirm your place and send booking details.' },
+          { q: 'How do I book?', a: 'Choose a <a href="{retreats}">package</a>, then check dates and send an enquiry through our <a href="{book}">booking page</a>. After suitability screening and review, we confirm your place and send booking details.' },
           { q: 'What is included in the price?', a: 'Typically airport transfers, accommodation, dieta meals, ceremonies, plant baths, facilitation and integration support. Full details are shared after you apply. [To be confirmed.]' },
           { q: 'What is your cancellation policy?', a: '[Cancellation and refund policy to be supplied by the owner.]' },
+          { q: 'Who can I contact if I have questions before booking?', a: '<strong>Augusto Guerra Macedo</strong><br/>Phone: <a href="tel:+51918064067">+51 918 064 067</a><br/><br/>or<br/><br/><strong>Michelle Martin</strong><br/>Phone: <a href="tel:0437491182">0437 491 182</a><br/>Email: <a href="mailto:mishmockovic@gmail.com">mishmockovic@gmail.com</a>' },
           { q: 'Is ayahuasca legal in Peru?', a: 'In Peru, the traditional knowledge and uses of ayahuasca by native Amazonian communities were declared part of the Cultural Heritage of the Nation in 2008. Please check the laws of your home country regarding travel and return.' },
         ],
       },
@@ -66,9 +72,11 @@ const c = {
       {
         t: 'La experiencia',
         qs: [
-          { q: 'Nunca he tomado ayahuasca. ¿Este retiro es adecuado para mí?', a: 'Sí. Muchos huéspedes vienen por primera vez. Nuestro Retiro Introductorio está pensado como un primer encuentro suave y bien acompañado, y llegarás completamente preparado.' },
-          { q: '¿Qué es una dieta de plantas?', a: 'Una dieta es un periodo en el que se bebe una sola planta maestra mientras se sigue una alimentación estricta y sencilla, pasando tiempo en silencio y soledad. Es la base de la medicina de plantas amazónica. Lee más en <a href="{ceremonies}">Ceremonias</a>.' },
-          { q: '¿Cuántas ceremonias tendré?', a: 'Depende de tu programa: normalmente cuatro ceremonias en el retiro de 8 días, seis en el de 12 días, y más en las dietas extendidas. Puedes no participar en cualquier ceremonia.' },
+          { q: 'Nunca he tomado ayahuasca. ¿Este retiro es adecuado para mí?', a: 'Muchos huéspedes vienen por primera vez. La idoneidad se decide mediante la evaluación, y llegarás completamente preparado.' },
+          { q: '¿Qué es una dieta tradicional de plantas?', a: 'Es un periodo de autorreflexión y sanación muy enfocado, trabajando con una planta maestra y bajo el cuidado del chamán. Lee más en <a href="{ceremonies}">Ceremonias</a>.' },
+          { q: '¿Qué puedo comer durante una dieta?', a: 'Arroz, verduras, pescado y agua.' },
+          { q: '¿Cuántas ceremonias tendré?', a: 'Depende de tu paquete y de la duración de tu estadía. Puedes no participar en cualquier ceremonia. [Número de ceremonias por confirmar.]' },
+          { q: '¿Cuánto dura una ceremonia?', a: 'Las ceremonias pueden durar varias horas, normalmente de 4 a 5 horas, y la duración varía según la ceremonia y la experiencia de cada persona.' },
           { q: '¿Voy a vomitar?', a: 'La purga es común y se considera parte del proceso de limpieza en la tradición. No todas las personas purgan, y los facilitadores te acompañan en todo momento.' },
           { q: '¿Pueden garantizar un resultado concreto?', a: 'No. No prometemos sanación ni resultados. Las experiencias varían mucho. Lo que sí prometemos es un entorno seguro, honesto y cuidadosamente sostenido.' },
         ],
@@ -76,15 +84,18 @@ const c = {
       {
         t: 'Seguridad y salud',
         qs: [
+          { q: '¿Puedo participar si tomo medicamentos?', a: 'Todos los medicamentos y suplementos deben declararse durante la evaluación. Algunos medicamentos interactúan de forma peligrosa con la ayahuasca, y nunca debes suspender ni cambiar un medicamento sin tu médico.' },
           { q: 'Tomo antidepresivos. ¿Puedo participar?', a: 'Muchos antidepresivos interactúan de forma peligrosa con la ayahuasca. Declara todos tus medicamentos en la postulación, y nunca suspendas ni cambies un medicamento sin tu médico. Consulta <a href="{safety}">Seguridad y Evaluación</a>.' },
           { q: '¿Hay apoyo médico en el lugar?', a: 'En cada ceremonia hay facilitadores con formación en primeros auxilios, y contamos con un plan de emergencia escrito con traslado a atención médica. [Detalles por confirmar.]' },
           { q: '¿Por qué hacen tantas preguntas sobre mi salud?', a: 'Porque algunas condiciones y medicamentos hacen que la ayahuasca no sea segura. Una evaluación honesta te protege a ti, a los demás huéspedes y a nuestro equipo.' },
+          { q: '¿Debo seguir una dieta especial antes de llegar?', a: 'Sí. Es posible que te pidamos seguir pautas específicas de alimentación y estilo de vida antes de llegar, que recibirás durante el proceso de preparación. Consulta <a href="{preparation}">Preparación y Expectativas</a>.' },
         ],
       },
       {
         t: 'Viaje y estadía',
         qs: [
-          { q: '¿Cómo llego al retiro?', a: 'Vuela a Lima y luego toma un vuelo nacional a la ciudad más cercana, donde nuestro equipo te recibe para un traslado por carretera y río. [Ruta por confirmar.]' },
+          { q: '¿Cómo llego al centro de retiro?', a: 'Los huéspedes viajan al aeropuerto de llegada en Perú, Lima, y desde Lima vuelan a Iquitos, donde nuestro equipo coordina el traslado al centro de retiro: un viaje en bote por el río Amazonas hasta el pueblo de Sinchicuy y una breve caminata final. Consulta <a href="{location}">Nuestra ubicación</a>.' },
+          { q: '¿Está incluido el recojo en el aeropuerto?', a: 'Sí. Augusto te recogerá en el aeropuerto de Iquitos y te trasladará al centro de retiro.' },
           { q: '¿Necesito vacunas?', a: 'Consulta un centro de salud del viajero. La vacuna contra la fiebre amarilla suele recomendarse para viajar a la Amazonía peruana.' },
           { q: '¿Tendré teléfono o internet?', a: 'La señal es limitada y animamos a hacer una pausa digital durante la estadía, especialmente en dieta. Siempre hay comunicación para emergencias.' },
           { q: '¿Qué debo llevar?', a: 'Ropa ligera de manga larga, chaqueta impermeable, linterna frontal con luz roja, repelente y sandalias cómodas. Enviamos una lista completa tras la reserva.' },
@@ -93,9 +104,10 @@ const c = {
       {
         t: 'Reservas',
         qs: [
-          { q: '¿Cómo reservo?', a: 'Cada estadía comienza con una <a href="{apply}">postulación</a>. Tras una revisión médica y una llamada personal, confirmamos tu lugar y enviamos los detalles de la reserva.' },
+          { q: '¿Cómo reservo?', a: 'Elige un <a href="{retreats}">paquete</a>, revisa las fechas y envía una consulta desde nuestra <a href="{book}">página de reservas</a>. Tras la evaluación de idoneidad y la revisión, confirmamos tu lugar y enviamos los detalles de la reserva.' },
           { q: '¿Qué incluye el precio?', a: 'Normalmente traslados desde el aeropuerto, alojamiento, comidas de dieta, ceremonias, baños de plantas, facilitación y acompañamiento de integración. Los detalles completos se comparten tras tu postulación. [Por confirmar.]' },
           { q: '¿Cuál es la política de cancelación?', a: '[Política de cancelación y reembolso por recibir del propietario.]' },
+          { q: '¿A quién puedo contactar si tengo preguntas antes de reservar?', a: '<strong>Augusto Guerra Macedo</strong><br/>Teléfono: <a href="tel:+51918064067">+51 918 064 067</a><br/><br/>o<br/><br/><strong>Michelle Martin</strong><br/>Teléfono: <a href="tel:0437491182">0437 491 182</a><br/>Correo: <a href="mailto:mishmockovic@gmail.com">mishmockovic@gmail.com</a>' },
           { q: '¿Es legal la ayahuasca en el Perú?', a: 'En el Perú, los conocimientos y usos tradicionales de la ayahuasca por las comunidades nativas amazónicas fueron declarados Patrimonio Cultural de la Nación en 2008. Consulta las leyes de tu país de origen sobre viaje y regreso.' },
         ],
       },
@@ -107,7 +119,11 @@ const fill = (s: string) =>
   s
     .replace('{ceremonies}', href(lang, 'ceremonies'))
     .replace('{safety}', href(lang, 'safety'))
-    .replace('{apply}', href(lang, 'apply'));
+    .replace('{apply}', href(lang, 'apply'))
+    .replace('{preparation}', href(lang, 'preparation'))
+    .replace('{location}', href(lang, 'the-retreat') + '#location')
+    .replace('{retreats}', href(lang, 'retreats'))
+    .replace('{book}', href(lang, 'book'));
 ---
 
 <Base lang={lang} title={c.title} description={c.desc}>

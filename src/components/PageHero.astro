@@ -12,7 +12,7 @@ interface Props {
   scene: SceneName;
   seed?: number;
   index?: string;
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   lede?: string;
   video?: string;
@@ -22,7 +22,7 @@ interface Props {
   alt?: string;
   size?: 'full' | 'tall';
 }
-const { lang, scene, seed = 4, index, eyebrow, title, lede, video, poster, src, photo, alt, size = 'tall' } = Astro.props;
+const { lang, scene, seed = 4, index, eyebrow = '', title, lede, video, poster, src, photo, alt, size = 'tall' } = Astro.props;
 const ui = t(lang);
 ---
 
@@ -37,11 +37,13 @@ const ui = t(lang);
   <GoldDust />
 
   <div class="container-x relative pt-40 pb-16 md:pb-24">
-    <div class="mb-8 flex items-center gap-4 text-bone/80" data-hero-fade data-pagefind-ignore>
-      {index && <span class="index-num text-gold">{index}</span>}
-      <span class="h-px w-12 bg-gradient-to-r from-gold to-transparent"></span>
-      <span class="eyebrow">{eyebrow}</span>
-    </div>
+    {(index || eyebrow) && (
+      <div class="mb-8 flex items-center gap-4 text-bone/80" data-hero-fade data-pagefind-ignore>
+        {index && <span class="index-num text-gold">{index}</span>}
+        <span class="h-px w-12 bg-gradient-to-r from-gold to-transparent"></span>
+        {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+      </div>
+    )}
     <h1 class="max-w-[16ch] text-[length:var(--text-headline)] text-balance" data-split data-split-hero set:html={title} />
     {
       lede && (

@@ -4,22 +4,19 @@ import PageHero from '../../components/PageHero.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import Scene from '../../components/Scene.astro';
 import NextChapter from '../../components/NextChapter.astro';
-import { href, langPaths, t } from '../../i18n/ui';
+import { langPaths } from '../../i18n/ui';
 import type { Lang } from '../../config';
 import type { SceneName } from '../../lib/scene';
 
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
-const ui = t(lang);
 
 const c = {
   en: {
     title: 'The Retreat',
-    desc: 'Private tambos, a ceremonial maloca, medicine gardens and riverside spaces in a private Amazon reserve.',
+    desc: 'Private tambos, a ceremonial maloca, medicine gardens and riverside spaces in Sinchicuy, on the Amazon River near Iquitos, Peru.',
     eyebrow: 'The retreat',
-    hero: 'Built <em>lightly,</em> held deeply',
     heroAlt: 'A thatched tambo and a wooden cabin among rainforest trees in warm evening light',
-    lede: 'A private reserve of rainforest and river, with a handful of tambos, a ceremonial maloca and gardens of medicinal plants, all designed to disappear into the forest.',
     stayEyebrow: 'Accommodation',
     stayTitle: 'Your own <em>tambo</em> in the trees',
     stay: [
@@ -29,33 +26,31 @@ const c = {
     stayList: ['Private tambo with terrace', 'Private bathroom', 'Mosquito-screened', 'Hammock and reading space', 'Daily care visits during dieta', 'Filtered drinking water'],
     facEyebrow: 'Facilities',
     facTitle: 'Spaces for <em>ceremony,</em> rest and integration',
-    facilities: [
-      { s: 'maloca', t: 'The Maloca', d: 'A large circular ceremonial house with a high palm-thatch roof, where night ceremonies are held.' },
-      { s: 'garden', t: 'Medicine Garden', d: 'Cultivated master plants and healing herbs, used for dietas and flower baths.' },
-      { s: 'river', t: 'River Deck', d: 'A quiet platform over the water for mornings, journaling and conversation.' },
-      { s: 'fire', t: 'Integration House', d: 'A shared space for group circles, one-to-one sessions and meals outside of dieta.' },
-    ],
     gardEyebrow: 'Gardens & surroundings',
-    gardTitle: 'The forest <em>is</em> the architecture',
-    gard: 'Trails wind between giant trees, streams and clearings. Mornings begin with birdsong and mist; evenings end with frogs, insects and the occasional distant storm. Every path, bench and tambo has been placed to keep the forest intact.',
-    progEyebrow: 'Programmes',
-    progTitle: 'Stays and <em>dietas</em>',
-    progs: [
-      { d: '8 days', n: 'Introductory Retreat', l: ['4 ceremonies', 'Short plant dieta', 'Preparation & integration circles', 'Shared or private tambo'] },
-      { d: '12 days', n: 'Plant Dieta Retreat', l: ['6 ceremonies', 'Master-plant dieta in a private tambo', 'One-to-one integration', 'Flower baths and plant baths'] },
-      { d: '21 days', n: 'Extended Dieta', l: ['Up to 9 ceremonies', 'Traditional long dieta', 'For returning guests', 'Extended integration support'] },
+    places: ['Main hall', 'Retreat room', 'Retreat room', 'The maloca', 'The land'],
+    locEyebrow: 'Sinchicuy · Amazon River',
+    locTitle: 'Our <em>location</em>',
+    loc: [
+      'Your journey into the Amazon begins in Lima, Peru, where you will connect with a domestic flight to Iquitos.',
+      'Upon arrival at Iquitos Airport, you will be welcomed by Augusto, who will organise your onward transportation.',
+      'From Iquitos, you will travel by boat along the Amazon River, taking in the surrounding rainforest and river landscape as you make your way towards Sinchicuy village.',
+      'Once you arrive at the village, you will complete the final walk to our retreat centre. The retreat centre is nestled in Sinchicuy along the Amazon River.',
     ],
-    priceTitle: 'Dates & pricing',
-    price: 'Retreat dates, pricing and inclusions are shared personally after your application. [To be confirmed by the owner.]',
-    included: 'Typically included: airport transfer, all accommodation and dieta meals, ceremonies, plant baths, facilitation, and preparation & integration support.',
+    glance: 'Your journey at a glance',
+    steps: [
+      { t: 'International flight to Lima, Peru.' },
+      { t: 'Domestic flight from Lima to Iquitos.' },
+      { t: 'Airport pickup and welcome by Augusto.' },
+      { t: 'Boat journey along the Amazon River.' },
+      { t: 'Arrival at Sinchicuy village.' },
+      { t: 'Final walk to the retreat centre.' },
+    ],
   },
   es: {
     title: 'El Retiro',
-    desc: 'Tambos privados, una maloca ceremonial, jardines medicinales y espacios junto al río en una reserva amazónica privada.',
+    desc: 'Tambos privados, una maloca ceremonial, jardines medicinales y espacios junto al río en Sinchicuy, a orillas del río Amazonas cerca de Iquitos, Perú.',
     eyebrow: 'El retiro',
-    hero: 'Construido con <em>suavidad,</em> sostenido con profundidad',
     heroAlt: 'Un tambo con techo de hoja y una cabaña de madera entre árboles de la selva, con luz cálida de atardecer',
-    lede: 'Una reserva privada de selva y río, con unos pocos tambos, una maloca ceremonial y jardines de plantas medicinales, todo pensado para desaparecer en el bosque.',
     stayEyebrow: 'Alojamiento',
     stayTitle: 'Tu propio <em>tambo</em> entre los árboles',
     stay: [
@@ -65,104 +60,144 @@ const c = {
     stayList: ['Tambo privado con terraza', 'Baño privado', 'Protección contra mosquitos', 'Hamaca y espacio de lectura', 'Visitas diarias durante la dieta', 'Agua potable filtrada'],
     facEyebrow: 'Instalaciones',
     facTitle: 'Espacios para la <em>ceremonia,</em> el descanso y la integración',
-    facilities: [
-      { s: 'maloca', t: 'La Maloca', d: 'Una gran casa ceremonial circular con alto techo de palma, donde se realizan las ceremonias nocturnas.' },
-      { s: 'garden', t: 'Jardín Medicinal', d: 'Plantas maestras y hierbas sanadoras cultivadas, usadas para dietas y baños de flores.' },
-      { s: 'river', t: 'Mirador del Río', d: 'Una plataforma tranquila sobre el agua para las mañanas, la escritura y la conversación.' },
-      { s: 'fire', t: 'Casa de Integración', d: 'Un espacio compartido para círculos grupales, sesiones individuales y comidas fuera de la dieta.' },
-    ],
     gardEyebrow: 'Jardines y entorno',
-    gardTitle: 'El bosque <em>es</em> la arquitectura',
-    gard: 'Los senderos serpentean entre árboles gigantes, quebradas y claros. Las mañanas comienzan con cantos de aves y neblina; las noches terminan con ranas, insectos y alguna tormenta lejana. Cada sendero, banca y tambo ha sido ubicado para mantener el bosque intacto.',
-    progEyebrow: 'Programas',
-    progTitle: 'Estadías y <em>dietas</em>',
-    progs: [
-      { d: '8 días', n: 'Retiro Introductorio', l: ['4 ceremonias', 'Dieta breve de plantas', 'Círculos de preparación e integración', 'Tambo compartido o privado'] },
-      { d: '12 días', n: 'Retiro de Dieta de Plantas', l: ['6 ceremonias', 'Dieta de planta maestra en tambo privado', 'Integración individual', 'Baños de flores y de plantas'] },
-      { d: '21 días', n: 'Dieta Extendida', l: ['Hasta 9 ceremonias', 'Dieta tradicional larga', 'Para huéspedes que regresan', 'Acompañamiento extendido de integración'] },
+    places: ['Salón principal', 'Habitación del retiro', 'Habitación del retiro', 'La maloca', 'El terreno'],
+    locEyebrow: 'Sinchicuy · Río Amazonas',
+    locTitle: 'Nuestra <em>ubicación</em>',
+    loc: [
+      'Tu viaje a la Amazonía comienza en Lima, Perú, donde tomarás un vuelo nacional a Iquitos.',
+      'Al llegar al aeropuerto de Iquitos, te recibirá Augusto, quien organizará tu traslado.',
+      'Desde Iquitos viajarás en bote por el río Amazonas, contemplando la selva y el paisaje del río mientras avanzas hacia el pueblo de Sinchicuy.',
+      'Al llegar al pueblo, harás la caminata final hasta nuestro centro de retiro. El centro está ubicado en Sinchicuy, a orillas del río Amazonas.',
     ],
-    priceTitle: 'Fechas y precios',
-    price: 'Las fechas, precios e inclusiones se comparten personalmente después de tu postulación. [Por confirmar por el propietario.]',
-    included: 'Normalmente incluye: traslado desde el aeropuerto, todo el alojamiento y las comidas de dieta, ceremonias, baños de plantas, facilitación y acompañamiento de preparación e integración.',
+    glance: 'Tu viaje de un vistazo',
+    steps: [
+      { t: 'Vuelo internacional a Lima, Perú.' },
+      { t: 'Vuelo nacional de Lima a Iquitos.' },
+      { t: 'Recojo en el aeropuerto y bienvenida de Augusto.' },
+      { t: 'Viaje en bote por el río Amazonas.' },
+      { t: 'Llegada al pueblo de Sinchicuy.' },
+      { t: 'Caminata final hasta el centro de retiro.' },
+    ],
   },
 }[lang];
 ---
 
 <Base lang={lang} title={c.title} description={c.desc}>
-  <PageHero lang={lang} scene="tambo" seed={3} photo="tambo-cabin" alt={c.heroAlt} index="II" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
+  <PageHero lang={lang} scene="tambo" seed={3} photo="tambo-cabin" alt={c.heroAlt} index="II" eyebrow={c.eyebrow} title={c.title} />
 
   <section class="py-28 md:py-44">
-    <div class="container-x grid gap-16 lg:grid-cols-12">
-      <div class="aspect-[4/5] overflow-hidden lg:col-span-6" data-mask>
-        <div class="h-full"><Scene name="tambo" seed={6} lang={lang} class="h-full w-full" /></div>
+    <div class="container-x">
+      <div class="grid gap-12 lg:grid-cols-12">
+        <SectionHead index="01" eyebrow={c.stayEyebrow} title={c.stayTitle} class="lg:col-span-5" />
+        <div class="lg:col-span-6 lg:col-start-7">
+          <div class="prose-lux" data-reveal>{c.stay.map((p) => <p>{p}</p>)}</div>
+          <ul class="mt-10 grid grid-cols-1 gap-x-8 border-t border-bone/10 sm:grid-cols-2" data-reveal>
+            {c.stayList.map((s) => <li class="flex items-center gap-3 border-b border-bone/10 py-4 text-sm text-bone/80"><span class="h-1 w-1 rounded-full bg-gold"></span>{s}</li>)}
+          </ul>
+        </div>
       </div>
-      <div class="self-center lg:col-span-5 lg:col-start-8">
-        <SectionHead index="01" eyebrow={c.stayEyebrow} title={c.stayTitle} />
-        <div class="prose-lux mt-10" data-reveal>{c.stay.map((p) => <p>{p}</p>)}</div>
-        <ul class="mt-10 grid grid-cols-1 gap-x-8 border-t border-bone/10 sm:grid-cols-2" data-reveal>
-          {c.stayList.map((s) => <li class="flex items-center gap-3 border-b border-bone/10 py-4 text-sm text-bone/80"><span class="h-1 w-1 rounded-full bg-gold"></span>{s}</li>)}
-        </ul>
-      </div>
+
+      <!-- Photo cards of the buildings and land. Real photos to come. -->
+      <ul class="place-cards mt-20 md:mt-28">
+        {c.places.map((n, i) => (
+          <li data-reveal style={`--d:${i * 0.08}s`}>
+            <figure class="place-card" data-tilt>
+              <div class="place-card__img">
+                <Scene name={(['maloca', 'tambo', 'tambo', 'maloca', 'canopy'] as SceneName[])[i]} seed={i + 40} lang={lang} class="h-full w-full" />
+              </div>
+              <figcaption class="mt-4 font-display text-2xl">{n}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
-  <section class="bg-forest-900 py-28 md:py-44">
+  <section class="bg-forest-900 py-28 md:py-40">
     <div class="container-x">
       <SectionHead index="02" eyebrow={c.facEyebrow} title={c.facTitle} class="max-w-3xl" />
-      <div class="mt-20 grid gap-x-8 gap-y-16 md:grid-cols-2">
-        {c.facilities.map((f, i) => (
-          <article class:list={['group', i % 2 === 1 && 'md:mt-32']} data-reveal>
-            <div class="aspect-[5/4] overflow-hidden">
-              <div class="h-full transition-transform duration-[1.6s] ease-[var(--ease-silk)] group-hover:scale-105">
-                <Scene name={f.s as SceneName} seed={i + 12} lang={lang} class="h-full w-full" />
-              </div>
-            </div>
-            <div class="mt-6 flex items-baseline gap-5">
-              <span data-pagefind-ignore class="index-num text-gold">0{i + 1}</span>
-              <div>
-                <h3 class="font-display text-4xl">{f.t}</h3>
-                <p class="mt-3 max-w-md leading-relaxed text-bone/70">{f.d}</p>
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
     </div>
   </section>
 
-  <section class="relative flex min-h-[90svh] items-end overflow-hidden">
+  <section class="relative flex min-h-[70svh] items-end overflow-hidden">
     <div class="absolute inset-[-20%_0]" data-parallax="0.3"><Scene name="garden" seed={5} lang={lang} class="h-full w-full" /></div>
     <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/40 to-transparent"></div>
-    <div class="container-x relative grid gap-10 pb-20 lg:grid-cols-12">
-      <SectionHead index="03" eyebrow={c.gardEyebrow} title={c.gardTitle} class="lg:col-span-6" />
-      <p class="self-end leading-relaxed text-bone/80 lg:col-span-4 lg:col-start-9" data-reveal>{c.gard}</p>
+    <div class="container-x relative pb-20">
+      <SectionHead index="03" title={c.gardEyebrow} />
     </div>
   </section>
 
-  <section id="programmes" class="bg-ruby-light py-28 text-ink md:py-44">
-    <div class="container-x">
-      <SectionHead index="04" eyebrow={c.progEyebrow} title={c.progTitle} tone="dark" class="max-w-3xl" />
-      <div class="mt-16 grid gap-6 md:grid-cols-3">
-        {c.progs.map((p, i) => (
-          <article class="flex flex-col rounded-[28px] border border-ink/10 bg-white/40 p-8 md:p-10" data-reveal style={`--d:${i * 0.1}s`}>
-            <p class="eyebrow text-clay">{p.d}</p>
-            <h3 class="mt-4 font-display text-4xl">{p.n}</h3>
-            <ul class="mt-8 flex-1 space-y-3 text-[0.95rem] text-ink/75">
-              {p.l.map((x) => <li class="flex gap-3"><span class="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-clay"></span>{x}</li>)}
-            </ul>
-            <a href={href(lang, 'apply')} class="btn btn-dark mt-10 self-start"><span>{ui.apply}</span></a>
-          </article>
-        ))}
+  <!-- 04 Our location -->
+  <section id="location" class="py-28 md:py-44">
+    <div class="container-x grid gap-16 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        <SectionHead index="04" eyebrow={c.locEyebrow} title={c.locTitle} />
+        <div class="prose-lux mt-10" data-reveal>{c.loc.map((p) => <p>{p}</p>)}</div>
       </div>
-      <div class="mt-16 grid gap-8 border-t border-ink/15 pt-10 md:grid-cols-12" data-reveal>
-        <h3 class="font-display text-4xl md:col-span-4">{c.priceTitle}</h3>
-        <div class="space-y-4 leading-relaxed text-ink/70 md:col-span-7 md:col-start-6">
-          <p>{c.price}</p>
-          <p>{c.included}</p>
-        </div>
+      <div class="lg:col-span-5 lg:col-start-8">
+        <h3 class="eyebrow mb-8 text-gold-soft" data-reveal>{c.glance}</h3>
+        <ol class="route relative space-y-4">
+          <span class="route__line" data-draw aria-hidden="true"></span>
+          {c.steps.map((st, i) => (
+            <li class="relative pl-16" data-reveal style={`--d:${i * 0.08}s`}>
+              <span class="route__dot" data-pagefind-ignore>{i + 1}</span>
+              <div class="glass-card !py-5">
+                <p class="leading-relaxed text-bone/90">{st.t}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   </section>
 
   <NextChapter lang={lang} slug="ceremonies" scene="maloca" seed={2} />
 </Base>
+
+<style>
+  .place-cards {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (min-width: 900px) {
+    .place-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.5rem; }
+    .place-cards > li:nth-child(even) { margin-top: 3rem; }
+  }
+  .place-card__img {
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid rgb(242 214 151 / 0.22);
+    box-shadow: 0 24px 50px -28px rgb(0 0 0 / 0.8);
+    transition: border-color 0.6s, box-shadow 0.6s;
+  }
+  .place-card:hover .place-card__img {
+    border-color: rgb(242 214 151 / 0.55);
+    box-shadow: 0 30px 60px -26px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(242 214 151 / 0.2);
+  }
+  .route__line {
+    position: absolute;
+    top: 1.5rem;
+    bottom: 1.5rem;
+    left: 1.4rem;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--color-gold), rgb(212 162 76 / 0.35), transparent);
+  }
+  .route__dot {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    border-radius: 999px;
+    border: 1px solid rgb(212 162 76 / 0.6);
+    background: var(--color-forest-950);
+    font-family: var(--font-display);
+    color: var(--color-gold-soft);
+  }
+</style>

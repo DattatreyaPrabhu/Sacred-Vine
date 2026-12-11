@@ -7,6 +7,7 @@
  */
 type LatLon = [number, number];
 const LIMA: LatLon = [-12.02, -77.11];
+const IQUITOS: LatLon = [-3.78, -73.31];
 const ORIGINS: { name: string; at: LatLon }[] = [
   { name: 'London', at: [51.47, -0.45] },
   { name: 'Madrid', at: [40.47, -3.56] },
@@ -191,6 +192,33 @@ async function init() {
       ctx.fillStyle = 'rgba(251,244,230,0.95)';
       ctx.fillText('LIMA · LIM', lp.x + 12, lp.y - 10);
       ctx.globalCompositeOperation = 'lighter';
+    }
+
+    // onward leg: Lima → Iquitos, a dashed gold line with a small beacon
+    {
+      const la = toVec(LIMA), lb = toVec(IQUITOS);
+      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = 'rgba(242,214,151,0.7)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= 24; i++) {
+        const q = project(toLatLon(slerp(la, lb, i / 24)), Math.sin((i / 24) * Math.PI) * 0.02);
+        if (q.cosc <= 0) { started = false; continue; }
+        if (!started) { ctx.moveTo(q.x, q.y); started = true; } else ctx.lineTo(q.x, q.y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const ip = project(IQUITOS);
+      if (ip.cosc > 0) {
+        ctx.fillStyle = 'rgba(255,240,201,0.95)';
+        ctx.beginPath(); ctx.arc(ip.x, ip.y, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.font = `600 ${Math.max(9, size / 54)}px Jost Variable, Jost, sans-serif`;
+        ctx.fillStyle = 'rgba(251,244,230,0.85)';
+        ctx.fillText('IQUITOS · IQT', ip.x + 9, ip.y - 6);
+        ctx.globalCompositeOperation = 'lighter';
+      }
     }
 
     // the plane

@@ -105,10 +105,10 @@ const motes = p.fireflies ? [] : stars(seed * 31 + 9, 34, H).map((m) => ({ x: m.
   <rect width={W} height={H} fill={`url(#${uid}-sky)`} />
   <rect width={W} height={H} fill={`url(#${uid}-glow)`} />
 
-  {starSet.map((s) => <circle cx={s.x} cy={s.y} r={s.r} fill="#fff4d6" opacity={s.o} />)}
+  {starSet.map((s) => <circle class="scene-star" cx={s.x} cy={s.y} r={s.r} fill="#fff4d6" opacity={s.o} />)}
 {
   p.sun && (
-    <g>
+    <g class="scene-sun">
       <circle cx={gx * W} cy={gy * H} r="150" fill={`url(#${uid}-warm)`} opacity="0.9" />
       <circle cx={gx * W} cy={gy * H} r="46" fill="#fff6dc" opacity="0.95" filter={`url(#${uid}-soft)`} />
     </g>

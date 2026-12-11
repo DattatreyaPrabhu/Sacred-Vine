@@ -2,7 +2,7 @@
 /**
  * 3D travel information: a turning globe with a plane flying to Lima (src/scripts/globe.ts),
  * beside the three legs of the journey. The final destination and transfer details are
- * placeholders until the owner confirms the retreat's location.
+ * Route: Lima (LIM) → Iquitos (IQT) → boat to Sinchicuy.
  */
 import type { Lang } from '../config';
 import SectionHead from './SectionHead.astro';
@@ -16,8 +16,8 @@ const c = {
     flying: 'Now flying from',
     legs: [
       { t: 'Fly to Lima', d: 'International flights arrive at Jorge Chávez International Airport (LIM), Lima, Peru.' },
-      { t: 'Onward to the Amazon', d: 'A connecting flight from Lima towards the retreat. [Destination airport to be confirmed by Sacred Vine.]' },
-      { t: 'Welcome & transfer', d: 'We share pick-up and drop-off information, help organise transport and assist with your luggage.' },
+      { t: 'Onward to Iquitos', d: 'A domestic flight from Lima to Iquitos (IQT), where Augusto welcomes you at the airport.' },
+      { t: 'By river to Sinchicuy', d: 'A boat journey along the Amazon River to Sinchicuy village, then a short final walk to the retreat centre.' },
     ],
     tips: ['Check entry requirements for Peru for your nationality before you book flights.', 'We recommend travel insurance that covers your whole stay.'],
     hint: 'Drag the globe to turn it',
@@ -28,8 +28,8 @@ const c = {
     flying: 'Volando ahora desde',
     legs: [
       { t: 'Vuela a Lima', d: 'Los vuelos internacionales llegan al Aeropuerto Internacional Jorge Chávez (LIM), en Lima, Perú.' },
-      { t: 'Rumbo a la Amazonía', d: 'Un vuelo de conexión desde Lima hacia el retiro. [Aeropuerto de destino por confirmar por Sacred Vine.]' },
-      { t: 'Bienvenida y traslado', d: 'Te damos la información de recogida y traslado, te ayudamos a organizar el transporte y con tu equipaje.' },
+      { t: 'Rumbo a Iquitos', d: 'Un vuelo nacional de Lima a Iquitos (IQT), donde Augusto te recibe en el aeropuerto.' },
+      { t: 'Por río hasta Sinchicuy', d: 'Un viaje en bote por el río Amazonas hasta el pueblo de Sinchicuy y una breve caminata final hasta el centro de retiro.' },
     ],
     tips: ['Revisa los requisitos de entrada a Perú para tu nacionalidad antes de comprar vuelos.', 'Recomendamos un seguro de viaje que cubra toda tu estadía.'],
     hint: 'Arrastra el globo para girarlo',

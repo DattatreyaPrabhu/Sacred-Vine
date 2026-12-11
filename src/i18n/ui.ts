@@ -14,7 +14,7 @@ export const nav = [
   { slug: 'ceremonies', en: 'Our Ceremonies', es: 'Nuestras Ceremonias' },
   { slug: 'the-amazon', en: 'The Amazon', es: 'La Amazonía' },
   { slug: 'the-journey', en: 'The Journey', es: 'El Viaje' },
-  { slug: 'preparation', en: 'Preparation', es: 'Preparación' },
+  { slug: 'preparation', en: 'Preparation & Expectations', es: 'Preparación y Expectativas' },
   { slug: 'safety', en: 'Safety & Screening', es: 'Seguridad y Evaluación' },
   { slug: 'gallery', en: 'Gallery', es: 'Galería' },
   { slug: 'films', en: 'Films', es: 'Películas' },

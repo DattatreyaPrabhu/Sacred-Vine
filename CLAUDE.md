@@ -60,6 +60,13 @@ The owner wants the site to feel like an immersive digital universe: cosmic spac
 - Generic 3D tilt for any `[data-tilt]` element: `src/scripts/tilt.ts` (do not put `data-tilt` on the same element as `data-reveal`).
 - Booking pages use `noindex` (Base prop) and are left out of the sitemap and site search.
 
+## Content update (owner, 2026-12-11)
+- Our Story: "What guides us" (6 themes) + "We are here to change lives" (owner text), Vision title only, photo slots moved below, team.
+- The Retreat: hero title only; 5 photo cards (Main hall, Retreat room ×2, The maloca, The land: real photos to come); 02 Facilities heading only; 03 Gardens & surroundings heading only; Programmes removed; 04 Our location (Lima → Iquitos → boat on the Amazon River → Sinchicuy → walk) with "Your journey at a glance", anchor `#location`.
+- Preparation is now "Preparation & Expectations" (owner copy). FAQ has the owner's questions and contacts (Augusto Guerra Macedo, Michelle Martin).
+- Location: Sinchicuy on the Amazon River; nearest airport Iquitos (IQT). Augusto meets guests at the airport.
+- Mist, sparkles, gold particles and sun rays (incl. sun/rays/stars inside placeholder art) show on the home page only: `body.is-home` in Base, rule at the end of `global.css`.
+
 ## Content notes
 - Include a clear medical screening and safety page. Ayahuasca interacts dangerously with some medications (e.g. SSRIs, MAOI-related drugs). Do not make medical or healing-outcome claims. Describe the experience and the retreat's approach honestly.
 - Keep tone respectful toward the Amazonian traditions involved.

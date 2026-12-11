@@ -10,12 +10,11 @@ export const SITE = {
   email: 'hello@sacredvine.example',
   // TODO: real phone number for display
   phone: '+51 900 000 000',
-  // TODO: confirm exact location
   location: {
-    en: 'Private reserve · Peruvian Amazon',
-    es: 'Reserva privada · Amazonía peruana',
+    en: 'Sinchicuy · Amazon River, Peru',
+    es: 'Sinchicuy · Río Amazonas, Perú',
   },
-  nearestCity: { en: 'Nearest city to be confirmed', es: 'Ciudad más cercana por confirmar' },
+  nearestCity: { en: 'Nearest city: Iquitos (IQT)', es: 'Ciudad más cercana: Iquitos (IQT)' },
   social: {
     instagram: '#', // TODO
     youtube: '#', // TODO
