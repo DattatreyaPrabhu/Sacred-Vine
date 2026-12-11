@@ -1,124 +1,157 @@
-/* The voyage from the hub's galaxy into the Amazon, and "Welcome to the Amazon". See src/scripts/voyage.ts */
+/* The voyage from the hub's galaxy into the Amazon, and "Welcome to the Amazon". See src/scripts/voyage.ts
+   The layer is attached to <html> (outside <body>) so it carries on while the page changes beneath it. */
 .voy {
   position: fixed;
   inset: 0;
-  z-index: 310;
+  z-index: 2147483000;
   overflow: hidden;
   pointer-events: auto;
   cursor: default;
-}
-.voy__veil {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 50%, #120b2c 0%, #05050f 70%);
+  background: #03040c;
   opacity: 0;
+  transition: opacity 0.35s ease;
+  font-family: var(--font-sans, 'Jost', sans-serif);
 }
-.voy__earth,
-.voy__fx {
+.voy.is-on { opacity: 1; }
+.voy__gl {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.voy__clouds { z-index: 3; }
-.voy__fx { z-index: 2; }
-.voy__earth { z-index: 1; }
 
-/* the chosen card's photograph */
-.voy__win {
-  --glow: 0;
+/* the chosen card, in the heart of the portal */
+.voy__card {
+  --glow: 0.8;
   position: absolute;
-  z-index: 4;
+  z-index: 2;
+  border-radius: 10px;
   overflow: hidden;
   transform-origin: 50% 50%;
   box-shadow:
-    0 0 0 1px rgb(200 230 255 / calc(0.25 + var(--glow) * 0.5)),
-    0 0 calc(20px + var(--glow) * 70px) rgb(150 120 255 / calc(var(--glow) * 0.7)),
-    0 0 calc(var(--glow) * 140px) rgb(255 210 150 / calc(var(--glow) * 0.35));
-  will-change: transform, left, top, width, height;
+    0 0 0 1.5px rgb(255 226 170 / calc(0.55 + var(--glow) * 0.4)),
+    0 0 calc(18px + var(--glow) * 30px) rgb(255 200 120 / 0.75),
+    0 0 calc(60px + var(--glow) * 80px) rgb(170 120 255 / 0.55),
+    0 0 180px rgb(120 160 255 / 0.3);
+  will-change: transform, left, top, width, height, opacity;
 }
-.voy__win img {
+.voy__card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.voy__edge {
+.voy__rim {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(135deg, rgb(255 255 255 / 0.22), transparent 35%, transparent 65%, rgb(160 130 255 / 0.25));
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 0.28), transparent 30%, transparent 70%, rgb(190 150 255 / 0.3)),
+    radial-gradient(circle at 50% 50%, transparent 55%, rgb(255 210 150 / 0.25));
   mix-blend-mode: screen;
 }
-.voy--arrive .voy__win,
-.voy--welcome-only .voy__win { display: none; }
 
-/* the Amazon from the air: a sunset sky over a painted forest, flown over in 3D */
-.voy__aerial {
-  --k: 0;
+/* down through the clouds */
+.voy__clouds {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 4;
   opacity: 0;
-  perspective: 900px;
-  perspective-origin: 50% 0%;
-  background: #0d1f14;
+  pointer-events: none;
+  /* the sky between the cloud banks: deepening from high blue to the soft grey-green over the forest */
+  background: radial-gradient(ellipse at 50% 60%, #b9cdd6 0%, #7f9fb4 55%, #4f6f8a 100%);
 }
-.voy__sky {
+.voy__cl {
+  position: absolute;
+  inset: -30%;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.voy__cl--1 { background-image: url('/media/voyage/cloud-1.webp'); }
+.voy__cl--2 { background-image: url('/media/voyage/cloud-2.webp'); }
+.voy__cl--3 { background-image: url('/media/voyage/cloud-1.webp'); scale: -1 1; }
+.voy__cl--4 { background-image: url('/media/voyage/cloud-2.webp'); scale: 1 -1; }
+.voy__white {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  /* the sky closes over the far forest at the horizon, which lowers as we descend */
-  --hz: calc(30% + var(--k) * 6%);
-  background: linear-gradient(180deg, #2b2550 0%, #6d4475 calc(var(--hz) * 0.45), #d88c78 calc(var(--hz) * 0.8), #f6cf94 calc(var(--hz) - 1%), rgb(246 207 148 / 0.7) calc(var(--hz) + 2%), rgb(240 200 150 / 0.25) calc(var(--hz) + 8%), rgb(246 207 148 / 0) calc(var(--hz) + 18%));
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 55%, #f4f6f4 0%, #e3eae6 55%, #c9d6d3 100%);
 }
-.voy__plane {
+
+/* the river from the air: the owner's film, pushed in slowly as we sink towards the forest */
+.voy__film {
+  --push: 1.18;
+  --sink: 0;
   position: absolute;
-  left: 50%;
-  bottom: -40%;
-  width: 320vmax;
-  height: 320vmax;
-  margin-left: -160vmax;
-  transform-origin: 50% 100%;
-  /* high above the river looking down (k = 0), then low over the canopy (k = 1) */
-  transform: rotateX(calc(60deg + var(--k) * 16deg)) scale(calc(1 + var(--k) * 0.7));
-  will-change: transform;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  background: #0c1a12;
 }
-.voy__ground {
+.voy__video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  display: block;
-}
-/* the horizon glow and the warmth of the low sun over the canopy */
-.voy__haze {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background:
-    linear-gradient(180deg, transparent calc(36% - var(--k) * 14%), rgb(246 207 148 / 0.55) calc(41% - var(--k) * 14%), rgb(220 150 120 / 0.18) calc(52% - var(--k) * 14%), transparent 70%),
-    linear-gradient(0deg, rgb(5 12 8 / 0.55), transparent 35%);
-  pointer-events: none;
+  object-fit: cover;
+  transform: scale(var(--push)) translateY(calc(var(--sink) * 2%));
+  transform-origin: 50% 60%;
+  will-change: transform;
 }
 .voy__mist {
   position: absolute;
   inset: -20%;
   background-size: cover;
-  opacity: calc(0.25 + var(--k) * 0.25);
   mix-blend-mode: screen;
   pointer-events: none;
+  opacity: calc(0.5 - var(--sink) * 0.38);
 }
-.voy__mist--a { background-image: url('/media/mist-a.webp'); animation: voy-drift 18s linear infinite alternate; }
-.voy__mist--b { background-image: url('/media/mist-b.webp'); animation: voy-drift 24s linear infinite alternate-reverse; opacity: calc(0.15 + var(--k) * 0.2); }
+.voy__mist--a { background-image: url('/media/mist-a.webp'); animation: voy-drift 16s linear infinite alternate; }
+.voy__mist--b { background-image: url('/media/mist-b.webp'); animation: voy-drift 22s linear infinite alternate-reverse; }
 @keyframes voy-drift {
-  from { transform: translateX(-4%) scale(1.05); }
-  to { transform: translateX(4%) scale(1.12); }
+  from { transform: translateX(-5%) scale(1.05); }
+  to { transform: translateX(5%) scale(1.14); }
+}
+.voy__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(20 16 40 / 0.25), transparent 30%, transparent 70%, rgb(5 12 8 / 0.45)),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(5 10 8 / 0.45));
+  pointer-events: none;
 }
 
-/* the hub, while we leave: the chosen card is ours now */
+.voy__skip {
+  position: absolute;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vw, 2rem);
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  background: rgb(10 10 25 / 0.35);
+  backdrop-filter: blur(8px);
+  color: #f4ead2;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.6s ease, background-color 0.3s ease;
+}
+.voy__skip.is-shown { opacity: 0.85; }
+.voy__skip:hover, .voy__skip:focus-visible { opacity: 1; background: rgb(255 255 255 / 0.12); }
+
+/* the hub, while we leave: the chosen card is ours now; the page can't scroll under the layer */
+.is-voyaging { overflow: hidden; }
 .is-voyaging .verse__slot.is-chosen,
 .is-voyaging .hub-slot.is-chosen { visibility: hidden; }
 
-/* the page fades into view under the overlay */
+/* the page fades into view under the layer */
 .voy-reveal main { animation: voy-page 1.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes voy-page {
   from { opacity: 0; transform: translateY(14px) scale(0.995); filter: blur(4px); }

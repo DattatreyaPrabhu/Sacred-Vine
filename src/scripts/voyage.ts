@@ -1,21 +1,18 @@
 /**
- * The voyage: from the hub's galaxy into the Amazon (owner brief, 2026-12-11).
+ * The voyage: from the hub's galaxy into the Amazon (owner brief, 2026-12-11, revised).
  *
- * Leaving (on the hub), for any a[data-voyage]:
- *   1. the chosen card comes forward, glowing;
- *   2. its photograph expands until it fills the screen;
- *   3. the galaxy swirls around the visitor and the stars stretch into streaks of light,
- *      the photograph shrinking into the heart of the tunnel.
- * Arriving (on the new page, rebuilt from sessionStorage):
- *   4. the tunnel slows and opens onto a new Earth that rushes up and turns to Peru;
- *   5. through a veil of cloud we emerge above the Amazon River at golden hour, and descend;
- *   6. the first time per visit: "Welcome to the Amazon", which breaks into sparkles;
- *   7. the page fades into view.
- * The welcome also plays on the first page change of a visit that did not come through a card.
- * Reduced motion: no voyage; the welcome is a short, still fade.
+ * One continuous scene on a layer that lives outside <body>, so it carries on across the page change:
+ *   1. click: the portal opens at once around the chosen card, which flies to the centre of it;
+ *   2. through the portal: the galaxy swirls, light streams past, the card glows and is drawn in;
+ *   3. the light slows into a field of stars, the cosmos;
+ *   4. the Earth (NASA Blue Marble imagery) rises out of the stars and turns to Peru as we fall towards it;
+ *   5. we descend through the clouds;
+ *   6. the owner's aerial film of the Amazon River, about 15 seconds;
+ *   7. "Welcome to the Amazon" (every voyage), which breaks into sparkles; the page fades into view.
+ * A Skip button (and Esc) goes straight to the welcome. The new page loads underneath during step 2.
+ * Reduced motion: no voyage; the page opens and the welcome fades in and out.
  */
 import { navigate } from 'astro:transitions/client';
-import { drawSpace, loadLand, setClouds, type Stage } from './earthdive';
 
 const KEY = 'sv-voyage';
 const WELCOMED = 'sv-welcomed';
@@ -27,13 +24,13 @@ const smooth = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 const easeIO = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const store = {
   get: (k: string) => { try { return sessionStorage.getItem(k); } catch { return null; } },
   set: (k: string, v: string) => { try { sessionStorage.setItem(k, v); } catch {} },
   del: (k: string) => { try { sessionStorage.removeItem(k); } catch {} },
 };
-
-let busy = false;
 
 function tween(duration: number, step: (t: number) => void, until?: () => boolean) {
   return new Promise<void>((done) => {
@@ -48,231 +45,437 @@ function tween(duration: number, step: (t: number) => void, until?: () => boolea
   });
 }
 
-/* ---------- The overlay ---------- */
-type Voy = {
-  el: HTMLElement;
-  fx: HTMLCanvasElement;
-  fctx: CanvasRenderingContext2D;
-  win: HTMLElement;
-  aerial: HTMLElement;
-  ground: HTMLCanvasElement;
-  earth: Stage;
-  w: number;
-  h: number;
+/* ---------- Timeline (seconds from the click) ---------- */
+const T = {
+  cardIn: 1.3, // the card reaches the heart of the portal
+  nav: 2.2, // the new page starts loading underneath
+  absorb: 6.2, // the card has been drawn into the light
+  cosmos: 10.2, // the light has slowed into a field of stars
+  earthIn: 9.0, // the Earth begins to rise
+  earthEnd: 16.0, // close over Peru
+  cloudEnd: 19.5, // out of the clouds
+  aerialIn: 17.6, // the film shows through the thinning cloud
+  welcome: 32.0, // ~15 s of the river from the air
 };
 
-function buildVoy(src: string): Voy {
+/* ---------- Media ---------- */
+const EARTH = { lg: '/media/voyage/earth-4k.webp', sm: '/media/voyage/earth-2k.webp' };
+const FILM = {
+  lg: '/media/voyage/amazon-aerial-1080.mp4',
+  sm: '/media/voyage/amazon-aerial-720.mp4',
+  poster: '/media/voyage/amazon-aerial-poster.webp',
+};
+const small = () => Math.min(window.innerWidth, window.innerHeight) < 700 || window.innerWidth < 900;
+let earthImg: Promise<HTMLImageElement | null> | null = null;
+function loadEarth() {
+  if (!earthImg) {
+    earthImg = new Promise((res) => {
+      const im = new Image();
+      im.decoding = 'async';
+      im.onload = () => res(im);
+      im.onerror = () => res(null);
+      im.src = small() ? EARTH.sm : EARTH.lg;
+    });
+  }
+  return earthImg;
+}
+
+/* ---------- The space shader: portal, stars, nebula and the Earth ---------- */
+const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const FRAG = `
+precision highp float;
+uniform vec2 uRes;
+uniform float uTime, uSpeed, uWarp, uTunnel, uStars, uEarth, uDist, uLat, uLon, uCloud, uCore, uSpin, uHaveTex;
+uniform sampler2D uTex;
+const float PI = 3.14159265;
+float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float h3(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float n3(vec3 p){
+  vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float fbm3(vec3 p){ float v = 0., a = .5; for (int i = 0; i < 5; i++){ v += a * n3(p); p = p * 2.03 + 1.7; a *= .5; } return v; }
+
+// light streaming past in a tunnel: cells around the angle, along the depth (1/r)
+vec3 streaks(float a, float r, float K, float speed, float seed){
+  vec2 uv = vec2(a * K, 0.55 / r + uTime * speed + seed);
+  vec2 id = floor(uv), f = fract(uv);
+  float rnd = h1(id + seed * 7.);
+  float on = step(0.55, rnd);
+  float w = pow(clamp(1. - abs(f.x - .5) * 2., 0., 1.), 10.);
+  float len = mix(0.035, 0.9, uWarp);
+  float head = fract(rnd * 17.3) * (1. - len);
+  float d = f.y - head;
+  float seg = smoothstep(0., .015, d) * smoothstep(len, len * .1, d);
+  vec3 col = rnd > .93 ? vec3(1., .82, .52) : rnd > .8 ? vec3(.55, .85, 1.) : rnd > .68 ? vec3(1.,.95,1.) : vec3(.72, .52, 1.);
+  return col * on * w * seg * (1.4 + rnd);
+}
+
+void main(){
+  vec2 p = (gl_FragCoord.xy - .5 * uRes) / uRes.y;
+  float r = length(p);
+  float ang = atan(p.y, p.x);
+  vec3 col = vec3(0.);
+
+  // the deep cosmos: blue nebula like a night sky in space
+  vec3 q = vec3(p * 1.6, uTime * .02);
+  float neb = fbm3(q + vec3(0., 0., 3.));
+  float neb2 = fbm3(q * 2.3 + 5.);
+  col += uStars * (vec3(.01, .05, .12) + vec3(.05, .28, .45) * pow(neb, 2.2) * 1.4 + vec3(.25, .12, .45) * pow(neb2, 3.) * .6);
+
+  // starfield: several layers of tiny points drifting outward as we fall
+  for (int L = 0; L < 3; L++){
+    float fl = float(L);
+    float z = fract(uTime * (.03 + fl * .02) * uSpeed + fl * .37);
+    vec2 sp = p * (2.2 + fl * 1.3) / (0.6 + z * 0.8);
+    vec2 cell = floor(sp * 60.), fc = fract(sp * 60.) - .5;
+    float rnd = h1(cell + fl * 31.);
+    float star = step(.985, rnd) * smoothstep(.32, 0., length(fc + (vec2(h1(cell + 3.), h1(cell + 9.)) - .5) * .5));
+    float tw = .55 + .45 * sin(uTime * (2. + rnd * 4.) + rnd * 40.);
+    col += uStars * star * tw * mix(vec3(.75, .88, 1.), vec3(1., .9, .7), step(.995, rnd)) * (1.1 - z * .5);
+  }
+
+  // the portal: swirling walls of violet and blue light with gold veins, light streaming past
+  if (uTunnel > 0.001){
+    float swirl = uSpin * (uTime * .22 + .16 / max(r, .02));
+    float a = fract((ang + swirl) / (2. * PI));
+    float depth = .4 / max(r, .02) + uTime * uSpeed * .6;
+    float wall = fbm3(vec3(cos(a * 2. * PI) * 1.4, sin(a * 2. * PI) * 1.4, depth));
+    float wall2 = fbm3(vec3(cos(a * 2. * PI) * 3., sin(a * 2. * PI) * 3., depth * 2.2 + 4.));
+    float ringMask = smoothstep(.05, .35, r);
+    vec3 wc = mix(vec3(.25, .1, .65), vec3(.15, .35, .95), wall) * pow(wall, 1.5) * 1.6;
+    wc += vec3(1., .7, .35) * pow(wall2, 5.) * 2.6;           // gold veins
+    wc += vec3(.6, .45, 1.) * pow(wall2, 3.) * .6;
+    vec3 st = streaks(a, r, 90., uSpeed, 0.) + streaks(a, r, 180., uSpeed * 1.3, 3.1) + streaks(a, r, 360., uSpeed * 1.6, 7.7) * .8;
+    st *= smoothstep(.02, .18, r);
+    col = mix(col, col * .25, uTunnel * .8);
+    col += uTunnel * (wc * ringMask * (.5 + .5 * smoothstep(1.2, .3, r)) + st);
+    // the light at the heart of it
+    col += uTunnel * vec3(1., .86, .7) * exp(-r * 7.) * .9;
+    col += uTunnel * vec3(.6, .45, 1.) * exp(-r * 2.4) * .35;
+  }
+  // stars streaking past as the light slows (the "pixel" stars of the cosmos)
+  if (uWarp > .001 && uTunnel < .999){
+    float a = fract(ang / (2. * PI));
+    vec3 st = streaks(a, r, 240., uSpeed, 11.) + streaks(a, r, 480., uSpeed * 1.3, 21.);
+    col += (1. - uTunnel) * st * smoothstep(.02, .2, r) * .9;
+  }
+  col += vec3(1., .95, .9) * uCore * exp(-r * r * 3.);
+
+  // the Earth
+  if (uEarth > 0.001){
+    vec3 rd = normalize(vec3(p, -1.5));
+    vec3 oc = vec3(0., 0., uDist);              // camera at the origin, the Earth at z = -uDist
+    float b = dot(rd, oc);
+    float c = dot(oc, oc) - 1.;
+    float disc = b * b - c;
+    float miss = sqrt(max(dot(oc, oc) - b * b, 0.));   // closest approach of the ray
+    vec3 L = normalize(vec3(-.55, .35, .75));
+    vec3 e = vec3(0.);
+    float cover = 0.;
+    if (disc > 0.){
+      float t = -b - sqrt(disc);
+      vec3 pos = rd * t;
+      vec3 n = normalize(pos + oc);           // + oc: from the centre (0,0,-uDist)
+      // turn the view so that (uLat, uLon) faces us
+      float cl = cos(uLat), sl = sin(uLat);
+      float y2 = n.y * cl + n.z * sl;
+      float z2 = -n.y * sl + n.z * cl;
+      float lat = asin(clamp(y2, -1., 1.));
+      float lon = uLon + atan(n.x, z2);
+      vec2 uv = vec2(fract((lon + PI) / (2. * PI)), .5 - lat / PI);
+      vec3 tex = uHaveTex > .5 ? texture2D(uTex, uv).rgb : vec3(.1, .3, .7);
+      tex = pow(tex, vec3(.95));
+      float ocean = smoothstep(.02, .12, tex.b - max(tex.r, tex.g));
+      tex = mix(tex, tex * vec3(.75, 1.05, 1.45), ocean * .7);     // deep vivid blue seas
+      tex = mix(tex, tex * vec3(.95, 1.15, .85), (1. - ocean) * .35); // lush green land
+      float diff = smoothstep(-.25, .65, dot(n, L));
+      vec3 lit = tex * (.08 + 1.25 * diff);
+      vec3 h = normalize(L + vec3(0., 0., 1.));
+      lit += vec3(.8, .9, 1.) * pow(max(dot(n, h), 0.), 60.) * ocean * .45 * diff;
+      // clouds that belong to the globe
+      vec3 w = vec3(cos(lat) * sin(lon), sin(lat), cos(lat) * cos(lon));
+      float cn = fbm3(w * 3.2 + vec3(uTime * .01, 0., 0.));
+      float cn2 = fbm3(w * 9. + 2.);
+      float cloud = smoothstep(.5 - uCloud * .35, .8 - uCloud * .3, cn * .75 + cn2 * .35);
+      lit = mix(lit, vec3(1.) * (.25 + .95 * diff), cloud * (.75 + uCloud * .25));
+      // the thin blue air at the edge
+      float fres = pow(1. - max(n.z, 0.), 3.);
+      lit += vec3(.35, .75, 1.) * fres * (.6 + .6 * diff);
+      e = lit;
+      cover = 1.;
+    }
+    // the cyan glow around the planet
+    float glow = exp(-max(miss - 1., 0.) * 7. / max(uDist * .35, .4)) * (1. - cover);
+    e += vec3(.25, .7, 1.) * glow * .9 + vec3(.6, .9, 1.) * glow * glow * .4;
+    col = mix(col, e, cover * uEarth) + (1. - cover) * e * uEarth;
+  }
+
+  // a touch of filmic tone
+  col = col / (1. + col * .35);
+  col = pow(col, vec3(.95));
+  gl_FragColor = vec4(col, 1.);
+}`;
+
+type GL = {
+  gl: WebGLRenderingContext;
+  u: Record<string, WebGLUniformLocation | null>;
+  canvas: HTMLCanvasElement;
+  dpr: number;
+};
+
+function makeGL(canvas: HTMLCanvasElement): GL | null {
+  const gl = (canvas.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false, powerPreference: 'high-performance' }) as WebGLRenderingContext | null);
+  if (!gl) return null;
+  const sh = (type: number, src: string) => {
+    const s = gl.createShader(type)!;
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.warn(gl.getShaderInfoLog(s));
+      return null;
+    }
+    return s;
+  };
+  const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, FRAG);
+  if (!vs || !fs) return null;
+  const prog = gl.createProgram()!;
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const names = ['uRes', 'uTime', 'uSpeed', 'uWarp', 'uTunnel', 'uStars', 'uEarth', 'uDist', 'uLat', 'uLon', 'uCloud', 'uCore', 'uSpin', 'uHaveTex', 'uTex'];
+  const u: GL['u'] = {};
+  for (const n of names) u[n] = gl.getUniformLocation(prog, n);
+  const dpr = Math.min(window.devicePixelRatio || 1, small() ? 1 : 1.25);
+  const g = { gl, u, canvas, dpr };
+  sizeGL(g);
+  gl.uniform1f(u.uHaveTex, 0);
+  return g;
+}
+
+function sizeGL(g: GL) {
+  const w = Math.round(window.innerWidth * g.dpr), h = Math.round(window.innerHeight * g.dpr);
+  if (g.canvas.width !== w || g.canvas.height !== h) {
+    g.canvas.width = w;
+    g.canvas.height = h;
+  }
+  g.gl.viewport(0, 0, w, h);
+  g.gl.uniform2f(g.u.uRes, w, h);
+}
+
+function earthTexture(g: GL, im: HTMLImageElement) {
+  const { gl } = g;
+  const tex = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const ext = gl.getExtension('EXT_texture_filter_anisotropic');
+  if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  gl.uniform1i(g.u.uTex, 0);
+  gl.uniform1f(g.u.uHaveTex, 1);
+}
+
+/* ---------- The voyage ---------- */
+let busy = false;
+const SKIP = { en: 'Skip', es: 'Saltar' };
+
+async function voyage(link: HTMLAnchorElement) {
+  busy = true;
+  const lang = (document.documentElement.lang === 'es' ? 'es' : 'en') as 'en' | 'es';
+  (window as any).svLenis?.stop();
+  document.documentElement.classList.add('is-voyaging');
+  const img = link.querySelector<HTMLImageElement>('img');
+  const src = img ? img.currentSrc || img.src : link.dataset.voyageImg || '';
+  const frame = link.querySelector<HTMLElement>('.verse__glass, .hub-panel__frame') || link;
+  const r0 = frame.getBoundingClientRect();
+  link.closest('.hub-slot, .verse__slot')?.classList.add('is-chosen');
+
+  // the layer lives on <html>, outside <body>, so the page can change beneath it
   const el = document.createElement('div');
   el.className = 'voy';
-  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('role', 'presentation');
   el.innerHTML =
-    '<div class="voy__veil"></div>' +
-    '<div class="voy__aerial"><div class="voy__plane"><canvas class="voy__ground"></canvas></div><div class="voy__sky"></div><div class="voy__haze"></div><i class="voy__mist voy__mist--a"></i><i class="voy__mist voy__mist--b"></i></div>' +
-    `<div class="voy__win">${src ? `<img alt="" src="${src}">` : ''}<span class="voy__edge"></span></div>` +
-    '<canvas class="voy__earth"></canvas>' +
-    '<canvas class="voy__fx"></canvas>' +
-    '<div class="dive__clouds voy__clouds"><i class="dive__cloud dive__cloud--a"></i><i class="dive__cloud dive__cloud--b"></i><i class="dive__cloud dive__cloud--c"></i><i class="dive__haze"></i></div>';
-  document.body.appendChild(el);
-  const w = window.innerWidth, h = window.innerHeight;
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  const fx = el.querySelector<HTMLCanvasElement>('.voy__fx')!;
-  fx.width = w * dpr;
-  fx.height = h * dpr;
-  const fctx = fx.getContext('2d')!;
-  fctx.scale(dpr, dpr);
-  const ec = el.querySelector<HTMLCanvasElement>('.voy__earth')!;
-  ec.width = w * dpr;
-  ec.height = h * dpr;
-  const ectx = ec.getContext('2d')!;
-  ectx.scale(dpr, dpr);
-  let seed = 5;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const earth: Stage = {
-    el,
-    ctx: ectx,
-    w,
-    h,
-    clouds: el.querySelector<HTMLElement>('.voy__clouds')!,
-    stars: Array.from({ length: 220 }, () => ({ a: rnd() * TAU, d: 0.02 + rnd() * 0.75, s: 0.4 + rnd() * 1.2, b: 0.3 + rnd() * 0.7 })),
+    '<canvas class="voy__gl"></canvas>' +
+    `<div class="voy__card">${src ? `<img alt="" src="${src}">` : ''}<span class="voy__rim"></span></div>` +
+    `<div class="voy__film"><video class="voy__video" muted playsinline preload="auto" poster="${FILM.poster}"><source src="${small() ? FILM.sm : FILM.lg}" type="video/mp4"></video><i class="voy__mist voy__mist--a"></i><i class="voy__mist voy__mist--b"></i><i class="voy__shade"></i></div>` +
+    '<div class="voy__clouds"><i class="voy__cl voy__cl--1"></i><i class="voy__cl voy__cl--2"></i><i class="voy__cl voy__cl--3"></i><i class="voy__cl voy__cl--4"></i><i class="voy__white"></i></div>' +
+    `<button type="button" class="voy__skip">${SKIP[lang]} <span aria-hidden="true">→</span></button>`;
+  document.documentElement.appendChild(el);
+  const card = el.querySelector<HTMLElement>('.voy__card')!;
+  const film = el.querySelector<HTMLElement>('.voy__film')!;
+  const video = el.querySelector<HTMLVideoElement>('.voy__video')!;
+  const clouds = el.querySelector<HTMLElement>('.voy__clouds')!;
+  const cls = [...el.querySelectorAll<HTMLElement>('.voy__cl')];
+  const white = el.querySelector<HTMLElement>('.voy__white')!;
+  const skipBtn = el.querySelector<HTMLButtonElement>('.voy__skip')!;
+  const glc = el.querySelector<HTMLCanvasElement>('.voy__gl')!;
+  const g = makeGL(glc);
+  loadEarth().then((im) => im && g && earthTexture(g, im));
+  video.load();
+
+  // where the card sits in the heart of the portal
+  const W = window.innerWidth, H = window.innerHeight;
+  const tw = Math.min(W * (W < 700 ? 0.62 : 0.3), 440);
+  const th = tw * 0.72;
+  const from = r0.width ? { x: r0.left + r0.width / 2, y: r0.top + r0.height / 2, w: r0.width, h: r0.height } : { x: W / 2, y: H / 2, w: tw, h: th };
+
+  let t0 = performance.now();
+  let navigated = false;
+  let skipped = false;
+  let filmStarted = false;
+  const go = () => {
+    if (navigated) return;
+    navigated = true;
+    store.set(KEY, JSON.stringify({ at: Date.now() }));
+    // the page changes silently beneath the voyage: no golden page-change bloom on top of it
+    const d = document as any;
+    const original = d.startViewTransition;
+    if (original) {
+      d.startViewTransition = (cb: () => Promise<void> | void) => {
+        const done = Promise.resolve().then(cb);
+        const after = done.then(() => {});
+        return { updateCallbackDone: after, ready: after, finished: after, skipTransition() {}, types: new Set() };
+      };
+    }
+    const restore = () => original && (d.startViewTransition = original);
+    navigate(link.href)
+      .then(restore, () => {
+        restore();
+        location.href = link.href;
+      });
   };
-  return {
-    el,
-    fx,
-    fctx,
-    win: el.querySelector<HTMLElement>('.voy__win')!,
-    aerial: el.querySelector<HTMLElement>('.voy__aerial')!,
-    ground: el.querySelector<HTMLCanvasElement>('.voy__ground')!,
-    earth,
-    w,
-    h,
+  const skip = () => {
+    if (skipped) return;
+    skipped = true;
+    go();
   };
-}
+  skipBtn.addEventListener('click', skip);
+  const onKey = (e: KeyboardEvent) => e.key === 'Escape' && skip();
+  window.addEventListener('keydown', onKey);
+  const onResize = () => g && sizeGL(g);
+  window.addEventListener('resize', onResize);
+  requestAnimationFrame(() => el.classList.add('is-on'));
 
-/* ---------- The tunnel: galaxy swirl + streaks of light ---------- */
-type P = { a: number; r: number; s: number; c: number; l: number };
-let tunnel: P[] = [];
-function tunnelParticles() {
-  if (tunnel.length) return tunnel;
-  let seed = 3;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  tunnel = Array.from({ length: 700 }, () => ({ a: rnd() * TAU, r: Math.pow(rnd(), 0.7), s: 0.5 + rnd() * 1.8, c: rnd(), l: rnd() }));
-  return tunnel;
-}
+  await new Promise<void>((done) => {
+    const frameFn = (now: number) => {
+      const t = (now - t0) / 1000;
+      if (skipped || t >= T.welcome) return done();
+      if (t > T.nav) go();
 
-/**
- * swirl: how fast the galaxy turns around us (0..1). streak: how far stars stretch (0..1).
- * open: radius of the bright opening at the centre (share of the screen). alpha: overall.
- */
-function drawTunnel(v: Voy, t: number, swirl: number, streak: number, open: number, alpha: number) {
-  const { fctx: ctx, w, h } = v;
-  const cx = w / 2, cy = h / 2, far = Math.hypot(w, h) / 2;
-  ctx.clearRect(0, 0, w, h);
-  if (alpha <= 0) return;
-  ctx.globalAlpha = alpha;
-  // deep violet space
-  const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, far);
-  bg.addColorStop(0, `rgba(60,30,120,${0.5 * swirl})`);
-  bg.addColorStop(0.5, `rgba(20,12,55,${0.85 * swirl})`);
-  bg.addColorStop(1, `rgba(4,4,16,${0.95 * swirl})`);
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, w, h);
-  ctx.globalCompositeOperation = 'lighter';
-  // rings of the vortex
-  for (let k = 0; k < 7; k++) {
-    const rr = far * (0.18 + k * 0.13) * (1 + (t * 0.6 * swirl) % 0.13);
-    ctx.strokeStyle = k % 2 ? `rgba(170,120,255,${0.16 * swirl})` : `rgba(255,200,140,${0.12 * swirl})`;
-    ctx.lineWidth = 2 + k * 1.6;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, rr, rr * 0.92, t * swirl * (k % 2 ? 0.6 : -0.4), 0, TAU);
-    ctx.stroke();
-  }
-  // particles: spiralling inwards in rings, stretching into streaks as we accelerate
-  const P = tunnelParticles();
-  for (const p of P) {
-    const a = p.a + t * swirl * (1.6 - p.r) * 1.4;
-    const r0 = (0.08 + p.r) * far;
-    const len = streak * (40 + p.l * 220) * (0.3 + p.r);
-    const x0 = cx + Math.cos(a) * r0, y0 = cy + Math.sin(a) * r0;
-    // streak points outwards, with a little curl from the swirl
-    const a2 = a - 0.18 * swirl * (1 - streak * 0.6);
-    const x1 = cx + Math.cos(a2) * (r0 + len), y1 = cy + Math.sin(a2) * (r0 + len);
-    const col = p.c < 0.45 ? '190,150,255' : p.c < 0.75 ? '150,215,255' : '255,214,150';
-    ctx.strokeStyle = `rgba(${col},${0.25 + 0.6 * (1 - p.r * 0.5)})`;
-    ctx.lineWidth = p.s;
-    ctx.beginPath();
-    ctx.moveTo(x0, y0);
-    ctx.lineTo(x1 + 0.01, y1 + 0.01);
-    ctx.stroke();
-  }
-  // the bright opening at the heart of the tunnel
-  if (open > 0) {
-    const R = open * far;
-    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
-    g.addColorStop(0, 'rgba(255,250,240,1)');
-    g.addColorStop(0.35, 'rgba(255,230,200,0.85)');
-    g.addColorStop(0.7, 'rgba(200,170,255,0.35)');
-    g.addColorStop(1, 'rgba(160,120,255,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, TAU);
-    ctx.fill();
-  }
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.globalAlpha = 1;
-}
+      // 1–2. the card flies into the heart of the portal and is slowly drawn in
+      const fly = easeOut(clamp(t / T.cardIn));
+      const into = smooth(T.cardIn, T.absorb, t);
+      const cx = mix(from.x, W / 2, fly), cy = mix(from.y, H / 2, fly);
+      const cw = mix(from.w, tw, fly), ch = mix(from.h, th, fly);
+      const sc = mix(1, 0.06, Math.pow(into, 1.6));
+      const tilt = mix(0, 1, fly) * (1 - into);
+      card.style.cssText =
+        `left:${cx - cw / 2}px;top:${cy - ch / 2}px;width:${cw}px;height:${ch}px;` +
+        `transform:perspective(900px) rotateX(${(tilt * 10).toFixed(2)}deg) rotateY(${(-tilt * 14 + Math.sin(t * 1.3) * 3 * tilt).toFixed(2)}deg) rotateZ(${(Math.sin(t * 0.9) * 2 * tilt).toFixed(2)}deg) scale(${sc.toFixed(4)});` +
+        `opacity:${(1 - smooth(T.absorb - 0.8, T.absorb, t)).toFixed(3)};--glow:${(0.6 + 0.4 * Math.sin(t * 3)).toFixed(3)};filter:brightness(${(1 + into * 0.8).toFixed(3)})`;
 
-/* ---------- The Amazon from the air (drawn once, then flown over with CSS 3D) ---------- */
-let groundTex: HTMLCanvasElement | null = null;
-function groundTexture() {
-  if (groundTex) return groundTex;
-  const S = 2048;
-  const c = document.createElement('canvas');
-  c.width = c.height = S;
-  const g = c.getContext('2d')!;
-  let seed = 19;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  g.fillStyle = '#0a1c0f';
-  g.fillRect(0, 0, S, S);
-  // canopy: thousands of crowns, lit from the low sun (top of the texture = far away)
-  const greens = ['#1c4424', '#24522a', '#2d5f2f', '#376b33', '#1a3d22', '#41763a', '#2a5a35'];
-  for (let i = 0; i < 42000; i++) {
-    const x = rnd() * S, y = rnd() * S, r = 1.6 + Math.pow(rnd(), 2.4) * 7;
-    g.fillStyle = 'rgba(4,14,7,0.55)';
-    g.beginPath();
-    g.arc(x + r * 0.3, y + r * 0.35, r, 0, TAU);
-    g.fill();
-    g.fillStyle = greens[(rnd() * greens.length) | 0];
-    g.beginPath();
-    g.arc(x, y, r, 0, TAU);
-    g.fill();
-    g.fillStyle = rnd() < 0.04 ? 'rgba(214,170,90,0.55)' : 'rgba(150,200,110,0.22)';
-    g.beginPath();
-    g.arc(x - r * 0.3, y - r * 0.35, r * 0.45, 0, TAU);
-    g.fill();
-  }
-  // soften the crowns into one canopy
-  g.filter = 'blur(1.2px)';
-  g.drawImage(c, 0, 0);
-  g.filter = 'none';
-  // the river: a wide meander from the horizon to the foreground
-  const pts: [number, number][] = [];
-  for (let y = -60; y <= S + 60; y += 14) {
-    const k = y / S;
-    pts.push([S * 0.5 + Math.sin(k * 11) * 300 + Math.sin(k * 23 + 1) * 70 + Math.sin(k * 4 + 2) * 150, y]);
-  }
-  const path = () => {
-    g.beginPath();
-    pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-  };
-  g.lineCap = 'round';
-  g.lineJoin = 'round';
-  path();
-  g.strokeStyle = '#6f5a3a';
-  g.lineWidth = 70;
-  g.stroke();
-  path();
-  const water = g.createLinearGradient(0, 0, 0, S);
-  water.addColorStop(0, '#fbe0aa');
-  water.addColorStop(0.45, '#f0bf8c');
-  water.addColorStop(0.75, '#c98a78');
-  water.addColorStop(1, '#6e5470');
-  g.strokeStyle = water;
-  g.lineWidth = 56;
-  g.stroke();
-  path();
-  g.strokeStyle = 'rgba(255,236,196,0.45)';
-  g.lineWidth = 6;
-  g.stroke();
-  // a couple of oxbow lakes
-  for (const [x, y, rx, ry] of [[S * 0.2, S * 0.3, 70, 22], [S * 0.82, S * 0.62, 80, 26]] as const) {
-    g.fillStyle = '#c9a08a';
-    g.beginPath();
-    g.ellipse(x, y, rx, ry, 0.6, 0, TAU);
-    g.fill();
-  }
-  // low mist over the forest
-  for (let i = 0; i < 60; i++) {
-    const x = rnd() * S, y = rnd() * S, r = 60 + rnd() * 160;
-    const m = g.createRadialGradient(x, y, 0, x, y, r);
-    m.addColorStop(0, `rgba(240,236,225,${0.08 + rnd() * 0.12})`);
-    m.addColorStop(1, 'rgba(240,236,225,0)');
-    g.fillStyle = m;
-    g.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  groundTex = c;
-  return c;
-}
+      // 3–4. the portal, then the stars, then the Earth
+      if (g) {
+        const { gl, u } = g;
+        const portal = smooth(0, 0.5, t) * (1 - smooth(T.absorb - 0.4, T.absorb + 1.8, t));
+        const warp = smooth(0, 0.6, t) * (1 - smooth(T.absorb, T.cosmos, t) * 0.97);
+        const speed = mix(0.35, 1.6, smooth(0.2, 3, t)) * mix(1, 0.05, smooth(T.absorb, T.cosmos + 1, t));
+        const stars = smooth(T.absorb - 1, T.absorb + 2, t) * (1 - smooth(T.earthEnd - 1, T.earthEnd + 0.5, t));
+        const core = smooth(T.absorb - 1.2, T.absorb - 0.2, t) * (1 - smooth(T.absorb, T.absorb + 1.4, t)) * 0.55;
+        const earth = smooth(T.earthIn, T.earthIn + 2, t);
+        const ek = easeIO(smooth(T.earthIn, T.earthEnd, t));
+        const dist = mix(14, 1.2, Math.pow(ek, 0.55));
+        const turn = easeIO(smooth(T.earthIn, T.earthEnd - 1.5, t));
+        // Iquitos, on the Amazon in Peru: 3.75° S, 73.25° W
+        const lat = mix(14, -3.75, turn) * Math.PI / 180;
+        const lon = mix(-45, -73.25, turn) * Math.PI / 180;
+        gl.uniform1f(u.uTime, t);
+        gl.uniform1f(u.uSpeed, speed);
+        gl.uniform1f(u.uWarp, warp);
+        gl.uniform1f(u.uTunnel, portal);
+        gl.uniform1f(u.uStars, Math.max(stars, 0.25 * portal));
+        gl.uniform1f(u.uCore, core);
+        gl.uniform1f(u.uSpin, 1);
+        gl.uniform1f(u.uEarth, earth);
+        gl.uniform1f(u.uDist, dist);
+        gl.uniform1f(u.uLat, lat);
+        gl.uniform1f(u.uLon, lon);
+        gl.uniform1f(u.uCloud, smooth(T.earthEnd - 3.2, T.earthEnd - 0.8, t));
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
 
-function paintGround(v: Voy) {
-  const tex = groundTexture();
-  v.ground.width = tex.width;
-  v.ground.height = tex.height;
-  v.ground.getContext('2d')!.drawImage(tex, 0, 0);
-}
+      // 5. down through the clouds
+      const cIn = smooth(T.earthEnd - 2.2, T.earthEnd - 1, t);
+      const cOut = smooth(T.aerialIn, T.cloudEnd, t);
+      clouds.style.opacity = String(cIn * (1 - cOut));
+      const fall = smooth(T.earthEnd - 2.2, T.cloudEnd, t);
+      cls.forEach((c, i) => {
+        // each layer rushes up towards us and past
+        const ph = clamp(fall * 1.7 - i * 0.22);
+        c.style.transform = `scale(${(0.9 + ph * (2.6 + i * 0.8)).toFixed(3)}) rotate(${((i % 2 ? 1 : -1) * ph * 10).toFixed(2)}deg)`;
+        c.style.opacity = String(clamp(ph * 4) * (1 - smooth(0.62, 0.95, ph)));
+      });
+      white.style.opacity = String(0.85 * smooth(T.earthEnd - 0.4, T.earthEnd + 0.3, t) * (1 - smooth(T.earthEnd + 0.4, T.earthEnd + 1.3, t)));
 
-/** progress 0 = high above the river, 1 = down among the trees */
-function setAerial(v: Voy, k: number) {
-  v.aerial.style.setProperty('--k', String(k));
+      // 6. the river from the air
+      if (!filmStarted && t > T.aerialIn - 1.2) {
+        filmStarted = true;
+        video.currentTime = 0;
+        video.play().catch(() => {});
+      }
+      const fa = smooth(T.aerialIn - 0.6, T.aerialIn + 1, t);
+      film.style.opacity = String(fa);
+      const ft = clamp((t - T.aerialIn) / (T.welcome - T.aerialIn));
+      film.style.setProperty('--push', String(1.18 - 0.14 * easeOut(ft)));
+      film.style.setProperty('--sink', String(ft));
+
+      skipBtn.classList.toggle('is-shown', t > 0.8);
+      requestAnimationFrame(frameFn);
+    };
+    requestAnimationFrame(frameFn);
+  });
+
+  // 7. Welcome to the Amazon, over the river
+  window.removeEventListener('keydown', onKey);
+  skipBtn.remove();
+  go();
+  card.style.opacity = '0';
+  clouds.style.opacity = '0';
+  if (skipped) {
+    // straight to the river and the welcome
+    film.style.opacity = '1';
+    film.style.setProperty('--push', '1.06');
+    if (!filmStarted) video.play().catch(() => {});
+  }
+  store.set(WELCOMED, '1');
+  store.del(KEY);
+  await welcome(el);
+  document.documentElement.classList.add('voy-reveal');
+  await tween(1100, (k) => (el.style.opacity = String(1 - easeIO(k))));
+  window.removeEventListener('resize', onResize);
+  video.pause();
+  el.remove();
+  const lose = g?.gl.getExtension('WEBGL_lose_context');
+  lose?.loseContext();
+  document.documentElement.classList.remove('is-voyaging');
+  setTimeout(() => document.documentElement.classList.remove('voy-reveal'), 1200);
+  (window as any).svLenis?.start();
+  busy = false;
 }
 
 /* ---------- Welcome to the Amazon ---------- */
@@ -381,120 +584,14 @@ async function dissolve(el: HTMLElement) {
   });
 }
 
-/* ---------- Leaving the hub ---------- */
-async function leave(link: HTMLAnchorElement) {
-  busy = true;
-  (window as any).svLenis?.stop();
-  document.documentElement.classList.add('is-voyaging');
-  loadLand();
-  const frame = link.querySelector<HTMLElement>('.verse__glass, .hub-panel__frame') || link;
-  const img = link.querySelector<HTMLImageElement>('img');
-  const src = img ? img.currentSrc || img.src : link.dataset.voyageImg || '';
-  const r = frame.getBoundingClientRect();
-  link.closest('.hub-slot, .verse__slot')?.classList.add('is-chosen');
-
-  const v = buildVoy(src);
-  const { win, el } = v;
-  const veil = el.querySelector<HTMLElement>('.voy__veil')!;
-  const W = v.w, H = v.h;
-  const start = { l: r.left, t: r.top, w: r.width || W * 0.2, h: r.height || H * 0.3 };
-  if (!r.width) Object.assign(start, { l: W * 0.4, t: H * 0.35, w: W * 0.2, h: H * 0.3 });
-  const set = (l: number, t: number, w: number, h: number, rad: number, sc: number, glow: number, bright: number) => {
-    win.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${h}px;border-radius:${rad}px;transform:scale(${sc});--glow:${glow};filter:brightness(${bright})`;
-  };
-  set(start.l, start.t, start.w, start.h, 10, 1, 0, 1);
-
-  await tween(2600, (t) => {
-    // 1. forward, glowing (0 → 0.18)
-    const fwd = smooth(0, 0.18, t);
-    // 2. expand to fill the screen (0.12 → 0.5)
-    const ex = easeIO(smooth(0.12, 0.5, t));
-    const l = start.l + (0 - start.l) * ex;
-    const tp = start.t + (0 - start.t) * ex;
-    const w = start.w + (W - start.w) * ex;
-    const h = start.h + (H - start.h) * ex;
-    // 3. the photograph falls into the heart of the tunnel (0.55 → 1)
-    const dive = smooth(0.55, 1, t);
-    const sc = (1 + fwd * 0.12 * (1 - ex)) * (1 - dive * 0.82);
-    set(l, tp, w, h, 10 * (1 - ex) + dive * 18, sc, fwd * (1 - dive * 0.5), 1 + dive * 0.6);
-    win.style.opacity = String(1 - smooth(0.88, 1, t));
-    veil.style.opacity = String(smooth(0, 0.3, t) * 0.92);
-    // the galaxy swirls up around us, stars stretch into light
-    const sw = smooth(0.4, 0.75, t);
-    drawTunnel(v, t * 2.6, sw, smooth(0.55, 1, t), smooth(0.82, 1, t) * 0.9, sw);
-  });
-  store.set(KEY, JSON.stringify({ at: Date.now() }));
-  navigate(link.href).catch(() => (location.href = link.href));
-}
-
-/* ---------- Arriving ---------- */
-async function arrive() {
-  const raw = store.get(KEY);
-  store.del(KEY);
-  document.documentElement.classList.remove('is-voyaging');
-  busy = false;
-  const home = !location.pathname.replace(/^\/es/, '').replace(/\/$/, '');
-  const firstVisit = !store.get(WELCOMED) && !home;
-  let data: { at: number } | null = null;
-  try { data = raw ? JSON.parse(raw) : null; } catch {}
-  const fresh = data && Date.now() - data.at < 8000;
-
-  if (!fresh) {
-    if (firstVisit) {
-      store.set(WELCOMED, '1');
-      // a page change that did not come through a card: the welcome over the Amazon, briefly
-      const v = buildVoy('');
-      v.el.classList.add('voy--welcome-only');
-      if (!reduced()) {
-        paintGround(v);
-        setAerial(v, 0.5);
-        tween(5200, (t) => setAerial(v, 0.5 + t * 0.4));
-      }
-      v.el.querySelector<HTMLElement>('.voy__aerial')!.style.opacity = '1';
-      await welcome(v.el);
-      await fadeOut(v.el, 700);
-    }
-    return;
-  }
-  if (reduced()) return;
-
-  const v = buildVoy('');
-  v.el.classList.add('voy--arrive');
-  const veil = v.el.querySelector<HTMLElement>('.voy__veil')!;
-  veil.style.opacity = '0.92';
-  paintGround(v);
-  await Promise.race([loadLand(), new Promise((r) => setTimeout(r, 300))]);
-
-  await tween(3600, (t) => {
-    // 4. the tunnel slows and opens (0 → 0.25), a new Earth rushes up and turns to Peru (0.12 → 0.55)
-    const sw = 1 - smooth(0.05, 0.3, t);
-    drawTunnel(v, 6 + t * 3 * sw, sw, sw, 0.9 * (1 - smooth(0.05, 0.25, t)) + 0.1, sw);
-    const ea = smooth(0.12, 0.62, t);
-    const zoom = 0.12 * Math.pow(25, ea); // 0.12 → 3
-    const earthOn = smooth(0.08, 0.2, t) * (1 - smooth(0.52, 0.62, t));
-    drawSpace(v.earth, zoom, sw * 0.6, smooth(0.1, 0.5, t), earthOn);
-    // 5. through the clouds (0.45 → 0.7), out above the river and descending (0.55 → 1)
-    setClouds(v.earth, smooth(0.45, 0.56, t) * (1 - smooth(0.6, 0.74, t)), 0.8 + t * 1.6);
-    const air = smooth(0.55, 0.66, t);
-    v.aerial.style.opacity = String(air);
-    setAerial(v, easeIO(smooth(0.55, 1, t)));
-    veil.style.opacity = String(0.92 * (1 - air));
-  });
-
-  // 6. first card of the visit: Welcome to the Amazon
-  if (!store.get(WELCOMED)) {
-    store.set(WELCOMED, '1');
-    tween(4600, (t) => setAerial(v, 1 + t * 0.25));
-    await welcome(v.el);
-  }
-  // 7. the page fades in beneath
-  document.documentElement.classList.add('voy-reveal');
-  await fadeOut(v.el, 1100);
-  setTimeout(() => document.documentElement.classList.remove('voy-reveal'), 1200);
-}
-
-async function fadeOut(el: HTMLElement, ms: number) {
-  await tween(ms, (t) => (el.style.opacity = String(1 - easeIO(t))));
+/** A layer for the welcome alone (reduced motion, or a page change without a voyage). */
+async function welcomeOnly() {
+  const el = document.createElement('div');
+  el.className = 'voy voy--quiet is-on';
+  el.innerHTML = `<div class="voy__film" style="opacity:1"><img class="voy__video" alt="" src="${FILM.poster}"><i class="voy__shade"></i></div>`;
+  document.documentElement.appendChild(el);
+  await welcome(el);
+  await tween(700, (k) => (el.style.opacity = String(1 - easeIO(k))));
   el.remove();
 }
 
@@ -512,25 +609,41 @@ document.addEventListener(
       delete verse.dataset.dragged;
       return;
     }
-    if (reduced()) return; // ordinary navigation; the welcome still plays on arrival
+    if (reduced()) {
+      // ordinary page change; the welcome fades in on arrival
+      store.set(KEY, JSON.stringify({ at: Date.now() }));
+      return;
+    }
     e.preventDefault();
     e.stopPropagation();
-    leave(link);
+    voyage(link);
   },
   true,
 );
 
-document.addEventListener('astro:after-swap', arrive);
-document.addEventListener('astro:page-load', () => {
-  if (!store.get(KEY)) {
-    document.documentElement.classList.remove('is-voyaging');
-    busy = false;
+// arrival without a running voyage: after a reduced-motion card click, a full reload,
+// or the first page change of a visit that did not come through a card
+document.addEventListener('astro:after-swap', () => {
+  if (busy) {
+    document.documentElement.classList.add('is-voyaging');
+    return;
   }
+  const raw = store.get(KEY);
+  store.del(KEY);
+  const home = !location.pathname.replace(/^\/es/, '').replace(/\/$/, '');
+  if (home) return;
+  let fresh = false;
+  try { fresh = !!raw && Date.now() - JSON.parse(raw).at < 10000; } catch {}
+  if (fresh || !store.get(WELCOMED)) {
+    store.set(WELCOMED, '1');
+    welcomeOnly();
+  }
+});
+
+document.addEventListener('astro:page-load', () => {
+  if (!busy) document.documentElement.classList.remove('is-voyaging');
   if (document.querySelector('a[data-voyage]')) {
-    const idle = (window as any).requestIdleCallback || ((f: () => void) => setTimeout(f, 300));
-    idle(() => {
-      loadLand();
-      groundTexture();
-    });
+    const idle = (window as any).requestIdleCallback || ((f: () => void) => setTimeout(f, 400));
+    idle(() => loadEarth());
   }
 });
