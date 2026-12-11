@@ -24,7 +24,7 @@ const smooth = (a: number, b: number, v: number) => {
 
 let land: [number, number][] | null = null;
 let loading: Promise<void> | null = null;
-const loadLand = () =>
+export const loadLand = () =>
   (loading ||= fetch('/data/land-dots.json')
     .then((r) => r.json())
     .then((d) => void (land = d))
@@ -32,7 +32,7 @@ const loadLand = () =>
 
 let busy = false;
 
-type Stage = {
+export type Stage = {
   el: HTMLElement;
   ctx: CanvasRenderingContext2D;
   w: number;
@@ -41,7 +41,7 @@ type Stage = {
   stars: { a: number; d: number; s: number; b: number }[];
 };
 
-function buildStage(): Stage {
+export function buildStage(): Stage {
   const el = document.createElement('div');
   el.className = 'dive';
   el.setAttribute('aria-hidden', 'true');
@@ -67,7 +67,7 @@ function buildStage(): Stage {
  * zoom: Earth radius as a share of the screen's short side. warp: how fast the stars stream (0..1).
  * turn: 0 = a general view of the globe, 1 = centred on Peru. dark: opacity of the space backdrop.
  */
-function drawSpace(st: Stage, zoom: number, warp: number, turn: number, dark: number) {
+export function drawSpace(st: Stage, zoom: number, warp: number, turn: number, dark: number) {
   const { ctx, w, h } = st;
   const cx = w / 2, cy = h / 2, m = Math.min(w, h), far = Math.hypot(w, h) / 2;
   ctx.clearRect(0, 0, w, h);
@@ -173,13 +173,13 @@ function drawSpace(st: Stage, zoom: number, warp: number, turn: number, dark: nu
   ctx.globalAlpha = 1;
 }
 
-function setClouds(st: Stage, amount: number, spread: number) {
+export function setClouds(st: Stage, amount: number, spread: number) {
   // amount: 0 clear → 1 white-out of cloud. spread: how far the layers have rushed past (scale).
   st.clouds.style.opacity = String(amount);
   st.clouds.style.setProperty('--sp', String(spread));
 }
 
-function run(duration: number, step: (t: number) => void) {
+export function run(duration: number, step: (t: number) => void) {
   return new Promise<void>((done) => {
     const t0 = performance.now();
     const tick = (now: number) => {

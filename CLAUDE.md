@@ -75,6 +75,12 @@ The owner wants the site to feel like an immersive digital universe: cosmic spac
 - **Transitions** (`src/scripts/earthdive.ts`, `src/styles/earthdive.css`): hub cards (`a[data-dive]`) dive from space to the Earth, turn to Peru, fall into the clouds and open on their chapter; "All destinations" (`a[data-rise]`) rises back through the clouds to space. The featured Retreats card keeps the warp portal.
 - Placeholder scene image files (`/scenes/*.svg`) are rendered `calm` (no sun, rays, stars or mist).
 
+## Multiverse hub + voyage (owner brief, 2026-12-11)
+- The intro is the owner's favourite: never change it.
+- Top of `#hub`: the **multiverse** (`src/components/Multiverse.astro`, `src/styles/verse.css`, `src/scripts/verse.ts`) replaces the featured Retreats card. The 7 package cards orbit a galaxy core on a tilted ring (drag to spin, hover slows it), with hologram square sparkles on a canvas. Each card opens `/retreats/[pkg]`; the core links to `/retreats`. On phones the core sits above the ring; reduced motion shows a static grid. The 8 destination panels below are unchanged.
+- **Voyage** (`src/scripts/voyage.ts`, `src/styles/voyage.css`), on any `a[data-voyage]` (package cards, the destination panels): card forward and glowing → photo fills the screen → galaxy swirl, stars stretch into light → new page: the tunnel opens on the Earth turning to Peru → clouds → aerial Amazon at sunset (procedural canvas under CSS 3D; swap for a real drone clip when the owner sends one) → descend → page fades in. Replaces the earth dive for hub cards; "All destinations" still rises (earthdive.ts).
+- **Welcome to the Amazon** (lotus, title, "Your journey continues…", dissolves into sparkles): the first page change of each visit (sessionStorage `sv-welcomed`), never on the home page. Click/key/scroll skips it.
+
 ## Content notes
 - Include a clear medical screening and safety page. Ayahuasca interacts dangerously with some medications (e.g. SSRIs, MAOI-related drugs). Do not make medical or healing-outcome claims. Describe the experience and the retreat's approach honestly.
 - Keep tone respectful toward the Amazonian traditions involved.

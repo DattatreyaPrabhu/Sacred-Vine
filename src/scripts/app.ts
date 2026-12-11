@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import './portal';
 import './earthdive';
+import './voyage';
 import './tilt';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);

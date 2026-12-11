@@ -1,0 +1,234 @@
+/* ==========================================================================
+   The multiverse: package cards orbiting a glowing centre (Multiverse.astro, verse.ts)
+   ========================================================================== */
+.verse {
+  --card-w: clamp(132px, 12.5vw, 200px);
+  position: relative;
+  z-index: 3;
+  margin-top: 1rem;
+  min-height: clamp(560px, 88svh, 900px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  isolation: isolate;
+}
+.verse__space {
+  position: absolute;
+  inset: -8% 0 -4%;
+  width: 100%;
+  height: 112%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---------- The centre ---------- */
+.verse__core {
+  position: relative;
+  z-index: 2;
+  max-width: 26rem;
+  padding: 2rem 1.5rem 0;
+  text-align: center;
+}
+.verse__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: rgb(186 230 255 / 0.85);
+}
+.verse__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #bfe8ff;
+  box-shadow: 0 0 12px 3px rgb(150 210 255 / 0.7);
+  animation: verse-pulse 2.4s ease-in-out infinite;
+}
+.verse__title {
+  margin-top: 1rem;
+  font-size: clamp(2.4rem, 5vw, 4.4rem);
+  line-height: 0.95;
+  text-shadow: 0 0 40px rgb(140 120 255 / 0.45);
+}
+.verse__title em { color: var(--color-gold-soft); }
+.verse__text { margin-top: 1rem; color: rgb(251 244 230 / 0.7); line-height: 1.6; }
+.verse__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1.4rem;
+  padding: 0.75rem 1.4rem;
+  border-radius: 999px;
+  border: 1px solid rgb(170 220 255 / 0.45);
+  background: rgb(120 140 255 / 0.1);
+  backdrop-filter: blur(8px);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e6f6ff;
+  box-shadow: 0 0 24px -6px rgb(140 180 255 / 0.6), inset 0 0 12px rgb(170 220 255 / 0.15);
+  transition: background-color 0.4s, box-shadow 0.4s, transform 0.4s var(--ease-silk);
+}
+.verse__all:hover { background: rgb(140 160 255 / 0.22); box-shadow: 0 0 36px -4px rgb(160 200 255 / 0.8); transform: translateY(-2px); }
+
+/* ---------- Cards (static grid by default) ---------- */
+.verse__ring {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 190px));
+  justify-content: center;
+  gap: 1.25rem;
+  width: min(1100px, calc(100% - 2.5rem));
+  margin-top: 3rem;
+}
+.verse__card {
+  position: relative;
+  display: block;
+  color: var(--color-bone);
+  outline: none;
+}
+.verse__glass {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid rgb(170 225 255 / 0.65);
+  background: #0a1020;
+  box-shadow:
+    0 0 0 1px rgb(120 160 255 / 0.15),
+    0 0 22px rgb(120 190 255 / 0.35),
+    0 0 60px -10px rgb(150 110 255 / 0.55),
+    inset 0 0 18px rgb(170 225 255 / 0.25);
+  transition: box-shadow 0.5s, border-color 0.5s, filter 0.5s;
+}
+/* glass thickness: a second, offset edge so each card reads as a block of glass */
+.verse__glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 6px 6px 0 -5px rgb(200 240 255 / 0.45), inset -3px -3px 0 -2px rgb(120 160 255 / 0.25);
+  pointer-events: none;
+}
+.verse__glass img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-silk), filter 0.6s; }
+.verse__shade { position: absolute; inset: 0; background: linear-gradient(to top, rgb(5 8 20 / 0.92), rgb(5 8 20 / 0.1) 55%, rgb(60 40 140 / 0.18)); }
+.verse__sheen {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(115deg, transparent 42%, rgb(220 245 255 / 0.22) 50%, transparent 58%);
+  transform: translateX(-60%);
+  transition: transform 1.2s var(--ease-silk);
+}
+.verse__label {
+  position: absolute;
+  left: 0.8rem;
+  right: 0.8rem;
+  bottom: 0.8rem;
+  display: grid;
+  gap: 0.2rem;
+}
+.verse__num { font-size: 0.6rem; letter-spacing: 0.2em; color: rgb(186 230 255 / 0.8); }
+.verse__name { font-size: clamp(1rem, 1.25vw, 1.3rem); line-height: 1.1; text-shadow: 0 2px 12px rgb(0 0 0 / 0.8); }
+.verse__tag {
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: rgb(251 244 230 / 0.75);
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 0.5s var(--ease-silk), opacity 0.5s;
+}
+.verse__card:hover .verse__glass,
+.verse__card:focus-visible .verse__glass {
+  border-color: rgb(220 245 255 / 0.95);
+  box-shadow:
+    0 0 0 1px rgb(200 240 255 / 0.5),
+    0 0 34px rgb(150 215 255 / 0.65),
+    0 0 90px -6px rgb(170 120 255 / 0.75),
+    inset 0 0 24px rgb(200 240 255 / 0.35);
+}
+.verse__card:hover img, .verse__card:focus-visible img { transform: scale(1.06); filter: brightness(1.12); }
+.verse__card:hover .verse__sheen, .verse__card:focus-visible .verse__sheen { transform: translateX(60%); }
+.verse__card:hover .verse__tag, .verse__card:focus-visible .verse__tag { max-height: 4em; opacity: 1; }
+
+.verse:not(.verse--live) .verse__hint { display: none; }
+.verse__hint { position: relative; z-index: 2; margin-top: 2rem; color: rgb(251 244 230 / 0.45); text-align: center; }
+.verse__more {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem 0.8rem;
+  margin-top: 1rem;
+  color: rgb(251 244 230 / 0.5);
+}
+.verse__chip {
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgb(170 225 255 / 0.3);
+  font-size: 0.8rem;
+  color: rgb(230 246 255 / 0.85);
+  transition: border-color 0.4s, background-color 0.4s;
+}
+.verse__chip:hover { border-color: rgb(200 240 255 / 0.8); background: rgb(140 170 255 / 0.12); }
+
+/* ---------- Live: the orbit ---------- */
+.verse--live .verse__ring {
+  display: block;
+  width: 100%;
+  height: var(--ring-h);
+  margin-top: -1rem;
+  perspective: 1300px;
+  perspective-origin: 50% 38%;
+  transform-style: preserve-3d;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.verse--live .verse__ring.is-dragging { cursor: grabbing; }
+.verse--live .verse__slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--card-w);
+  margin-left: calc(var(--card-w) / -2);
+  margin-top: calc(var(--card-w) * -0.66);
+  transform-style: preserve-3d;
+  will-change: transform, filter;
+}
+.verse--live .verse__card { transition: transform 0.6s var(--ease-silk); }
+.verse--live .verse__slot.is-hot .verse__card { transform: scale(1.12) translateZ(40px); }
+.verse--live .verse__core {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--ring-h) * 0.5 - 0.5rem);
+  max-width: 21rem;
+  translate: -50% -50%;
+  padding: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.verse--live .verse__core a { pointer-events: auto; }
+.verse--live .verse__hint { margin-top: 1rem; }
+.verse--live { --ring-h: clamp(600px, 84svh, 780px); }
+.verse--live .verse__title { font-size: clamp(2.2rem, 3.6vw, 3.4rem); }
+.verse--live .verse__text { font-size: 0.92rem; }
+
+@media (max-width: 767px) {
+  .verse { --card-w: 30vw; min-height: 0; }
+  /* on phones the centre sits above the orbit, so the cards never cover it */
+  .verse--live { --ring-h: 440px; }
+  .verse--live .verse__ring { perspective: 900px; margin-top: 0; }
+  .verse--live .verse__core { position: relative; left: auto; top: auto; translate: none; max-width: 17rem; padding-top: 1.5rem; }
+  .verse__title { font-size: 2.2rem; }
+  .verse__text { display: none; }
+  .verse__all { padding: 0.6rem 1rem; font-size: 0.62rem; }
+  .verse__tag { display: none; }
+}
+
+@keyframes verse-pulse { 50% { opacity: 0.45; transform: scale(0.8); } }
+@media (prefers-reduced-motion: reduce) {
+  .verse__dot { animation: none; }
+}

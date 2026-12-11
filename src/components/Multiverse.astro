@@ -1,0 +1,75 @@
+---
+/**
+ * The multiverse (owner brief, 2026-12-11): every retreat package as a glass photo card,
+ * orbiting one glowing centre in deep space, with tiny hologram squares streaming through
+ * the orbit. Cards float and turn around the pivot; drag to spin; hover slows the galaxy.
+ * Each card opens its package page through the galaxy-to-Amazon voyage (src/scripts/voyage.ts).
+ * Motion: src/scripts/verse.ts. Without JS or with reduced motion: a calm grid of cards.
+ */
+import type { Lang } from '../config';
+import { PACKAGES, INFO_CARDS } from '../data/retreats';
+import { href } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const c = {
+  en: {
+    eyebrow: 'Retreats & Experiences',
+    title: 'Choose your <em>world</em>',
+    text: 'Seven journeys into the Amazon, each with its own path.',
+    all: 'See all packages',
+    hint: 'Drag to turn the galaxy · Select a world to enter',
+    more: 'Also',
+  },
+  es: {
+    eyebrow: 'Retiros y Experiencias',
+    title: 'Elige tu <em>mundo</em>',
+    text: 'Siete viajes a la Amazonía, cada uno con su propio camino.',
+    all: 'Ver todos los paquetes',
+    hint: 'Arrastra para girar la galaxia · Elige un mundo para entrar',
+    more: 'También',
+  },
+}[lang];
+---
+
+<div class="verse" data-verse>
+  <canvas class="verse__space" aria-hidden="true"></canvas>
+
+  <div class="verse__core">
+    <p class="verse__eyebrow eyebrow"><span class="verse__dot"></span>{c.eyebrow}</p>
+    <h3 class="verse__title font-display" set:html={c.title} />
+    <p class="verse__text">{c.text}</p>
+    <a href={href(lang, 'retreats')} class="verse__all" data-voyage data-voyage-img={PACKAGES[0].img}>
+      <span>{c.all}</span>
+      <svg width="30" height="10" viewBox="0 0 30 10" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 5h28M24 1l4 4-4 4"></path></svg>
+    </a>
+  </div>
+
+  <ul class="verse__ring" data-verse-ring>
+    {PACKAGES.map((p, i) => (
+      <li class="verse__slot" style={`--i:${i}`} data-verse-slot>
+        <a href={href(lang, `retreats/${p.slug}`)} class="verse__card" data-voyage>
+          <span class="verse__glass">
+            <img src={p.img} alt="" loading="lazy" decoding="async" class="media-grade" style={`object-position:${p.pos}`} data-voyage-img />
+            <span class="verse__shade"></span>
+            <span class="verse__sheen"></span>
+          </span>
+          <span class="verse__label">
+            <span class="verse__num" data-pagefind-ignore>{String(i + 1).padStart(2, '0')}</span>
+            <span class="verse__name font-display">{p[lang].short}</span>
+            <span class="verse__tag">{p[lang].tagline}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <p class="verse__hint eyebrow" aria-hidden="true">{c.hint}</p>
+  <p class="verse__more">
+    <span class="eyebrow">{c.more}</span>
+    {INFO_CARDS.map((card) => (
+      <a href={href(lang, `retreats/${card.slug}`)} class="verse__chip" data-voyage data-voyage-img={card.img}>{card[lang].title}</a>
+    ))}
+  </p>
+</div>
