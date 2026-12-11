@@ -1,13 +1,9 @@
 ---
-import Base from '../../layouts/Base.astro';
-import PageHero from '../../components/PageHero.astro';
-import SectionHead from '../../components/SectionHead.astro';
-import Scene from '../../components/Scene.astro';
-import NextChapter from '../../components/NextChapter.astro';
-import { langPaths } from '../../i18n/ui';
-import type { Lang } from '../../config';
+import ChapterHead from '../components/ChapterHead.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Scene from '../components/Scene.astro';
+import type { Lang } from '../config';
 
-export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
 
 const c = {
@@ -64,8 +60,8 @@ const c = {
 }[lang];
 ---
 
-<Base lang={lang} title={c.title} description={c.desc}>
-  <PageHero lang={lang} scene="mist" seed={6} eyebrow="" title={c.hero} lede={c.lede} />
+<article id="our-story" class="chapter" data-chapter>
+  <ChapterHead slug="our-story" lang={lang} scene="mist" seed={6} eyebrow="" title={c.hero} lede={c.lede} />
 
   <!-- 01 What guides us -->
   <section class="py-28 md:py-44">
@@ -118,6 +114,4 @@ const c = {
       <p class="mt-10 text-sm text-bone/45" data-reveal>{c.teamNote}</p>
     </div>
   </section>
-
-  <NextChapter lang={lang} slug="the-retreat" scene="tambo" seed={5} />
-</Base>
+</article>

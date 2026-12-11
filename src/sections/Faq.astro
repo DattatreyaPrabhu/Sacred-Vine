@@ -1,10 +1,9 @@
 ---
-import Base from '../../layouts/Base.astro';
-import CtaBand from '../../components/CtaBand.astro';
-import { href, langPaths } from '../../i18n/ui';
-import type { Lang } from '../../config';
+import ChapterHead from '../components/ChapterHead.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { href } from '../i18n/ui';
+import type { Lang } from '../config';
 
-export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
 
 type QA = { q: string; a: string };
@@ -121,21 +120,22 @@ const fill = (s: string) =>
     .replace('{safety}', href(lang, 'safety'))
     .replace('{apply}', href(lang, 'apply'))
     .replace('{preparation}', href(lang, 'preparation'))
-    .replace('{location}', href(lang, 'the-retreat') + '#location')
+    .replace('{location}', href(lang, 'location'))
     .replace('{retreats}', href(lang, 'retreats'))
     .replace('{book}', href(lang, 'book'));
 ---
 
-<Base lang={lang} title={c.title} description={c.desc}>
-  <section class="pt-36 pb-16 md:pt-48 md:pb-24">
+<article id="faq" class="chapter" data-chapter>
+  <ChapterHead lang={lang} slug="faq" scene="mist" seed={7} />
+  <section class="pt-16 pb-16 md:pt-24 md:pb-24">
     <div class="container-x grid gap-10 lg:grid-cols-12">
       <div class="lg:col-span-8">
-        <div class="mb-8 flex items-center gap-4 text-bone/80" data-hero-fade>
+        <div class="mb-8 flex items-center gap-4 text-bone/80" data-reveal>
           <span data-pagefind-ignore class="index-num text-gold">IX</span><span class="h-px w-10 bg-bone/40"></span><span class="eyebrow">{c.eyebrow}</span>
         </div>
-        <h1 class="max-w-[14ch] text-[length:var(--text-display)] leading-[1]" data-split data-split-hero set:html={c.hero} />
+        <p class="max-w-[14ch] text-[length:var(--text-display)] leading-[1]" data-split set:html={c.hero} />
       </div>
-      <div class="self-end lg:col-span-3 lg:col-start-10" data-hero-fade>
+      <div class="self-end lg:col-span-3 lg:col-start-10" data-reveal>
         <p class="leading-relaxed text-bone/70">{c.lede}</p>
         <a href={href(lang, 'contact')} class="btn btn-ghost mt-6" data-magnetic><span>{c.ask}</span></a>
       </div>
@@ -171,7 +171,7 @@ const fill = (s: string) =>
   </section>
 
   <CtaBand lang={lang} title={lang === 'es' ? '¿Aún tienes <em>preguntas?</em>' : 'Still have <em>questions?</em>'} />
-</Base>
+</article>
 
 <style>
   .faq::details-content {

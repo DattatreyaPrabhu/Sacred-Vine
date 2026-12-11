@@ -1,12 +1,9 @@
 ---
-import Base from '../../layouts/Base.astro';
-import PageHero from '../../components/PageHero.astro';
-import SectionHead from '../../components/SectionHead.astro';
-import NextChapter from '../../components/NextChapter.astro';
-import { href, langPaths } from '../../i18n/ui';
-import type { Lang } from '../../config';
+import ChapterHead from '../components/ChapterHead.astro';
+import SectionHead from '../components/SectionHead.astro';
+import { href } from '../i18n/ui';
+import type { Lang } from '../config';
 
-export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
 
 const c = {
@@ -121,8 +118,8 @@ const c = {
 }[lang];
 ---
 
-<Base lang={lang} title={c.title} description={c.desc}>
-  <PageHero lang={lang} scene="garden" seed={7} index="VI" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
+<article id="safety" class="chapter" data-chapter>
+  <ChapterHead slug="safety" lang={lang} scene="garden" seed={7} index="VI" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
 
   <section class="bg-clay/15 py-8">
     <div class="container-x flex items-start gap-4" role="note">
@@ -203,6 +200,4 @@ const c = {
       <a href={href(lang, 'contact')} class="btn btn-ghost shrink-0" data-magnetic><span>{c.cta}</span></a>
     </div>
   </section>
-
-  <NextChapter lang={lang} slug="gallery" scene="canopy" seed={3} />
-</Base>
+</article>

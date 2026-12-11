@@ -232,7 +232,7 @@ const copy = {
           const [title, text] = copy.panels[p.slug];
           return (
             <li class="hub-slot" data-low={p.y > 55 ? '' : undefined} style={`--x:${p.x};--y:${p.y};--w:${p.w};--ar:${p.ar};--z:${p.z};--i:${i}`}>
-              <a href={href(lang, p.slug)} class="hub-panel" data-portal data-cursor={ui.discover}>
+              <a href={href(lang, p.slug)} class="hub-panel" data-dive data-cursor={ui.discover}>
                 <span class="hub-panel__frame">
                   <img src={p.img} alt="" loading="lazy" decoding="async" class="media-grade" style={`object-position:${p.pos}`} />
                   <span class="hub-panel__shade"></span>

@@ -1,4 +1,5 @@
 import type { Lang } from '../config';
+import { DISCOVER, SECTION_SLUGS } from '../data/chapters';
 
 export const languages: Record<Lang, string> = { en: 'English', es: 'Español' };
 
@@ -6,20 +7,21 @@ export const languages: Record<Lang, string> = { en: 'English', es: 'Español' }
 export const nav = [
   { slug: '', en: 'Home', es: 'Inicio' },
   { slug: 'retreats', en: 'Retreats & Experiences', es: 'Retiros y Experiencias' },
-  { slug: 'healing-journey', en: 'Healing Journey', es: 'Camino de Sanación' },
+  { slug: 'location', en: 'Into the Amazon', es: 'Hacia la Amazonía' },
   { slug: 'our-story', en: 'Our Story', es: 'Nuestra Historia' },
   { slug: 'the-retreat', en: 'The Retreat', es: 'El Retiro' },
-  { slug: 'experiences', en: 'Experiences', es: 'Experiencias' },
-  { slug: 'accommodation', en: 'Accommodation', es: 'Alojamiento' },
-  { slug: 'ceremonies', en: 'Our Ceremonies', es: 'Nuestras Ceremonias' },
-  { slug: 'the-amazon', en: 'The Amazon', es: 'La Amazonía' },
-  { slug: 'the-journey', en: 'The Journey', es: 'El Viaje' },
   { slug: 'preparation', en: 'Preparation & Expectations', es: 'Preparación y Expectativas' },
+  { slug: 'experiences', en: 'Experiences', es: 'Experiencias' },
+  { slug: 'ceremonies', en: 'Our Ceremonies', es: 'Nuestras Ceremonias' },
+  { slug: 'accommodation', en: 'Accommodation', es: 'Alojamiento' },
+  { slug: 'the-amazon', en: 'The Amazon', es: 'La Amazonía' },
   { slug: 'safety', en: 'Safety & Screening', es: 'Seguridad y Evaluación' },
-  { slug: 'gallery', en: 'Gallery', es: 'Galería' },
   { slug: 'films', en: 'Films', es: 'Películas' },
   { slug: 'faq', en: 'FAQ', es: 'Preguntas' },
+  { slug: 'gallery', en: 'Gallery', es: 'Galería' },
   { slug: 'contact', en: 'Contact & Bookings', es: 'Contacto y Reservas' },
+  { slug: 'healing-journey', en: 'Healing Journey', es: 'Camino de Sanación' },
+  { slug: 'the-journey', en: 'The Journey', es: 'El Viaje' },
 ] as const;
 
 export const ui = {
@@ -89,7 +91,10 @@ export function t(lang: Lang) {
 
 /** Build a URL for a slug in a given language. */
 export function href(lang: Lang, slug = '') {
-  const clean = slug.replace(/^\/+|\/+$/g, '');
+  let clean = slug.replace(/^\/+|\/+$/g, '');
+  // Chapters of the long Discover page: /discover#slug (anything after # in `slug` is dropped).
+  const base = clean.split('#')[0];
+  if (SECTION_SLUGS.has(base)) clean = `${DISCOVER}#${base}`;
   if (lang === 'en') return clean ? `/${clean}` : '/';
   return clean ? `/es/${clean}` : '/es';
 }

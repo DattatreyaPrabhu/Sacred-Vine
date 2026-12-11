@@ -1,18 +1,15 @@
 ---
+import ChapterHead from '../components/ChapterHead.astro';
 /** Experiences: an overview of what a stay holds, drawn from the Ceremonies, Journey and Amazon pages. */
-import Base from '../../layouts/Base.astro';
-import PageHero from '../../components/PageHero.astro';
-import SectionHead from '../../components/SectionHead.astro';
-import Scene from '../../components/Scene.astro';
-import Sparkles from '../../components/Sparkles.astro';
-import Mist from '../../components/Mist.astro';
-import NextChapter from '../../components/NextChapter.astro';
-import CtaBand from '../../components/CtaBand.astro';
-import { href, langPaths, t } from '../../i18n/ui';
-import type { Lang } from '../../config';
-import { photoSrc, photoSrcset } from '../../lib/media';
+import SectionHead from '../components/SectionHead.astro';
+import Scene from '../components/Scene.astro';
+import Sparkles from '../components/Sparkles.astro';
+import Mist from '../components/Mist.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { href, t } from '../i18n/ui';
+import type { Lang } from '../config';
+import { photoSrc, photoSrcset } from '../lib/media';
 
-export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
 const ui = t(lang);
 
@@ -70,8 +67,8 @@ const c = {
 }[lang];
 ---
 
-<Base lang={lang} title={c.title} description={c.desc}>
-  <PageHero lang={lang} scene="maloca" seed={7} src="/media/pillar-ceremonies.webp" alt={c.heroAlt} index="✦" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
+<article id="experiences" class="chapter" data-chapter>
+  <ChapterHead slug="experiences" lang={lang} scene="maloca" seed={7} src="/media/pillar-ceremonies.webp" alt={c.heroAlt} index="✦" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
 
   <!-- Glass cards floating over the clearing -->
   <section class="relative overflow-hidden py-28 md:py-44">
@@ -117,5 +114,4 @@ const c = {
   </section>
 
   <CtaBand lang={lang} title={c.ctaTitle} text={c.ctaText} />
-  <NextChapter lang={lang} slug="accommodation" scene="tambo" seed={8} />
-</Base>
+</article>

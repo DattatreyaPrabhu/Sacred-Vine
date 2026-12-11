@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import './portal';
+import './earthdive';
 import './tilt';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -29,6 +30,40 @@ try {
   sessionStorage.setItem('sv-intro', '1');
 } catch {}
 
+/* ---------- Anchors ---------- */
+function hashTarget(hash: string) {
+  if (!hash || hash.length < 2) return null;
+  try {
+    return document.getElementById(decodeURIComponent(hash.slice(1)));
+  } catch {
+    return null;
+  }
+}
+function jumpTo(el: HTMLElement, smooth = false) {
+  const top = el.getBoundingClientRect().top + window.scrollY;
+  if (lenis) lenis.scrollTo(top, smooth ? { duration: 1.6 } : { immediate: true, force: true });
+  else window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+}
+// Links to an anchor on the page you are already on (menu, chapter rail, FAQ links):
+// close the menu and glide there instead of reloading the page.
+document.addEventListener(
+  'click',
+  (e) => {
+    const a = (e.target as HTMLElement).closest?.<HTMLAnchorElement>('a[href*="#"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || url.pathname.replace(/\/$/, '') !== location.pathname.replace(/\/$/, '')) return;
+    const el = hashTarget(url.hash);
+    if (!el) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (root.classList.contains('menu-open')) document.querySelector<HTMLButtonElement>('[data-menu-toggle]')?.click();
+    history.pushState(history.state, '', url.hash);
+    requestAnimationFrame(() => jumpTo(el, true));
+  },
+  true,
+);
+
 /* ---------- Per-page setup ---------- */
 let cleanups: Array<() => void> = [];
 let observer: IntersectionObserver | null = null;
@@ -40,7 +75,13 @@ function setup() {
 
   root.classList.remove('menu-open', 'search-open');
   lenis?.start();
-  lenis?.scrollTo(0, { immediate: true });
+  // Land on #anchor (chapters of /discover), otherwise start at the top.
+  const target = hashTarget(location.hash);
+  if (target) {
+    jumpTo(target);
+    // once fonts and images settle, correct the position
+    setTimeout(() => jumpTo(target), 450);
+  } else lenis?.scrollTo(0, { immediate: true });
 
   // Reveal-on-scroll
   observer = new IntersectionObserver(

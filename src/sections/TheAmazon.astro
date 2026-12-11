@@ -1,14 +1,10 @@
 ---
-import Base from '../../layouts/Base.astro';
-import PageHero from '../../components/PageHero.astro';
-import SectionHead from '../../components/SectionHead.astro';
-import Scene from '../../components/Scene.astro';
-import NextChapter from '../../components/NextChapter.astro';
-import { langPaths } from '../../i18n/ui';
-import type { Lang } from '../../config';
-import type { SceneName } from '../../lib/scene';
+import ChapterHead from '../components/ChapterHead.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Scene from '../components/Scene.astro';
+import type { Lang } from '../config';
+import type { SceneName } from '../lib/scene';
 
-export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
 
 const c = {
@@ -97,8 +93,8 @@ const c = {
 }[lang];
 ---
 
-<Base lang={lang} title={c.title} description={c.desc}>
-  <PageHero lang={lang} scene="river" seed={9} index="IV" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} size="full" />
+<article id="the-amazon" class="chapter" data-chapter>
+  <ChapterHead slug="the-amazon" lang={lang} scene="river" seed={9} index="IV" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} size="full" />
 
   <section class="py-28 md:py-44">
     <div class="container-x grid gap-16 lg:grid-cols-12">
@@ -178,9 +174,7 @@ const c = {
       </div>
     </div>
   </section>
-
-  <NextChapter lang={lang} slug="the-journey" scene="dawn" seed={6} />
-</Base>
+</article>
 
 <style>
   .map-pulse {

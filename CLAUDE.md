@@ -67,6 +67,14 @@ The owner wants the site to feel like an immersive digital universe: cosmic spac
 - Location: Sinchicuy on the Amazon River; nearest airport Iquitos (IQT). Augusto meets guests at the airport.
 - Mist, sparkles, gold particles and sun rays (incl. sun/rays/stars inside placeholder art) show on the home page only: `body.is-home` in Base, rule at the end of `global.css`.
 
+## One long page: Discover (owner brief, 2026-12-11)
+- `/discover` (`src/pages/[...lang]/discover.astro`) holds the whole journey on one page. It opens with **the river journey** (`RiverJourney.astro`, beats in `BEATS` in `src/data/chapters.ts`, motion in `src/scripts/discover.ts`): Iquitos → boat on the Amazon → stepping onto the land → Sinchicuy village → the long dirt track → the retreat centre → the land, main hall, maloca and rooms, with a route map and "Your journey at a glance". Anchor `#location`.
+- Then the chapters in the owner's order (`CHAPTERS`): Our Story, The Retreat, Preparation & Expectations, Experiences, Ceremonies, Accommodation, The Amazon, Safety & Screening, Films, FAQ, Gallery, Contact & Bookings. Each chapter is a component in `src/sections/` with a `ChapterHead` (the hub card photo opens from card size to full width, card title as the main header, then the chapter's headline and lede). Anchors = the old page slugs.
+- `href(lang, slug)` sends chapter slugs to `/discover#slug` automatically; the old URLs redirect there (netlify.toml). A chapter rail on the right marks where you are.
+- **Owner videos**: set `BEATS[].video` to the edited clip (e.g. `/media/journey/02-river.mp4`); it is scrubbed by the scroll. Until then each beat shows a placeholder scene or photo with "film coming soon".
+- **Transitions** (`src/scripts/earthdive.ts`, `src/styles/earthdive.css`): hub cards (`a[data-dive]`) dive from space to the Earth, turn to Peru, fall into the clouds and open on their chapter; "All destinations" (`a[data-rise]`) rises back through the clouds to space. The featured Retreats card keeps the warp portal.
+- Placeholder scene image files (`/scenes/*.svg`) are rendered `calm` (no sun, rays, stars or mist).
+
 ## Content notes
 - Include a clear medical screening and safety page. Ayahuasca interacts dangerously with some medications (e.g. SSRIs, MAOI-related drugs). Do not make medical or healing-outcome claims. Describe the experience and the retreat's approach honestly.
 - Keep tone respectful toward the Amazonian traditions involved.

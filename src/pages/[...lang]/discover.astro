@@ -1,0 +1,78 @@
+---
+/**
+ * Discover: the whole retreat as one long journey (owner brief, 2026-12-11).
+ * Opens with the river journey from Iquitos to the retreat, then every chapter in order.
+ * Each chapter is a section component in src/sections; its anchor is its old page slug,
+ * so the home hub cards (and every old link) land exactly on their chapter.
+ */
+import Base from '../../layouts/Base.astro';
+import RiverJourney from '../../components/RiverJourney.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import OurStory from '../../sections/OurStory.astro';
+import TheRetreat from '../../sections/TheRetreat.astro';
+import Preparation from '../../sections/Preparation.astro';
+import Experiences from '../../sections/Experiences.astro';
+import Ceremonies from '../../sections/Ceremonies.astro';
+import Accommodation from '../../sections/Accommodation.astro';
+import TheAmazon from '../../sections/TheAmazon.astro';
+import Safety from '../../sections/Safety.astro';
+import Films from '../../sections/Films.astro';
+import Faq from '../../sections/Faq.astro';
+import Gallery from '../../sections/Gallery.astro';
+import Contact from '../../sections/Contact.astro';
+import { href, langPaths, nav } from '../../i18n/ui';
+import { CHAPTERS } from '../../data/chapters';
+import type { Lang } from '../../config';
+import '../../styles/discover.css';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+
+const c = {
+  en: {
+    title: 'Into the Amazon',
+    desc: 'The whole Sacred Vine journey on one page: from Iquitos by boat along the Amazon River to Sinchicuy, then our story, the retreat, preparation, ceremonies, accommodation, safety, films, FAQ, gallery and contact.',
+    chapters: 'Chapters',
+    start: 'The journey',
+  },
+  es: {
+    title: 'Hacia la Amazonía',
+    desc: 'Todo el viaje de Sacred Vine en una página: desde Iquitos en bote por el río Amazonas hasta Sinchicuy, y luego nuestra historia, el retiro, la preparación, las ceremonias, el alojamiento, la seguridad, películas, preguntas, galería y contacto.',
+    chapters: 'Capítulos',
+    start: 'El viaje',
+  },
+}[lang];
+const name = (slug: string) => nav.find((n) => n.slug === slug)?.[lang] ?? slug;
+---
+
+<Base lang={lang} title={c.title} description={c.desc}>
+  <RiverJourney lang={lang} />
+
+  <OurStory lang={lang} />
+  <TheRetreat lang={lang} />
+  <Preparation lang={lang} />
+  <Experiences lang={lang} />
+  <Ceremonies lang={lang} />
+  <Accommodation lang={lang} />
+  <TheAmazon lang={lang} />
+  <Safety lang={lang} />
+  <Films lang={lang} />
+  <Faq lang={lang} />
+  <Gallery lang={lang} />
+  <Contact lang={lang} />
+
+
+  <!-- Chapter rail: where you are on the long page -->
+  <nav class="rail" aria-label={c.chapters} data-rail data-pagefind-ignore>
+    <a href={href(lang, 'location')} data-rail-link="location"><span class="rail__dot"></span><span class="rail__name">{c.start}</span></a>
+    {CHAPTERS.map((ch) => (
+      <a href={href(lang, ch.slug)} data-rail-link={ch.slug}><span class="rail__dot"></span><span class="rail__name">{name(ch.slug)}</span></a>
+    ))}
+  </nav>
+
+  <Lightbox />
+</Base>
+
+<script>
+  import '../../scripts/discover';
+</script>

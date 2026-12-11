@@ -1,14 +1,9 @@
 ---
-import Base from '../../layouts/Base.astro';
-import PageHero from '../../components/PageHero.astro';
-import Scene from '../../components/Scene.astro';
-import Lightbox from '../../components/Lightbox.astro';
-import NextChapter from '../../components/NextChapter.astro';
-import { langPaths } from '../../i18n/ui';
-import type { Lang } from '../../config';
-import { sceneLabels, type SceneName } from '../../lib/scene';
+import ChapterHead from '../components/ChapterHead.astro';
+import Scene from '../components/Scene.astro';
+import type { Lang } from '../config';
+import { sceneLabels, type SceneName } from '../lib/scene';
 
-export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
 
 const c = {
@@ -52,8 +47,8 @@ const items: { s: SceneName; cat: keyof typeof c.filters; ratio: string; seed: n
 ];
 ---
 
-<Base lang={lang} title={c.title} description={c.desc}>
-  <PageHero lang={lang} scene="leaf" seed={2} index="VII" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
+<article id="gallery" class="chapter" data-chapter>
+  <ChapterHead slug="gallery" lang={lang} scene="leaf" seed={2} index="VII" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
 
   <section class="py-20 md:py-32">
     <div class="container-x">
@@ -88,7 +83,4 @@ const items: { s: SceneName; cat: keyof typeof c.filters; ratio: string; seed: n
       </div>
     </div>
   </section>
-
-  <Lightbox label={c.eyebrow} />
-  <NextChapter lang={lang} slug="films" scene="night" seed={5} />
-</Base>
+</article>

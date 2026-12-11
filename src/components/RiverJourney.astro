@@ -1,0 +1,299 @@
+---
+/**
+ * The opening of /discover: the journey from Iquitos to the retreat, told as you scroll.
+ * A pinned stage crossfades through the beats in BEATS (src/data/chapters.ts): each one
+ * drifts slowly forward, as if travelling, while a route map tracks the boat, then the walk.
+ * When the owner's clips are added to BEATS[].video they play scrubbed by the scroll.
+ * Without JS or with reduced motion it is a calm stack of full-width scenes.
+ * Motion: src/scripts/discover.ts.
+ */
+import type { Lang } from '../config';
+import Scene from './Scene.astro';
+import { BEATS } from '../data/chapters';
+import { photoSrc, photoSrcset } from '../lib/media';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const c = {
+  en: {
+    eyebrow: 'Our location · Sinchicuy, Peru',
+    title: 'Into the <em>Amazon</em>',
+    intro: [
+      'Your journey into the Amazon begins in Lima, Peru, where you will connect with a domestic flight to Iquitos.',
+      'From there, the river carries you to Sinchicuy, and a final walk brings you to our retreat centre.',
+    ],
+    scroll: 'Scroll to travel',
+    map: 'Route from Iquitos to the retreat',
+    iquitos: 'Iquitos',
+    river: 'Amazon River',
+    sinchicuy: 'Sinchicuy',
+    retreat: 'Retreat centre',
+    glance: 'Your journey at a glance',
+    steps: [
+      'International flight to Lima, Peru.',
+      'Domestic flight from Lima to Iquitos.',
+      'Airport pickup and welcome by Augusto.',
+      'Boat journey along the Amazon River.',
+      'Arrival at Sinchicuy village.',
+      'Final walk to the retreat centre.',
+    ],
+    videoSoon: 'Film of this part of the journey coming soon',
+  },
+  es: {
+    eyebrow: 'Nuestra ubicación · Sinchicuy, Perú',
+    title: 'Hacia la <em>Amazonía</em>',
+    intro: [
+      'Tu viaje a la Amazonía comienza en Lima, Perú, donde tomarás un vuelo nacional a Iquitos.',
+      'Desde allí, el río te lleva hasta Sinchicuy, y una caminata final te trae a nuestro centro de retiro.',
+    ],
+    scroll: 'Desliza para viajar',
+    map: 'Ruta de Iquitos al retiro',
+    iquitos: 'Iquitos',
+    river: 'Río Amazonas',
+    sinchicuy: 'Sinchicuy',
+    retreat: 'Centro de retiro',
+    glance: 'Tu viaje de un vistazo',
+    steps: [
+      'Vuelo internacional a Lima, Perú.',
+      'Vuelo nacional de Lima a Iquitos.',
+      'Recojo en el aeropuerto y bienvenida de Augusto.',
+      'Viaje en bote por el río Amazonas.',
+      'Llegada al pueblo de Sinchicuy.',
+      'Caminata final hasta el centro de retiro.',
+    ],
+    videoSoon: 'Pronto: el video de esta parte del viaje',
+  },
+}[lang];
+
+const n = BEATS.length;
+// Stylised route: the river winds down from Iquitos; the walk continues dashed to the retreat.
+const RIVER = 'M60 40 C 140 80, 30 140, 110 190 S 170 280, 100 330';
+const WALK = 'M100 330 C 70 360, 120 390, 92 420 S 70 480, 120 520';
+---
+
+<section id="location" class="rj" data-rj style={`--n:${n}`}>
+  <div class="rj__track" data-rj-track>
+    <div class="rj__stage" data-rj-stage>
+      {BEATS.map((b, i) => (
+        <div class="rj__beat" data-rj-beat={i} data-at={b.at}>
+          <div class="rj__media" data-rj-media>
+            {b.video ? (
+              <video class="media-grade h-full w-full object-cover" src={b.video} muted playsinline preload={i < 2 ? 'auto' : 'metadata'} data-rj-video aria-hidden="true" />
+            ) : b.photo ? (
+              <img class="media-grade h-full w-full object-cover" src={photoSrc(b.photo, 1280)} srcset={photoSrcset(b.photo)} sizes="100vw" alt="" loading={i === 0 ? 'eager' : 'lazy'} />
+            ) : (
+              <Scene name={b.scene} seed={i * 7 + 3} lang={lang} animate class="h-full w-full" />
+            )}
+          </div>
+          <div class="rj__shade"></div>
+          <div class="container-x rj__cap" data-rj-cap>
+            <p class="rj__step" data-pagefind-ignore><span class="text-gold">{String(i + 1).padStart(2, '0')}</span><span class="rj__stepline"></span><span class="text-bone/50">{String(n).padStart(2, '0')}</span></p>
+            <h2 class="rj__title" set:html={b[lang].t} />
+            <p class="rj__desc">{b[lang].d}</p>
+            {!b.video && <p class="rj__soon" data-pagefind-ignore>{c.videoSoon}</p>}
+          </div>
+        </div>
+      ))}
+
+      <!-- Opening title over the first scene -->
+      <div class="rj__intro" data-rj-intro>
+        <div class="container-x">
+          <p class="eyebrow text-gold-soft">{c.eyebrow}</p>
+          <h1 class="rj__h1" set:html={c.title} />
+          <div class="rj__introtext">{c.intro.map((p) => <p>{p}</p>)}</div>
+          <p class="rj__cue" aria-hidden="true"><span class="eyebrow">{c.scroll}</span><span class="rj__cueline"><span></span></span></p>
+        </div>
+      </div>
+
+      <!-- Route map -->
+      <figure class="rj__map" data-rj-map aria-label={c.map}>
+        <svg viewBox="0 0 200 560" fill="none" aria-hidden="true">
+          <path d={RIVER} class="rj__river-glow" />
+          <path d={RIVER} class="rj__river" data-rj-river />
+          <path d={WALK} class="rj__walk" data-rj-walk />
+          <circle cx="60" cy="40" r="4" class="rj__pin" />
+          <circle cx="100" cy="330" r="4" class="rj__pin" />
+          <circle cx="120" cy="520" r="5" class="rj__pin rj__pin--end" />
+          <g data-rj-dot><circle r="9" class="rj__dot-halo" /><circle r="4.5" class="rj__dot" /></g>
+        </svg>
+        <span class="rj__lbl" style="left:38%;top:4%">{c.iquitos}</span>
+        <span class="rj__lbl rj__lbl--soft" style="left:66%;top:34%">{c.river}</span>
+        <span class="rj__lbl" style="left:58%;top:58%">{c.sinchicuy}</span>
+        <span class="rj__lbl" style="left:66%;top:92%">{c.retreat}</span>
+      </figure>
+
+      <div class="rj__progress" aria-hidden="true"><span data-rj-bar></span></div>
+    </div>
+  </div>
+
+  <div class="container-x rj__glance">
+    <h2 class="eyebrow text-gold-soft" data-reveal>{c.glance}</h2>
+    <ol class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+      {c.steps.map((s, i) => (
+        <li class="glass-card !p-5" data-reveal style={`--d:${i * 0.06}s`}>
+          <span class="font-display text-gold" data-pagefind-ignore>{i + 1}</span>
+          <p class="mt-2 text-sm leading-relaxed text-bone/85">{s}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  /* ---------- Static layout (no JS / reduced motion): a stack of scenes ---------- */
+  .rj__stage { display: flex; flex-direction: column; }
+  .rj__intro { order: -1; }
+  .rj__beat {
+    position: relative;
+    min-height: 86svh;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+  .rj__media {
+    position: absolute;
+    inset: 0;
+    will-change: transform, opacity;
+  }
+  .rj__media :global(.scene), .rj__media > :global(*) { height: 100%; width: 100%; }
+  .rj__shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, rgb(8 16 12 / 0.92), rgb(8 16 12 / 0.25) 55%, rgb(8 16 12 / 0.4)),
+      linear-gradient(to right, rgb(8 16 12 / 0.6), transparent 65%);
+  }
+  .rj__cap {
+    position: relative;
+    padding-bottom: clamp(4rem, 10vh, 7rem);
+    padding-top: 8rem;
+    max-width: 100%;
+  }
+  .rj__step {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-family: var(--font-display);
+    letter-spacing: 0.1em;
+  }
+  .rj__stepline { width: 2.5rem; height: 1px; background: linear-gradient(to right, var(--color-gold), transparent); }
+  .rj__title {
+    margin-top: 1.1rem;
+    max-width: 16ch;
+    font-size: var(--text-headline);
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .rj__desc {
+    margin-top: 1.2rem;
+    max-width: 34rem;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: rgb(251 244 230 / 0.8);
+  }
+  .rj__soon {
+    margin-top: 1.4rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgb(242 214 151 / 0.55);
+  }
+  .rj__intro {
+    position: relative;
+    padding: 10rem 0 5rem;
+    background: var(--color-forest-950);
+  }
+  .rj__h1 {
+    margin-top: 1.5rem;
+    font-size: var(--text-display);
+    line-height: 0.92;
+  }
+  .rj__introtext { margin-top: 2rem; max-width: 36rem; display: grid; gap: 1rem; line-height: 1.7; color: rgb(251 244 230 / 0.8); }
+  .rj__cue { display: none; }
+  .rj__map, .rj__progress { display: none; }
+  .rj__glance { padding-top: 5rem; padding-bottom: 6rem; }
+
+  /* ---------- Live: one pinned stage, scenes crossfade as you scroll ---------- */
+  :global(.rj--live) .rj__track { height: calc(var(--n) * 115svh + 60svh); }
+  :global(.rj--live) .rj__stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    background: #060c09;
+  }
+  :global(.rj--live) .rj__beat {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    opacity: 0;
+  }
+  :global(.rj--live) .rj__beat:first-child { opacity: 1; }
+  :global(.rj--live) .rj__intro {
+    position: absolute;
+    z-index: 20;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    background: radial-gradient(120% 90% at 20% 60%, rgb(6 12 9 / 0.82), rgb(6 12 9 / 0.35));
+  }
+  :global(.rj--live) .rj__cue { display: flex; align-items: center; gap: 1rem; margin-top: 3rem; color: rgb(251 244 230 / 0.65); }
+  .rj__cueline { position: relative; width: 4rem; height: 1px; overflow: hidden; background: rgb(251 244 230 / 0.2); }
+  .rj__cueline span { position: absolute; inset: 0; background: var(--color-gold-soft); animation: rj-cue 2.4s var(--ease-cinema) infinite; }
+  @keyframes rj-cue { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+  :global(.rj--live) .rj__map {
+    display: block;
+    position: absolute;
+    right: clamp(1rem, 4vw, 4rem);
+    top: 50%;
+    width: clamp(120px, 13vw, 190px);
+    aspect-ratio: 200 / 560;
+    z-index: 21;
+    translate: 0 -50%;
+    padding: 0;
+    margin: 0;
+    opacity: 0;
+    transition: opacity 0.8s;
+  }
+  :global(.rj--live) .rj__map.is-on { opacity: 1; }
+  .rj__map svg { width: 100%; height: 100%; overflow: visible; }
+  .rj__river-glow { stroke: rgb(242 214 151 / 0.18); stroke-width: 9; stroke-linecap: round; filter: blur(3px); }
+  .rj__river { stroke: rgb(242 214 151 / 0.85); stroke-width: 2; stroke-linecap: round; }
+  .rj__walk { stroke: rgb(251 244 230 / 0.7); stroke-width: 1.6; stroke-dasharray: 3 6; stroke-linecap: round; }
+  .rj__pin { fill: #0b1510; stroke: var(--color-gold-soft); stroke-width: 1.5; }
+  .rj__pin--end { fill: var(--color-gold); }
+  .rj__dot { fill: #fff6dc; }
+  .rj__dot-halo { fill: rgb(242 214 151 / 0.35); animation: rj-pulse 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes rj-pulse { 50% { transform: scale(1.7); opacity: 0.2; } }
+  .rj__lbl {
+    position: absolute;
+    white-space: nowrap;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgb(251 244 230 / 0.85);
+    text-shadow: 0 1px 10px rgb(0 0 0 / 0.8);
+  }
+  .rj__lbl--soft { color: rgb(242 214 151 / 0.6); font-style: italic; letter-spacing: 0.12em; text-transform: none; font-size: 0.72rem; }
+
+  :global(.rj--live) .rj__progress {
+    display: block;
+    z-index: 21;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: rgb(251 244 230 / 0.08);
+  }
+  .rj__progress span { display: block; height: 100%; transform-origin: left; transform: scaleX(0); background: linear-gradient(to right, var(--color-gold), var(--color-gold-soft)); }
+
+  @media (max-width: 767px) {
+    :global(.rj--live) .rj__map { top: 5.5rem; translate: none; width: 64px; right: 0.9rem; }
+    .rj__lbl { display: none; }
+    .rj__cap { padding-right: 4.5rem; padding-bottom: 6.5rem; }
+  }
+</style>

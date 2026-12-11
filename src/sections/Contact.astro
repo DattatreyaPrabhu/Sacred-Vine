@@ -1,10 +1,9 @@
 ---
-import Base from '../../layouts/Base.astro';
-import Scene from '../../components/Scene.astro';
-import { href, langPaths, t } from '../../i18n/ui';
-import { SITE, type Lang } from '../../config';
+import ChapterHead from '../components/ChapterHead.astro';
+import Scene from '../components/Scene.astro';
+import { href, t } from '../i18n/ui';
+import { SITE, type Lang } from '../config';
 
-export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
 const ui = t(lang);
 
@@ -45,17 +44,18 @@ const c = {
 const topicValues = ['General enquiry', 'Dates & pricing', 'Health & screening', 'Travel & logistics', 'Press & partnerships'];
 ---
 
-<Base lang={lang} title={c.title} description={c.desc}>
-  <section class="pt-36 pb-20 md:pt-48 md:pb-32">
+<article id="contact" class="chapter" data-chapter>
+  <ChapterHead lang={lang} slug="contact" scene="river" seed={3} />
+  <section class="pt-16 pb-20 md:pt-24 md:pb-32">
     <div class="container-x grid gap-20 lg:grid-cols-12">
       <div class="lg:col-span-5">
-        <div class="mb-8 flex items-center gap-4 text-bone/80" data-hero-fade>
+        <div class="mb-8 flex items-center gap-4 text-bone/80" data-reveal>
           <span data-pagefind-ignore class="index-num text-gold">X</span><span class="h-px w-10 bg-bone/40"></span><span class="eyebrow">{c.eyebrow}</span>
         </div>
-        <h1 class="text-[length:var(--text-headline)] leading-[0.95] text-balance" data-split data-split-hero set:html={c.hero} />
-        <p class="mt-8 max-w-md leading-relaxed text-bone/70" data-hero-fade>{c.lede}</p>
+        <p class="text-[length:var(--text-headline)] leading-[0.95] text-balance" data-split set:html={c.hero} />
+        <p class="mt-8 max-w-md leading-relaxed text-bone/70" data-reveal>{c.lede}</p>
 
-        <div class="mt-14 space-y-10" data-hero-fade>
+        <div class="mt-14 space-y-10" data-reveal>
           <div>
             <p class="eyebrow mb-4 text-gold/80">{c.direct}</p>
             <ul class="space-y-3 font-display text-2xl">
@@ -81,7 +81,7 @@ const topicValues = ['General enquiry', 'Dates & pricing', 'Health & screening',
           netlify-honeypot="bot-field"
           data-ajax-form
           class="relative rounded-[28px] border border-bone/10 bg-forest-900/60 p-7 md:p-12"
-          data-hero-fade
+          data-reveal
         >
           <input type="hidden" name="form-name" value="enquiry" />
           <input type="hidden" name="subject" value="New enquiry · Sacred Vine (%{submissionId})" />
@@ -121,4 +121,4 @@ const topicValues = ['General enquiry', 'Dates & pricing', 'Health & screening',
   <section class="relative h-[70svh] overflow-hidden">
     <div class="absolute inset-[-20%_0]" data-parallax="0.3"><Scene name="river" seed={2} lang={lang} class="h-full w-full" /></div>
   </section>
-</Base>
+</article>

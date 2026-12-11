@@ -1,14 +1,11 @@
 ---
+import ChapterHead from '../components/ChapterHead.astro';
 /** Preparation & Expectations: how to prepare, and what to expect on arrival. Owner copy (2026-12-11). */
-import Base from '../../layouts/Base.astro';
-import PageHero from '../../components/PageHero.astro';
-import SectionHead from '../../components/SectionHead.astro';
-import NextChapter from '../../components/NextChapter.astro';
-import { href, langPaths } from '../../i18n/ui';
-import type { Lang } from '../../config';
-import { photoSrc, photoSrcset } from '../../lib/media';
+import SectionHead from '../components/SectionHead.astro';
+import { href } from '../i18n/ui';
+import type { Lang } from '../config';
+import { photoSrc, photoSrcset } from '../lib/media';
 
-export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
 
 const c = {
@@ -83,8 +80,8 @@ const c = {
 }[lang];
 ---
 
-<Base lang={lang} title={c.title} description={c.desc}>
-  <PageHero lang={lang} scene="dawn" seed={11} src="/media/pillar-journey.webp" alt={c.heroAlt} index="✦" title={c.hero} />
+<article id="preparation" class="chapter" data-chapter>
+  <ChapterHead slug="preparation" lang={lang} scene="dawn" seed={11} src="/media/pillar-journey.webp" alt={c.heroAlt} index="✦" title={c.hero} />
 
   <!-- Safety note, kept short and easy to find -->
   <section class="pt-16 md:pt-24">
@@ -129,7 +126,7 @@ const c = {
       <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-bone/10 pt-8" data-reveal>
         <span class="eyebrow mr-2 text-gold-soft">{c.remember}</span>
         {c.bring.map((b) => <span class="pill">{b}</span>)}
-        <a href={href(lang, 'the-retreat') + '#location'} class="pill pill--link">{c.travel} <span aria-hidden="true">→</span></a>
+        <a href={href(lang, 'location')} class="pill pill--link">{c.travel} <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
@@ -172,9 +169,7 @@ const c = {
       </div>
     </div>
   </section>
-
-  <NextChapter lang={lang} slug="safety" scene="leaf" seed={6} />
-</Base>
+</article>
 
 <style>
   .pill {

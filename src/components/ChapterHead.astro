@@ -1,0 +1,131 @@
+---
+/**
+ * The header of a chapter on the long Discover page. The chapter's hub card is the main
+ * header: its photo opens out from card size to full width as you scroll in
+ * (src/scripts/discover.ts), with the card title, then the chapter's own headline and lede.
+ */
+import type { Lang } from '../config';
+import type { SceneName } from '../lib/scene';
+import Scene from './Scene.astro';
+import { CHAPTERS } from '../data/chapters';
+import { nav } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  slug: string;
+  scene?: SceneName;
+  seed?: number;
+  title?: string;
+  lede?: string;
+  photo?: string;
+  src?: string;
+  alt?: string;
+  /** Accepted so PageHero props can be passed straight through; not shown. */
+  index?: string;
+  eyebrow?: string;
+  video?: string;
+  poster?: string;
+  size?: string;
+}
+const { lang, slug, scene = 'canopy', seed = 4, title, lede, photo, src, alt = '', video, poster } = Astro.props;
+const i = CHAPTERS.findIndex((c) => c.slug === slug);
+const ch = CHAPTERS[i];
+const name = nav.find((n) => n.slug === slug)?.[lang] ?? slug;
+const num = String(i + 1).padStart(2, '0');
+const total = String(CHAPTERS.length).padStart(2, '0');
+---
+
+<header class="chead" data-chapter-head>
+  <div class="chead__card" data-chapter-card>
+    <div class="chead__media" data-chapter-media>
+      {ch?.img ? (
+        <Scene name={scene} seed={seed} lang={lang} src={ch.img} position={ch.pos} alt={alt} class="h-full w-full" />
+      ) : (
+        <Scene name={scene} seed={seed} lang={lang} photo={photo} src={src} video={video} poster={poster} alt={alt} class="h-full w-full" />
+      )}
+    </div>
+    <div class="chead__shade"></div>
+  </div>
+
+  <div class="container-x chead__text">
+    <p class="chead__num" data-pagefind-ignore><span class="text-gold">{num}</span><span class="chead__line"></span><span class="text-bone/50">{total}</span></p>
+    <h2 class="chead__title" data-split>{name}</h2>
+    {title && title.replace(/<[^>]+>/g, '').trim().toLowerCase() !== name.toLowerCase() && (
+      <p class="chead__sub" data-reveal set:html={title} />
+    )}
+    {lede && <p class="chead__lede" data-reveal style="--d:.1s">{lede}</p>}
+  </div>
+</header>
+
+<style>
+  .chead {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 100svh;
+    overflow: clip;
+  }
+  .chead__card {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    /* discover.ts animates this from a card in the middle of the screen to full bleed */
+    clip-path: inset(var(--ci, 0%) var(--ci, 0%) var(--ci, 0%) var(--ci, 0%) round var(--cr, 0px));
+  }
+  .chead__media {
+    position: absolute;
+    inset: -8% 0;
+    transform: scale(var(--cs, 1));
+  }
+  .chead__shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, var(--color-forest-950) 2%, rgb(10 20 15 / 0.55) 40%, rgb(10 20 15 / 0.15) 70%, rgb(10 20 15 / 0.45)),
+      linear-gradient(to right, rgb(10 20 15 / 0.55), transparent 60%);
+  }
+  .chead__text {
+    position: relative;
+    padding-top: 10rem;
+    padding-bottom: clamp(3.5rem, 8vw, 6.5rem);
+  }
+  .chead__num {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+  }
+  .chead__line {
+    display: block;
+    width: 3rem;
+    height: 1px;
+    background: linear-gradient(to right, var(--color-gold), transparent);
+  }
+  .chead__title {
+    margin-top: 1.4rem;
+    max-width: 14ch;
+    font-size: var(--text-display);
+    line-height: 0.92;
+    text-wrap: balance;
+  }
+  .chead__sub {
+    margin-top: 1.6rem;
+    max-width: 30ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.6vw, 2.4rem);
+    line-height: 1.15;
+    color: rgb(251 244 230 / 0.88);
+  }
+  .chead__sub :global(em) { color: var(--color-gold-soft); }
+  @media (max-width: 767px) {
+    .chead__text { padding-bottom: 6.5rem; }
+  }
+  .chead__lede {
+    margin-top: 1.2rem;
+    max-width: 38rem;
+    line-height: 1.7;
+    color: rgb(251 244 230 / 0.72);
+  }
+</style>

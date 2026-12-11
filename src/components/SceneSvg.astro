@@ -11,10 +11,12 @@ interface Props {
   seed: number;
   animate?: boolean;
   standalone?: boolean;
+  /** Owner request: no suns, rays, stars or mist outside the home page. Used for the image files. */
+  calm?: boolean;
   lang?: Lang;
   alt?: string;
 }
-const { name, seed, animate = false, standalone = false, lang = 'en', alt = '' } = Astro.props;
+const { name, seed, animate = false, standalone = false, calm = false, lang = 'en', alt = '' } = Astro.props;
 const p = palettes[name];
 const uid = `s${name}${seed}${standalone ? '' : Math.random().toString(36).slice(2, 7)}`;
 const water = !!p.water;
@@ -30,10 +32,10 @@ const near = water ? '' : canopy(seed * 11 + 4, nearBase, 120, 40, 110);
 const bank = water ? canopy(seed * 13 + 5, nearBase, 26, 18, 40) : '';
 const palmSet = palms(seed * 17 + 6, water ? nearBase : midBase + 60, water ? 3 : 5, water ? 0.6 : 0.85);
 const foreLeaves = leaves(seed * 19 + 7, 'both', name === 'leaf' ? 7 : 4, name === 'leaf' ? 1.6 : 1);
-const starSet = p.stars ? stars(seed * 23, 140) : [];
+const starSet = p.stars && !calm ? stars(seed * 23, 140) : [];
 const flies = p.fireflies ? fireflies(seed * 29, 26) : [];
 const [gx, gy] = p.glowPos;
-const rays = p.rays
+const rays = p.rays && !calm
   ? Array.from({ length: 6 }, (_, i) => {
       const ox = gx * W + (i - 3) * 30;
       const spread = 120 + i * 70;
@@ -103,11 +105,11 @@ const motes = p.fireflies ? [] : stars(seed * 31 + 9, 34, H).map((m) => ({ x: m.
   </defs>
 
   <rect width={W} height={H} fill={`url(#${uid}-sky)`} />
-  <rect width={W} height={H} fill={`url(#${uid}-glow)`} />
+  {!calm && <rect width={W} height={H} fill={`url(#${uid}-glow)`} />}
 
   {starSet.map((s) => <circle class="scene-star" cx={s.x} cy={s.y} r={s.r} fill="#fff4d6" opacity={s.o} />)}
 {
-  p.sun && (
+  p.sun && !calm && (
     <g class="scene-sun">
       <circle cx={gx * W} cy={gy * H} r="150" fill={`url(#${uid}-warm)`} opacity="0.9" />
       <circle cx={gx * W} cy={gy * H} r="46" fill="#fff6dc" opacity="0.95" filter={`url(#${uid}-soft)`} />
@@ -117,7 +119,7 @@ const motes = p.fireflies ? [] : stars(seed * 31 + 9, 34, H).map((m) => ({ x: m.
 
   <g id={`${uid}-land`}>
     <path d={far} fill={p.far} filter={`url(#${uid}-soft)`} />
-    <ellipse class="scene-drift" cx={W * 0.4} cy={farBase + 10} rx={W * 0.55} ry="60" fill={p.mist} opacity="0.5" filter={`url(#${uid}-blur)`} />
+    {!calm && <ellipse class="scene-drift" cx={W * 0.4} cy={farBase + 10} rx={W * 0.55} ry="60" fill={p.mist} opacity="0.5" filter={`url(#${uid}-blur)`} />}
     <path d={em} fill={p.mid} opacity="0.85" />
     <path d={mid} fill={p.mid} />
   </g>
@@ -143,7 +145,7 @@ const motes = p.fireflies ? [] : stars(seed * 31 + 9, 34, H).map((m) => ({ x: m.
     )
   }
 
-  <ellipse class="scene-drift scene-drift-b" cx={W * 0.65} cy={midBase - 20} rx={W * 0.6} ry="80" fill={p.mist} opacity="0.35" filter={`url(#${uid}-blur)`} />
+  {!calm && <ellipse class="scene-drift scene-drift-b" cx={W * 0.65} cy={midBase - 20} rx={W * 0.6} ry="80" fill={p.mist} opacity="0.35" filter={`url(#${uid}-blur)`} />}
 
   {
     palmSet.map((pl) => (

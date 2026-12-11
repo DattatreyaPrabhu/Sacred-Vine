@@ -11,7 +11,7 @@ export const getStaticPaths = (() =>
 export const GET: APIRoute = async ({ props }) => {
   const container = await AstroContainer.create();
   const svg = await container.renderToString(SceneSvg, {
-    props: { name: props.name, seed: props.seed, standalone: true },
+    props: { name: props.name, seed: props.seed, standalone: true, calm: true },
   });
   return new Response(svg.replace(/<!--[\s\S]*?-->/g, '').trim(), {
     headers: { 'Content-Type': 'image/svg+xml' },

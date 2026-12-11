@@ -16,3 +16,135 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "SAMEORIGIN"
+
+# Chapters now live on the long Discover page (2026-12-11)
+[[redirects]]
+  from = "/our-story"
+  to = "/discover#our-story"
+  status = 301
+
+[[redirects]]
+  from = "/the-retreat"
+  to = "/discover#the-retreat"
+  status = 301
+
+[[redirects]]
+  from = "/preparation"
+  to = "/discover#preparation"
+  status = 301
+
+[[redirects]]
+  from = "/experiences"
+  to = "/discover#experiences"
+  status = 301
+
+[[redirects]]
+  from = "/ceremonies"
+  to = "/discover#ceremonies"
+  status = 301
+
+[[redirects]]
+  from = "/accommodation"
+  to = "/discover#accommodation"
+  status = 301
+
+[[redirects]]
+  from = "/the-amazon"
+  to = "/discover#the-amazon"
+  status = 301
+
+[[redirects]]
+  from = "/safety"
+  to = "/discover#safety"
+  status = 301
+
+[[redirects]]
+  from = "/films"
+  to = "/discover#films"
+  status = 301
+
+[[redirects]]
+  from = "/faq"
+  to = "/discover#faq"
+  status = 301
+
+[[redirects]]
+  from = "/gallery"
+  to = "/discover#gallery"
+  status = 301
+
+[[redirects]]
+  from = "/contact"
+  to = "/discover#contact"
+  status = 301
+
+[[redirects]]
+  from = "/the-retreat/*"
+  to = "/discover#the-retreat"
+  status = 301
+
+[[redirects]]
+  from = "/es/our-story"
+  to = "/es/discover#our-story"
+  status = 301
+
+[[redirects]]
+  from = "/es/the-retreat"
+  to = "/es/discover#the-retreat"
+  status = 301
+
+[[redirects]]
+  from = "/es/preparation"
+  to = "/es/discover#preparation"
+  status = 301
+
+[[redirects]]
+  from = "/es/experiences"
+  to = "/es/discover#experiences"
+  status = 301
+
+[[redirects]]
+  from = "/es/ceremonies"
+  to = "/es/discover#ceremonies"
+  status = 301
+
+[[redirects]]
+  from = "/es/accommodation"
+  to = "/es/discover#accommodation"
+  status = 301
+
+[[redirects]]
+  from = "/es/the-amazon"
+  to = "/es/discover#the-amazon"
+  status = 301
+
+[[redirects]]
+  from = "/es/safety"
+  to = "/es/discover#safety"
+  status = 301
+
+[[redirects]]
+  from = "/es/films"
+  to = "/es/discover#films"
+  status = 301
+
+[[redirects]]
+  from = "/es/faq"
+  to = "/es/discover#faq"
+  status = 301
+
+[[redirects]]
+  from = "/es/gallery"
+  to = "/es/discover#gallery"
+  status = 301
+
+[[redirects]]
+  from = "/es/contact"
+  to = "/es/discover#contact"
+  status = 301
+
+[[redirects]]
+  from = "/es/the-retreat/*"
+  to = "/es/discover#the-retreat"
+  status = 301
+
