@@ -11,12 +11,9 @@ Goal: a high-end, calm, premium site with excellent UI/UX that builds trust with
 - Netlify: the owner has connected this repo to a Netlify site. Every push to the main branch should auto-deploy.
 - Claude GitHub App was installed on the owner's account so Claude can push.
 
-## Workflow: batched pull requests (owner request, 2026-12-11, to save Netlify credits)
-- Every Netlify production build costs credits, so do NOT push to `main` per request.
-- Put each round of work as its own commit(s) on the current batch branch (`claude/batch-N`), push it, and keep one open pull request for that batch, adding a line per change to the PR description.
-- The owner merges the batch PR when they choose; that one merge is the one build. After it merges, start `claude/batch-N+1` from the new `main`.
-- Deploy previews and branch deploys are switched off in `netlify.toml` (`ignore = "exit 0"`), so PR pushes cost nothing. Check changes locally (build + Playwright) instead.
-- A throwaway dummy index.html was shown in chat only. It was never committed. Ignore it.
+## Workflow (owner, 2026-12-11)
+- Batching was tried and dropped: work on a `claude/*` branch, then merge to `main` and publish on Netlify when the owner asks.
+- Deploy previews and branch deploys stay switched off in `netlify.toml` (`ignore = "exit 0"`) to save build credits; only `main` is built. Check changes locally (build + Playwright).
 
 ## Tech (confirmed by the owner)
 - Astro + Tailwind CSS (fast, SEO-friendly, deploys on Netlify with no extra config)
