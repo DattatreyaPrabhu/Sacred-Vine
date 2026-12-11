@@ -5,6 +5,14 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Save build credits: only the main branch (production) is built.
+# Pull requests and other branches are not built; changes go live once a batch PR is merged.
+[context.deploy-preview]
+  ignore = "exit 0"
+
+[context.branch-deploy]
+  ignore = "exit 0"
+
 [[headers]]
   for = "/_astro/*"
   [headers.values]

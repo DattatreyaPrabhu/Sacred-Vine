@@ -10,6 +10,12 @@ Goal: a high-end, calm, premium site with excellent UI/UX that builds trust with
 - GitHub repo: DattatreyaPrabhu/Sacred-Vine (public).
 - Netlify: the owner has connected this repo to a Netlify site. Every push to the main branch should auto-deploy.
 - Claude GitHub App was installed on the owner's account so Claude can push.
+
+## Workflow: batched pull requests (owner request, 2026-12-11, to save Netlify credits)
+- Every Netlify production build costs credits, so do NOT push to `main` per request.
+- Put each round of work as its own commit(s) on the current batch branch (`claude/batch-N`), push it, and keep one open pull request for that batch, adding a line per change to the PR description.
+- The owner merges the batch PR when they choose; that one merge is the one build. After it merges, start `claude/batch-N+1` from the new `main`.
+- Deploy previews and branch deploys are switched off in `netlify.toml` (`ignore = "exit 0"`), so PR pushes cost nothing. Check changes locally (build + Playwright) instead.
 - A throwaway dummy index.html was shown in chat only. It was never committed. Ignore it.
 
 ## Tech (confirmed by the owner)
