@@ -268,7 +268,7 @@ async function passage(link: HTMLAnchorElement) {
     let clock = 0; // the passage's own time: it waits for the scene if the swirl outruns it
     let last = 0;
     stop = loop((s) => {
-      const dt = Math.min(s - last, 0.08); // a slow frame never skips a stage
+      const dt = Math.min(s - last, 0.12); // a slow frame never skips a stage
       last = s;
       // hold the clock just before the portal opens until the 3D scene is ready
       if (scene || sceneFailed || clock < P.open - 0.1) clock += dt;
@@ -366,7 +366,7 @@ function reverse(): Promise<void> {
       let played = 0; // scene time played, capped per frame so a slow frame never skips a stage
       let last = 0;
       const stop = loop((s) => {
-        const dt = Math.min(s - last, 0.08);
+        const dt = Math.min(s - last, 0.12);
         last = s;
         // the swirl over the page, spinning outwards
         // (it keeps turning until the 3D scene is ready to take over)
