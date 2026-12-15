@@ -85,11 +85,12 @@ The owner wants the site to feel like an immersive digital universe: cosmic spac
 - **Welcome to the Amazon** (lotus, title, "Your journey continues…", dissolves into sparkles): after every voyage; for ordinary links only on the first page change of a visit (sessionStorage `sv-welcomed`); never on the home page. Reduced motion: a still welcome after card clicks.
 - Hub wording: "Choose your journey" / "Elige tu viaje" (was "world").
 
-## Passage: hub → package/destination page (owner brief, 2026-12-15)
-- Replaces the 32 s voyage for every `a[data-voyage]` (7 package cards, galaxy core, info chips, 8 destination panels). Real 3D in Three.js: `src/scripts/passage-scene.ts` (scene, timeline `P`, every frame a pure function of t), controller in `src/scripts/voyage.ts`, styles at the end of `src/styles/voyage.css`.
-- Story (~9.5 s): the galaxy around the visitor starts swirling (the hub softens behind it) → stars appear and break into particle dust, the travel begins → dive into the galaxy core (soft flash) → living tunnel of gold, violet, teal and rose light → the light slows into stars → down through the clouds → 3D rainforest canopy in golden light with a river → "Welcome to the Amazon" → a soft wash of golden sunlight and dust reveals the page. The card itself does not travel (owner choice).
-- Skip button, Esc or a tap goes straight to the page. Browser Back (from the page the passage opened) plays it in reverse, forest → clouds → tunnel → galaxy → hub (sessionStorage `sv-passage-trail`, `astro:before-preparation`). Phones: fewer particles, no bloom. Reduced motion: normal page change + still welcome. No WebGL: golden fade + welcome.
-- Three.js is loaded on demand (prefetched on idle on the home page). The old voyage media in `public/media/voyage/` is no longer used except the aerial poster for the quiet welcome.
+## Passage: hub → package/destination page (owner brief, 2026-12-15, revised with the owner's reference images)
+- Replaces the 32 s voyage for every `a[data-voyage]` (7 package cards, galaxy core, info chips, 8 destination panels). 3D in Three.js: `src/scripts/passage-scene.ts` (portal, stars, Earth, clouds; timeline `P`; every frame a pure function of t), controller + swirl + welcome in `src/scripts/voyage.ts`, styles at the end of `src/styles/voyage.css`.
+- Story (~12 s, owner order): a swirl of stars and particles circles the visitor over the page (2D canvas), then fades as the portal opens → portal of violet/blue rings, gold sparks and white streaks (like owner image 1, no card) → out into space, the vivid blue Earth with a cyan glow (owner image 3, NASA Blue Marble texture) turns from the Americas to the Amazon as we fall → down through the clouds → the owner's aerial river film (`public/media/voyage/river-aerial-1080/720.mp4`, first 9 s, warm grade baked in, sunset glow added in CSS) → "Welcome to the Amazon", radiant like owner image 2 (glowing lotus with rays, gold title, "Your journey continues…", Explore Retreat / Explore button, filigree) → the words break into golden dust as a golden wash reveals the page.
+- Leaving: browser Back from a page the passage opened, and "All destinations" (`HubReturn.astro`, now `a[data-voyage-back]`, no longer the earthdive rise), play it in reverse: the same swirl over the page → up out of the clouds → the Earth falls away → back through the portal → the hub (`sv-passage-trail`, `astro:before-preparation`).
+- Skip button, Esc or a tap: straight to the page. Phones: fewer particles, no bloom. Frame steps are capped so slow devices never skip a stage. Reduced motion: normal page change + still welcome over the film poster. No WebGL: the swirl, then straight to the film and welcome.
+- Three.js loads on demand (prefetched on idle where passage links exist).
 
 ## Content notes
 - Include a clear medical screening and safety page. Ayahuasca interacts dangerously with some medications (e.g. SSRIs, MAOI-related drugs). Do not make medical or healing-outcome claims. Describe the experience and the retreat's approach honestly.
@@ -110,7 +111,7 @@ The owner wants the site to feel like an immersive digital universe: cosmic spac
 - What's included lists "Power outlets" but not-included says "No PowerPoints": which is right?
 - Michelle's number has no country code (+61 437 491 182 if Australian).
 - Our Story's "transmuting the bodies cellular atomic structure" is used as written; flagged as a health claim, gentler wording offered.
-- Footage wanted: journey clips for the river journey beats (boat, landing, village, track, gate, land, main hall, maloca, rooms), a descending drone shot for the voyage, the 5 building photos for The Retreat, a healer photo, higher-resolution originals of the 5 intro images.
+- Footage wanted: journey clips for the river journey beats (boat, landing, village, track, gate, land, main hall, maloca, rooms), the 5 building photos for The Retreat, a healer photo, higher-resolution originals of the 5 intro images.
 
 ## Still needed from the owner
 1. Retreat name and location in Peru

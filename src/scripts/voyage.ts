@@ -1,20 +1,26 @@
 /**
- * The passage: from the home page's galaxy to a package or destination page (owner brief, 2026-12-15).
- * Replaces the 32-second voyage with a 6–10 second cinematic in real 3D (Three.js, src/scripts/passage-scene.ts):
- *   the galaxy around the visitor starts to swirl → stars appear and break into particle dust, the travel begins →
- *   we dive into the galaxy's core → a living tunnel of gold, violet, teal and rose light → the light slows into stars →
- *   down through the clouds → over the rainforest canopy in golden light → "Welcome to the Amazon" →
- *   a soft wash of golden sunlight and dust dissolves the scene and reveals the page.
- * The layer lives on <html>, outside <body>, so it carries on while the page changes beneath it (at ~2.2 s).
- * Skip button, Esc or a tap: straight to the page. The browser's Back button plays the passage in reverse,
- * rising from the forest back into the galaxy and the hub. Phones get fewer particles and no bloom.
+ * The passage: from the home page's galaxy to a package or destination page, and back again
+ * (owner brief, 2026-12-15, revised with the owner's reference images and their aerial river film).
+ *
+ * Forwards (any a[data-voyage]):
+ *   a swirl of stars and particles around the visitor, over the page → it fades as the portal opens →
+ *   through a portal of violet and blue rings, gold sparks and streaks (3D, passage-scene.ts) →
+ *   out into space, the glowing blue Earth turns to the Amazon as we fall → down through the clouds →
+ *   the owner's aerial film of the river → "Welcome to the Amazon", radiant (lotus, rays, Explore button) →
+ *   the words break into golden dust as a wash of sunlight reveals the page.
+ * Backwards (the browser's Back from a page the passage opened, or "All destinations", a[data-voyage-back]):
+ *   the same swirl over the page → up out of the clouds, the Earth falls away, back through the portal → the hub.
+ * The layer lives on <html>, outside <body>, so it carries on while the page changes beneath it.
+ * Skip button, Esc or a tap: straight to the page. Phones: fewer particles, no bloom.
  * Reduced motion: no passage; the page opens and the welcome fades in and out.
  */
 import { navigate } from 'astro:transitions/client';
 
 const KEY = 'sv-voyage';
 const WELCOMED = 'sv-welcomed';
+const TRAIL = 'sv-passage-trail';
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small = () => Math.min(window.innerWidth, window.innerHeight) < 700 || window.innerWidth < 900;
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a: number, b: number, v: number) => {
   const t = clamp((v - a) / (b - a));
@@ -26,6 +32,8 @@ const store = {
   set: (k: string, v: string) => { try { sessionStorage.setItem(k, v); } catch {} },
   del: (k: string) => { try { sessionStorage.removeItem(k); } catch {} },
 };
+const lang = () => (document.documentElement.lang === 'es' ? 'es' : 'en') as 'en' | 'es';
+const norm = (p: string) => p.replace(/\/+$/, '') || '/';
 
 function tween(duration: number, step: (t: number) => void, until?: () => boolean) {
   return new Promise<void>((done) => {
@@ -40,12 +48,12 @@ function tween(duration: number, step: (t: number) => void, until?: () => boolea
   });
 }
 
-const TRAIL = 'sv-passage-trail';
-const small = () => Math.min(window.innerWidth, window.innerHeight) < 700 || window.innerWidth < 900;
-const FILM = { poster: '/media/voyage/amazon-aerial-poster.webp' };
-const lang = () => (document.documentElement.lang === 'es' ? 'es' : 'en') as 'en' | 'es';
-const norm = (p: string) => p.replace(/\/+$/, '') || '/';
-
+/* ---------- Media ---------- */
+const FILM = {
+  lg: '/media/voyage/river-aerial-1080.mp4',
+  sm: '/media/voyage/river-aerial-720.mp4',
+  poster: '/media/voyage/river-aerial-poster.webp',
+};
 type SceneMod = typeof import('./passage-scene');
 let sceneMod: Promise<SceneMod> | null = null;
 const loadScene = () => (sceneMod ||= import('./passage-scene'));
@@ -66,20 +74,95 @@ function bypassViewTransition() {
   };
 }
 
-function buildLayer() {
+const SKIP = { en: 'Skip', es: 'Saltar' };
+
+function buildLayer(film: boolean) {
   const el = document.createElement('div');
   el.className = 'voy psg';
   el.setAttribute('role', 'presentation');
   el.innerHTML =
-    '<canvas class="voy__gl psg__gl"></canvas><i class="psg__flash"></i><i class="psg__wash"></i>' +
+    '<canvas class="voy__gl psg__gl"></canvas>' +
+    (film
+      ? `<div class="psg__film"><video class="psg__video" muted playsinline preload="auto" poster="${FILM.poster}"><source src="${small() ? FILM.sm : FILM.lg}" type="video/mp4"></video><i class="psg__sunset"></i><i class="psg__vignette"></i></div>`
+      : '') +
+    '<canvas class="psg__swirl"></canvas><i class="psg__flash"></i><i class="psg__wash"></i>' +
     `<button type="button" class="voy__skip">${SKIP[lang()]} <span aria-hidden="true">→</span></button>`;
   document.documentElement.appendChild(el);
   return {
     el,
-    canvas: el.querySelector<HTMLCanvasElement>('canvas')!,
+    canvas: el.querySelector<HTMLCanvasElement>('.psg__gl')!,
+    swirlCanvas: el.querySelector<HTMLCanvasElement>('.psg__swirl')!,
+    film: el.querySelector<HTMLElement>('.psg__film'),
+    video: el.querySelector<HTMLVideoElement>('.psg__video'),
     flash: el.querySelector<HTMLElement>('.psg__flash')!,
     wash: el.querySelector<HTMLElement>('.psg__wash')!,
     skipBtn: el.querySelector<HTMLButtonElement>('.voy__skip')!,
+  };
+}
+
+/* ---------- The swirl: stars and particles circling the visitor, over the page ---------- */
+function makeSwirl(canvas: HTMLCanvasElement) {
+  const W = window.innerWidth, H = window.innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d')!;
+  ctx.scale(dpr, dpr);
+  // a soft glow, drawn once and stamped for every particle
+  const sprite = (rgb: string) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 32;
+    const x = c.getContext('2d')!;
+    const g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.18, `rgba(${rgb},0.9)`);
+    g.addColorStop(0.5, `rgba(${rgb},0.22)`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    x.fillStyle = g;
+    x.fillRect(0, 0, 32, 32);
+    return c;
+  };
+  const sprites = [sprite('255,206,120'), sprite('255,232,180'), sprite('176,124,255'), sprite('120,170,255'), sprite('255,255,255'), sprite('255,150,210')];
+  const R = Math.hypot(W, H) / 2;
+  const N = small() ? 1100 : 2600;
+  const parts = Array.from({ length: N }, (_, i) => {
+    const arm = i % 5;
+    const r0 = Math.pow(Math.random(), 0.6) * R * 1.05 + 14;
+    return {
+      r0,
+      a0: (arm / 5) * Math.PI * 2 + Math.log(r0 / 14 + 1) * 1.6 + (Math.random() - 0.5) * 0.7,
+      s: (Math.random() < 0.07 ? 4.2 : 1.2 + Math.random() * 2.2) * (small() ? 1.15 : 1),
+      sp: sprites[Math.random() < 0.5 ? Math.floor(Math.random() * 2) : Math.floor(Math.random() * sprites.length)],
+      tw: Math.random() * 10,
+      d: Math.random() * 0.2, // when it appears
+    };
+  });
+  const cx = W / 2, cy = H / 2;
+  /** k: 0 → 1 over the swirl's life; dir: 1 inward (forwards), -1 outward (leaving) */
+  return (k: number, alpha: number, dir = 1) => {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, W, H);
+    if (alpha <= 0.001) return;
+    ctx.globalCompositeOperation = 'lighter';
+    // the swirl gathers pace and draws in towards the heart
+    const spin = 0.6 * k + 3.2 * Math.pow(k, 2.4);
+    const pull = dir > 0 ? 1 - 0.55 * Math.pow(k, 1.8) : 0.55 + 0.45 * Math.pow(1 - k, 1.5);
+    for (const p of parts) {
+      const show = smooth(p.d, p.d + 0.25, k);
+      if (show <= 0) continue;
+      const r = p.r0 * pull;
+      // inner particles turn faster: the arms wind tighter
+      const a = p.a0 + spin * (0.6 + 90 / (p.r0 + 60)) * dir;
+      // a short trail behind each particle
+      for (let j = 3; j >= 0; j--) {
+        const aj = a - j * 0.025 * (0.6 + 90 / (p.r0 + 60)) * (0.5 + 3 * k) * dir;
+        const x = cx + Math.cos(aj) * r, y = cy + Math.sin(aj) * r * 0.82;
+        const s = p.s * (1 - j * 0.2) * 6.5;
+        ctx.globalAlpha = alpha * show * (j === 0 ? 1 : 0.45 / j) * (0.7 + 0.3 * Math.sin(k * 30 + p.tw));
+        ctx.drawImage(p.sp, x - s / 2, y - s / 2, s, s);
+      }
+    }
+    ctx.globalAlpha = 1;
   };
 }
 
@@ -103,21 +186,27 @@ function listenSkip(el: HTMLElement, btn: HTMLButtonElement, after: number, fn: 
   const onTap = (e: PointerEvent) => {
     if (ok() && !(e.target as HTMLElement).closest('.welcome')) fn();
   };
-  btn.addEventListener('click', (e) => {
+  const onBtn = (e: Event) => {
     e.stopPropagation();
     fn();
-  });
+  };
+  btn.addEventListener('click', onBtn);
   el.addEventListener('pointerdown', onTap);
   window.addEventListener('keydown', onKey);
   return () => {
     window.removeEventListener('keydown', onKey);
     el.removeEventListener('pointerdown', onTap);
+    btn.removeEventListener('click', onBtn);
   };
 }
 
+const ctaFor = (path: string) =>
+  /\/retreats/.test(path)
+    ? { en: 'Explore Retreat', es: 'Explorar el retiro' }[lang()]
+    : { en: 'Explore', es: 'Explorar' }[lang()];
+
 /* ---------- Forwards: a card click ---------- */
 let busy = false;
-const SKIP = { en: 'Skip', es: 'Saltar' };
 const NAV_AT = 2.2;
 
 async function passage(link: HTMLAnchorElement) {
@@ -126,7 +215,10 @@ async function passage(link: HTMLAnchorElement) {
   const root = document.documentElement;
   root.classList.add('is-voyaging', 'is-passing');
   link.closest('.hub-slot, .verse__slot')?.classList.add('is-chosen');
-  const { el, canvas, flash, wash, skipBtn } = buildLayer();
+  const { el, canvas, swirlCanvas, film, video, flash, wash, skipBtn } = buildLayer(true);
+  const drawSwirl = makeSwirl(swirlCanvas);
+  el.classList.add('is-on');
+  video?.load();
 
   let navigated = false;
   const go = () => {
@@ -141,19 +233,21 @@ async function passage(link: HTMLAnchorElement) {
     });
   };
 
+  // the swirl starts at once, while the 3D scene gets ready behind it
   let scene: import('./passage-scene').PassageScene | null = null;
-  let P = { welcome: 6.4, core: 2.95, end: 9.2 };
-  try {
-    const mod = await loadScene();
-    scene = mod.createPassage(canvas, small());
-    P = mod.P;
-  } catch (err) {
-    console.warn('passage: no WebGL', err);
-  }
-  requestAnimationFrame(() => el.classList.add('is-on'));
+  let P = { open: 0.8, cloud: 6.2, film: 7.0, welcome: 8.0 };
+  const sceneReady = loadScene()
+    .then((mod) => {
+      scene = mod.createPassage(canvas, small());
+      P = mod.P;
+    })
+    .catch((err) => console.warn('passage: no WebGL', err));
 
   let skipped = false;
   let welcomeP: Promise<void> | null = null;
+  let filmStarted = false;
+  let sceneFailed = false;
+  sceneReady.then(() => (sceneFailed = !scene));
   const onResize = () => scene?.resize();
   window.addEventListener('resize', onResize);
 
@@ -161,114 +255,161 @@ async function passage(link: HTMLAnchorElement) {
   let washing: Promise<void> | null = null;
   const washIn = () =>
     (washing ||= tween(skipped ? 380 : 900, (k) => (wash.style.opacity = String(Math.max(Number(wash.style.opacity) || 0, easeIO(k))))));
+  const cta = ctaFor(new URL(link.href).pathname);
+
   let stop = () => {};
   let unSkip = () => {};
   await new Promise<void>((done) => {
-    if (!scene) {
-      // no 3D: a golden fade and the welcome
-      canvas.style.opacity = '0';
-      wash.style.opacity = '1';
-      go();
-      welcomeP = welcome(el, { hold: 1500, cls: 'welcome--gold' });
-      return done();
-    }
     unSkip = listenSkip(el, skipBtn, 0.4, () => {
       if (skipped || welcomeP) return;
       skipped = true;
       done();
     });
-    stop = loop((t) => {
-      scene!.render(t);
-      if (skipped) return;
+    let clock = 0; // the passage's own time: it waits for the scene if the swirl outruns it
+    let last = 0;
+    stop = loop((s) => {
+      const dt = Math.min(s - last, 0.08); // a slow frame never skips a stage
+      last = s;
+      // hold the clock just before the portal opens until the 3D scene is ready
+      if (scene || sceneFailed || clock < P.open - 0.1) clock += dt;
+      // no 3D at all: straight to the film
+      if (sceneFailed && clock < P.film) clock = P.film;
+      const t = clock;
+      if (skipped) {
+        scene?.render(t);
+        return;
+      }
+      if (!scene && !sceneFailed) {
+        // still loading: keep swirling
+        drawSwirl(clamp(t / 1.6), 1);
+        return;
+      }
+      scene?.render(t);
       if (t > NAV_AT) go();
-      // the scene rises out of the hub: the home page's own galaxy, then ours, swirling around us
-      canvas.style.opacity = String(clamp(t / 0.8));
-      flash.style.opacity = String(0.4 * smooth(P.core - 0.35, P.core, t) * (1 - smooth(P.core, P.core + 0.55, t)));
+      // the swirl circles the visitor, then fades as the portal opens
+      drawSwirl(clamp(t / 1.6), 1 - smooth(1.0, 1.7, t), 1);
+      canvas.style.opacity = String(smooth(P.open - 0.3, P.open + 0.4, t) * (1 - smooth(P.film, P.film + 0.6, t)));
+      // a soft flash as we enter the portal; a bright white-gold one as we break through the clouds
+      flash.style.opacity = String(
+        0.45 * smooth(P.open - 0.2, P.open + 0.1, t) * (1 - smooth(P.open + 0.1, P.open + 0.7, t)) +
+          0.8 * smooth(P.cloud + 0.45, P.film - 0.05, t) * (1 - smooth(P.film, P.film + 0.6, t)),
+      );
+      el.classList.toggle('psg--white', t > P.cloud);
+      if (video && !filmStarted && t > P.film - 0.7) {
+        filmStarted = true;
+        video.currentTime = 0;
+        video.play().catch(() => {});
+      }
+      if (film) {
+        film.style.opacity = String(smooth(P.film - 0.3, P.film + 0.2, t));
+        film.style.setProperty('--push', String(1.14 - 0.1 * smooth(P.film, P.film + 7, t)));
+      }
       skipBtn.classList.toggle('is-shown', t > 0.6 && t < P.welcome);
-      if (!welcomeP && t >= P.welcome) welcomeP = welcome(el, { hold: 1200, dissolve: 1100, cls: 'welcome--gold', onBreak: washIn }).then(done);
+      if (!welcomeP && t >= P.welcome)
+        welcomeP = welcome(el, { hold: 2600, dissolve: 1100, cta, onBreak: washIn }).then(done);
     });
   });
   unSkip();
-  // keep the scene moving under the golden wash
   setTimeout(() => stop(), skipped ? 900 : 1700);
 
-  // a soft wash of golden sunlight dissolves the scene and reveals the page
   go();
   skipBtn.remove();
   store.set(WELCOMED, '1');
   store.del(KEY);
-  if (!scene && welcomeP) await welcomeP;
   await washIn();
   root.classList.remove('is-passing');
   root.classList.add('voy-reveal');
   await tween(850, (k) => (el.style.opacity = String(1 - easeIO(k))));
   window.removeEventListener('resize', onResize);
+  video?.pause();
   el.remove();
-  setTimeout(() => scene?.dispose(), 0);
+  setTimeout(() => (scene as any)?.dispose(), 0);
   root.classList.remove('is-voyaging');
   setTimeout(() => root.classList.remove('voy-reveal'), 1200);
   (window as any).svLenis?.start();
   busy = false;
 }
 
-/* ---------- Backwards: the browser's Back button, from the page to the hub ---------- */
-const BACK_FROM = 7.6; // start in the forest
-const BACK_RATE = 1.9; // seconds of the passage per second
+/* ---------- Backwards: Back, or "All destinations" ---------- */
+const BACK_RATE = 1.6; // seconds of the passage per second
 
+/** Plays the passage in reverse. Resolves `covered` once the page is hidden, so it can change beneath. */
 function reverse(): Promise<void> {
   busy = true;
   (window as any).svLenis?.stop();
   const root = document.documentElement;
-  root.classList.add('is-voyaging');
-  const { el, canvas, wash, skipBtn } = buildLayer();
-  canvas.style.opacity = '0';
+  root.classList.add('is-voyaging', 'is-passing');
+  const { el, canvas, swirlCanvas, flash, skipBtn } = buildLayer(false);
+  const drawSwirl = makeSwirl(swirlCanvas);
   el.classList.add('is-on');
-  el.style.background = 'transparent';
 
   let covered!: () => void;
   const ready = new Promise<void>((r) => (covered = r));
   (async () => {
-    // the page is washed in golden light
-    const sceneP = loadScene()
-      .then((m) => m.createPassage(canvas, small()))
-      .catch(() => null);
-    await tween(450, (k) => (wash.style.opacity = String(easeIO(k))));
-    el.style.background = '';
-    covered();
-    const scene = await sceneP;
+    let scene: import('./passage-scene').PassageScene | null = null;
+    let P = { open: 0.8, cloud: 6.2, film: 7.0 };
+    loadScene()
+      .then((m) => {
+        scene = m.createPassage(canvas, small());
+        P = m.P;
+      })
+      .catch(() => {});
     const onResize = () => scene?.resize();
     window.addEventListener('resize', onResize);
-    if (scene) {
-      let skipped = false;
-      const unSkip = listenSkip(el, skipBtn, 0.3, () => (skipped = true));
-      skipBtn.classList.add('is-shown');
-      await new Promise<void>((done) => {
-        let tEnd = -1;
-        const stop = loop((s) => {
-          const t = Math.max(0, BACK_FROM - s * BACK_RATE);
-          scene.render(t);
-          canvas.style.opacity = '1';
-          wash.style.opacity = String(1 - smooth(0, 0.55, s));
-          // the hub shows through as the galaxy fades
-          if (skipped || t <= 0.9) {
-            if (tEnd < 0) tEnd = s;
-            const k = clamp((s - tEnd) / (skipped ? 0.45 : 0.9));
-            el.style.opacity = String(1 - easeIO(k));
-            if (k >= 1) {
-              stop();
-              done();
-            }
+    let skipped = false;
+    const unSkip = listenSkip(el, skipBtn, 0.3, () => (skipped = true));
+    skipBtn.classList.add('is-shown');
+    let didCover = false;
+    await new Promise<void>((done) => {
+      let tEnd = -1;
+      let t0 = -1; // when the scene starts playing
+      let played = 0; // scene time played, capped per frame so a slow frame never skips a stage
+      let last = 0;
+      const stop = loop((s) => {
+        const dt = Math.min(s - last, 0.08);
+        last = s;
+        // the swirl over the page, spinning outwards
+        // (it keeps turning until the 3D scene is ready to take over)
+        drawSwirl(clamp(s / 1.5), t0 < 0 ? 1 : 1 - smooth(0.2, 0.9, played), -1);
+        if (s < 0.9 || (!scene && s < 3)) {
+          flash.style.opacity = String(0.5 * smooth(0.5, 0.9, s));
+          return;
+        }
+        if (t0 < 0) t0 = s;
+        else played += dt;
+        const from = P.cloud + 0.5;
+        const t = Math.max(P.open, from - played * BACK_RATE);
+        scene?.render(t);
+        const show = smooth(0, 0.35, played);
+        canvas.style.opacity = String(show);
+        // white as we rise out of the clouds, clearing into space
+        flash.style.opacity = String(Math.max(0.5 * (1 - show), smooth(P.cloud + 0.1, P.cloud + 0.5, t) * 0.9));
+        el.classList.add('psg--white');
+        if (!didCover && show >= 1) {
+          didCover = true;
+          covered();
+        }
+        // the hub shows through as we come out of the portal
+        if (skipped || t <= P.open + 0.5 || !scene) {
+          if (!didCover) {
+            didCover = true;
+            covered();
           }
-        });
+          if (tEnd < 0) tEnd = s;
+          const k = clamp((s - tEnd) / (skipped ? 0.45 : 0.8));
+          el.style.opacity = String(1 - easeIO(k));
+          if (k >= 1) {
+            stop();
+            done();
+          }
+        }
       });
-      unSkip();
-    } else {
-      await tween(600, (k) => (el.style.opacity = String(1 - k)));
-    }
+    });
+    unSkip();
     window.removeEventListener('resize', onResize);
     el.remove();
-    setTimeout(() => scene?.dispose(), 0);
-    root.classList.remove('is-voyaging');
+    setTimeout(() => (scene as any)?.dispose(), 0);
+    root.classList.remove('is-voyaging', 'is-passing');
     (window as any).svLenis?.start();
     busy = false;
   })();
@@ -293,6 +434,16 @@ document.addEventListener('astro:before-preparation', (e: any) => {
   };
 });
 
+async function leave(link: HTMLAnchorElement) {
+  store.del(TRAIL);
+  await reverse();
+  const restore = bypassViewTransition();
+  navigate(link.href).then(restore, () => {
+    restore();
+    location.href = link.href;
+  });
+}
+
 /* ---------- Welcome to the Amazon ---------- */
 const WELCOME = {
   en: { t: 'Welcome to the Amazon', s: 'Your journey continues…' },
@@ -300,22 +451,36 @@ const WELCOME = {
 };
 
 function lotus() {
-  return `<svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
-    <path d="M60 10 C 50 28, 50 46, 60 62 C 70 46, 70 28, 60 10 Z"/>
-    <path d="M60 62 C 44 54, 36 38, 38 22 C 50 30, 58 44, 60 62 Z"/>
-    <path d="M60 62 C 76 54, 84 38, 82 22 C 70 30, 62 44, 60 62 Z"/>
-    <path d="M60 62 C 40 62, 24 52, 18 38 C 34 38, 50 48, 60 62 Z"/>
-    <path d="M60 62 C 80 62, 96 52, 102 38 C 86 38, 70 48, 60 62 Z"/>
-    <path d="M30 68 C 46 74, 74 74, 90 68"/>
+  return `<svg viewBox="0 0 120 84" fill="none" stroke="url(#wl-g)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+    <defs><linearGradient id="wl-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6dc"/><stop offset="1" stop-color="#e7b45e"/></linearGradient></defs>
+    <path d="M60 8 C 49 27, 49 46, 60 64 C 71 46, 71 27, 60 8 Z"/>
+    <path d="M60 64 C 43 56, 35 39, 37 21 C 50 30, 58 45, 60 64 Z"/>
+    <path d="M60 64 C 77 56, 85 39, 83 21 C 70 30, 62 45, 60 64 Z"/>
+    <path d="M60 64 C 39 64, 22 53, 15 37 C 32 37, 49 48, 60 64 Z"/>
+    <path d="M60 64 C 81 64, 98 53, 105 37 C 88 37, 71 48, 60 64 Z"/>
+    <path d="M60 64 C 45 70, 30 70, 20 64"/><path d="M60 64 C 75 70, 90 70, 100 64"/>
+    <path d="M36 74 C 50 79, 70 79, 84 74"/>
   </svg>`;
 }
+const FILIGREE = `<svg viewBox="0 0 160 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+  <path d="M2 12 H58"/><path d="M102 12 H158"/>
+  <path d="M80 4 C 74 8, 74 16, 80 20 C 86 16, 86 8, 80 4 Z"/>
+  <path d="M80 12 C 72 4, 62 4, 60 12 C 62 18, 70 18, 72 12"/><path d="M80 12 C 88 4, 98 4, 100 12 C 98 18, 90 18, 88 12"/>
+</svg>`;
 
-async function welcome(host: HTMLElement, opts: { hold?: number; cls?: string; dissolve?: number; onBreak?: () => void } = {}) {
-  const lang = (document.documentElement.lang === 'es' ? 'es' : 'en') as 'en' | 'es';
-  const w = WELCOME[lang];
+async function welcome(host: HTMLElement, opts: { hold?: number; cta?: string; dissolve?: number; onBreak?: () => void } = {}) {
+  const w = WELCOME[lang()];
   const el = document.createElement('div');
-  el.className = `welcome ${opts.cls || ''}`;
-  el.innerHTML = `<div class="welcome__inner"><span class="welcome__lotus">${lotus()}</span><p class="welcome__title" data-w>${w.t}</p><p class="welcome__sub" data-w>${w.s}</p><span class="welcome__orn"><i></i><b></b><i></i></span></div><canvas class="welcome__spark"></canvas>`;
+  el.className = 'welcome welcome--divine';
+  el.innerHTML =
+    '<i class="welcome__rays"></i><i class="welcome__bloom"></i>' +
+    `<div class="welcome__inner">` +
+    `<span class="welcome__lotus"><i class="welcome__core"></i>${lotus()}</span>` +
+    `<p class="welcome__title" data-w>${w.t}</p>` +
+    `<p class="welcome__sub"><i></i><span data-w>${w.s}</span><i></i></p>` +
+    (opts.cta ? `<button type="button" class="welcome__cta">${opts.cta} <span aria-hidden="true">→</span></button>` : '') +
+    `<span class="welcome__foot">${FILIGREE}</span>` +
+    `</div><canvas class="welcome__spark"></canvas>`;
   host.appendChild(el);
   await document.fonts?.ready;
   requestAnimationFrame(() => el.classList.add('is-in'));
@@ -400,22 +565,22 @@ async function dissolve(el: HTMLElement, ms = 1700) {
   });
 }
 
-/** A layer for the welcome alone (reduced motion, or a page change without a voyage). */
+
+/** A layer for the welcome alone (reduced motion, or a page change without a passage). */
 async function welcomeOnly() {
   const el = document.createElement('div');
-  el.className = 'voy voy--quiet is-on';
-  el.innerHTML = `<div class="voy__film" style="opacity:1"><img class="voy__video" alt="" src="${FILM.poster}"><i class="voy__shade"></i></div>`;
+  el.className = 'voy psg is-on';
+  el.innerHTML = `<div class="psg__film" style="opacity:1"><img class="psg__video" alt="" src="${FILM.poster}"><i class="psg__sunset"></i><i class="psg__vignette"></i></div>`;
   document.documentElement.appendChild(el);
-  await welcome(el);
+  await welcome(el, { hold: 2200 });
   await tween(700, (k) => (el.style.opacity = String(1 - easeIO(k))));
   el.remove();
 }
 
-
 document.addEventListener(
   'click',
   (e) => {
-    const link = (e.target as HTMLElement).closest?.<HTMLAnchorElement>('a[data-voyage]');
+    const link = (e.target as HTMLElement).closest?.<HTMLAnchorElement>('a[data-voyage], a[data-voyage-back]');
     if (!link || busy) return;
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const verse = link.closest<HTMLElement>('[data-verse]');
@@ -427,13 +592,14 @@ document.addEventListener(
       return;
     }
     if (reduced()) {
-      // ordinary page change; the welcome fades in on arrival
-      store.set(KEY, JSON.stringify({ at: Date.now() }));
+      // ordinary page change; the welcome fades in on arrival after a card
+      if (link.hasAttribute('data-voyage')) store.set(KEY, JSON.stringify({ at: Date.now() }));
       return;
     }
     e.preventDefault();
-    e.stopPropagation();
-    passage(link);
+    e.stopImmediatePropagation();
+    if (link.hasAttribute('data-voyage-back')) leave(link);
+    else passage(link);
   },
   true,
 );
@@ -441,6 +607,7 @@ document.addEventListener(
 // arrival without a running passage: after a reduced-motion card click, a full reload,
 // or the first page change of a visit that did not come through a card
 document.addEventListener('astro:after-swap', () => {
+  // the page beneath the layer is new: no blur on it
   document.documentElement.classList.remove('is-passing');
   if (busy) {
     document.documentElement.classList.add('is-voyaging');
@@ -460,7 +627,7 @@ document.addEventListener('astro:after-swap', () => {
 
 document.addEventListener('astro:page-load', () => {
   if (!busy) document.documentElement.classList.remove('is-voyaging');
-  if (document.querySelector('a[data-voyage]') && !reduced()) {
+  if (document.querySelector('a[data-voyage], a[data-voyage-back]') && !reduced()) {
     // fetch the 3D scene while the visitor looks around, so the passage starts at once
     const idle = (window as any).requestIdleCallback || ((f: () => void) => setTimeout(f, 600));
     idle(() => loadScene());
