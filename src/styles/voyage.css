@@ -244,3 +244,58 @@
   .welcome__inner > * { transform: none; filter: none; transition: opacity 0.6s ease; }
   .voy-reveal main { animation: none; }
 }
+
+/* ---------- The passage (src/scripts/voyage.ts + passage-scene.ts, owner brief 2026-12-15) ---------- */
+.psg { background: transparent; }
+.psg.is-on { transition: opacity 0.2s ease; }
+.psg__gl { opacity: 0; }
+/* the flash of light as we pass through the galaxy's core */
+.psg__flash,
+.psg__wash {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+}
+.psg__flash {
+  background: radial-gradient(circle at 50% 50%, rgb(255 250 235 / 0.95), rgb(255 214 150 / 0.55) 30%, rgb(160 110 255 / 0.2) 60%, transparent 80%);
+  mix-blend-mode: screen;
+}
+/* a soft wash of golden sunlight and dust */
+.psg__wash {
+  z-index: 7;
+  background:
+    radial-gradient(ellipse 60% 50% at 62% 40%, rgb(255 248 228 / 0.95), transparent 70%),
+    radial-gradient(circle at 50% 50%, rgb(255 232 186), rgb(244 196 116) 55%, rgb(214 150 70) 100%);
+}
+.psg__wash::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.6px 1.6px at 12% 22%, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 32% 68%, #fff6dc 50%, transparent 51%),
+    radial-gradient(2px 2px at 48% 34%, #fff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 66% 78%, #fff3cf 50%, transparent 51%),
+    radial-gradient(1.8px 1.8px at 82% 28%, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 90% 60%, #fff6dc 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 22% 86%, #fff 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 58% 12%, #fff3cf 50%, transparent 51%);
+  background-size: 340px 300px;
+  animation: psg-dust 6s linear infinite;
+  opacity: 0.8;
+}
+@keyframes psg-dust {
+  from { background-position: 0 0; }
+  to { background-position: 40px -300px; }
+}
+/* the welcome over the golden forest: a warmer, lighter veil */
+.welcome--gold { background: radial-gradient(ellipse 55% 45% at 50% 50%, rgb(30 16 4 / 0.38), rgb(30 16 4 / 0.12) 70%, transparent); }
+.psg .voy__skip { z-index: 9; }
+/* the hub drifts back and softens as the galaxy takes us */
+.is-passing main {
+  transform: scale(1.06);
+  filter: blur(6px) brightness(0.8);
+  transition: transform 1.2s cubic-bezier(0.55, 0, 0.3, 1), filter 1s ease;
+}
