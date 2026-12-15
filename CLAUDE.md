@@ -89,6 +89,23 @@ The owner wants the site to feel like an immersive digital universe: cosmic spac
 - Include a clear medical screening and safety page. Ayahuasca interacts dangerously with some medications (e.g. SSRIs, MAOI-related drugs). Do not make medical or healing-outcome claims. Describe the experience and the retreat's approach honestly.
 - Keep tone respectful toward the Amazonian traditions involved.
 
+## Owner preferences (carry into every session)
+- The intro is the owner's favourite: never change it. Keep the 8 destination cards and the package/booking pages as they are unless asked.
+- Mist, stars, sparkles and glowing suns belong on the home page only.
+- New work goes on a `claude/*` branch; merge to `main` and publish on Netlify only when the owner says so ("merge it into main and publish it with netlify"). No batching.
+- Report each round with a short walkthrough video or screenshots, and test desktop, iPhone, Spanish and reduced motion.
+- Netlify site: `sacred-vine` (id `83e46951-8163-49fd-ba23-12035da86793`), https://sacred-vine.netlify.app.
+- Public contacts the owner supplied for the site: Augusto Guerra Macedo +51 918 064 067 (meets guests at Iquitos airport); Michelle Martin 0437491182, mishmockovic@gmail.com.
+- Founders' story: Solomon Martin and Michelle Martin went to the Peruvian Amazon in 2025 (owner text on Our Story).
+
+## Open questions for the owner
+- Still off in Netlify: Forms (enquiries/applications are not received until enabled) and team login required for all versions (may block the public).
+- Stripe: account + the three env vars above, to switch on card payments.
+- What's included lists "Power outlets" but not-included says "No PowerPoints": which is right?
+- Michelle's number has no country code (+61 437 491 182 if Australian).
+- Our Story's "transmuting the bodies cellular atomic structure" is used as written; flagged as a health claim, gentler wording offered.
+- Footage wanted: journey clips for the river journey beats (boat, landing, village, track, gate, land, main hall, maloca, rooms), a descending drone shot for the voyage, the 5 building photos for The Retreat, a healer photo, higher-resolution originals of the 5 intro images.
+
 ## Still needed from the owner
 1. Retreat name and location in Peru
 2. Dates, prices, what is included
