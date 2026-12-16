@@ -1,19 +1,23 @@
 /**
- * Booking offer (/book/offer), payment (/book/payment) and confirmation (/book/confirmed).
+ * Payment (/book/payment), confirmation with travel & preparation (/book/confirmed), and the
+ * team's signed custom offers (/book/offer).
  *
- * The booking comes from, in order:
- *  - a signed offer link from Sacred Vine (?ref&pkg&len&guests&room&arrival&exp&sig[&name]),
- *  - after card payment, Stripe's ?session_id (checked on the server: /api/checkout-status),
- *  - ?preview=1: an example built from the non-sensitive summary of the guest's own enquiry
- *    on this device, always labelled as a preview and never payable.
+ * The booking comes from:
+ *  - payment: the booking just made with Book now on this device (?ref=), never the screening;
+ *  - after paying online, Stripe's ?session_id (checked on the server: /api/checkout-status);
+ *  - after choosing to pay on arrival, ?ref=…&method=arrival;
+ *  - offer: a signed link from Sacred Vine (?ref&pkg&len&guests&room&arrival&exp&sig[&name]);
+ *  - ?preview=1: an example from this device's booking, always labelled and never payable.
  */
+import { navigate } from 'astro:transitions/client';
+
 type Data = {
   page: 'offer' | 'payment' | 'confirmed'; lang: string; locale: string; currency: string; supplement: number | null; validDays: number;
   prices: Record<string, Record<string, number | null>>; titles: Record<string, string>;
   lengths: Record<string, { days: number; nights: number; label: string }>; base: string;
-  s: Record<string, string>;
+  s: Record<string, string>; contact?: { email: string; phone: string; whatsapp: string };
 };
-type Booking = { ref: string; pkg: string; len: string; guests: number; room: string; arrival: string; exp?: string; sig?: string; name?: string };
+type Booking = { ref: string; pkg: string; len: string; guests: number; room: string; arrival: string; exp?: string; sig?: string; name?: string; email?: string };
 
 const KEYS = ['ref', 'pkg', 'len', 'guests', 'room', 'arrival', 'exp', 'sig', 'name'] as const;
 
@@ -35,6 +39,16 @@ function init() {
       if (!s) return null;
       const exp = new Date(Date.now() + D.validDays * 86400000).toISOString().slice(0, 10);
       return { ref: s.ref, pkg: s.package, len: s.length || '1w', guests: s.guests || 1, room: s.room || 'private', arrival: s.arrival, exp, name: s.name };
+    } catch {
+      return null;
+    }
+  };
+  /** The booking made with Book now on this device (no screening answers are ever stored). */
+  const fromStoreFull = (): Booking | null => {
+    try {
+      const s = JSON.parse(localStorage.getItem('sv-booking') || 'null');
+      if (!s || !s.ref || !s.length) return null;
+      return { ref: s.ref, pkg: s.package, len: s.length, guests: s.guests || 1, room: s.room || 'private', arrival: s.arrival, name: s.name, email: s.email };
     } catch {
       return null;
     }
@@ -113,46 +127,81 @@ function init() {
     return;
   }
 
-  /* ---------------- payment ---------------- */
+  /* ---------------- payment (straight after Book now) ---------------- */
   if (D.page === 'payment') {
-    const signed = fromQuery();
-    const b = signed || (q.get('preview') ? fromStore() : null);
+    const ref = q.get('ref');
+    const stored = fromStoreFull();
+    const b = stored && (!ref || stored.ref === ref) ? stored : null;
+    const isPreview = !ref && !!q.get('preview');
     if (!b) { showEl('invalid'); document.querySelector('[data-pay]')?.classList.add('hidden'); return; }
     fill(b);
-    if (!signed) showEl('preview');
+    if (isPreview) showEl('preview');
     const panels = document.querySelectorAll<HTMLElement>('[data-method]');
-    document.querySelectorAll<HTMLInputElement>('input[name="method"]').forEach((r) =>
-      r.addEventListener('change', () => panels.forEach((p) => (p.hidden = p.dataset.method !== r.value))),
-    );
-    const bankLink = document.querySelector<HTMLAnchorElement>('[data-pay-bank]');
-    if (bankLink) bankLink.href = `${D.base}/book/confirmed?${carry(b, { method: 'bank' })}`;
-
-    const btn = document.querySelector<HTMLButtonElement>('[data-pay-card]')!;
     const msg = document.querySelector<HTMLElement>('[data-pay-msg]')!;
     const say = (text: string) => { msg.textContent = text; msg.classList.remove('hidden'); };
-    btn.addEventListener('click', async () => {
-      if (!signed) { say(document.querySelector('[data-show="preview"]')?.textContent || ''); return; }
+    document.querySelectorAll<HTMLInputElement>('input[name="method"]').forEach((r) =>
+      r.addEventListener('change', () => { msg.classList.add('hidden'); panels.forEach((p) => (p.hidden = p.dataset.method !== r.value)); }),
+    );
+
+    document.querySelectorAll<HTMLButtonElement>('[data-pay-online]').forEach((btn) => btn.addEventListener('click', async () => {
+      if (isPreview) { say(document.querySelector('[data-show="preview"]')?.textContent || ''); return; }
       const label = btn.querySelector('span')!;
       const original = label.textContent;
       btn.disabled = true;
       label.textContent = btn.dataset.redirect || '…';
       try {
-        const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...b, lang: D.lang }) });
+        const res = await fetch('/api/book-checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ref: b.ref, pkg: b.pkg, len: b.len, guests: b.guests, room: b.room, arrival: b.arrival, email: b.email, method: btn.dataset.payOnline, lang: D.lang }),
+        });
         const out = await res.json().catch(() => ({}));
         if (res.ok && out.url) { location.href = out.url; return; }
-        say(out.error === 'not_configured' || res.status === 404 ? msg.dataset.notReady! : out.error === 'price_not_set' ? msg.dataset.priceNotSet! : msg.dataset.failed!);
+        const e = out.error;
+        say(e === 'price_not_set' ? msg.dataset.priceNotSet! : e === 'paypal_unavailable' ? msg.dataset.paypalNa! : e === 'invalid_booking' ? msg.dataset.invalid! : e === 'stripe_error' ? msg.dataset.failed! : msg.dataset.notReady!);
       } catch {
         say(msg.dataset.notReady!);
       }
       btn.disabled = false;
       label.textContent = original;
+    }));
+
+    const arrForm = document.querySelector<HTMLFormElement>('[data-pay-arrival]');
+    arrForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isPreview) { say(document.querySelector('[data-show="preview"]')?.textContent || ''); return; }
+      (arrForm.elements.namedItem('reference') as HTMLInputElement).value = b.ref;
+      (arrForm.elements.namedItem('guest_name') as HTMLInputElement).value = b.name || '';
+      (arrForm.elements.namedItem('email') as HTMLInputElement).value = b.email || '';
+      const btn = arrForm.querySelector<HTMLButtonElement>('button[type=submit]')!;
+      const label = btn.querySelector('span')!;
+      const original = label.textContent;
+      btn.disabled = true;
+      label.textContent = arrForm.dataset.sending || '…';
+      try {
+        const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(arrForm) as any).toString() });
+        if (!res.ok) throw new Error(String(res.status));
+        navigate(`${D.base}/book/confirmed?ref=${encodeURIComponent(b.ref)}&method=arrival`);
+      } catch {
+        say(arrForm.dataset.error || '');
+        btn.disabled = false;
+        label.textContent = original;
+      }
     });
     return;
   }
 
-  /* ---------------- confirmed ---------------- */
+  /* ---------------- confirmation, travel & preparation ---------------- */
   if (D.page === 'confirmed') {
     const labels = JSON.parse(document.querySelector<HTMLElement>('[data-status-labels]')?.dataset.statusLabels || '{}');
+    const greet = (name?: string) => {
+      const first = (name || '').trim().split(/\s+/)[0];
+      if (!first) return;
+      const f = document.querySelector<HTMLElement>('[data-f="first"]');
+      if (f) f.textContent = first;
+      showEl('hello');
+    };
+    const ready = (b: Booking, extra: Record<string, string>) => { fill(b, extra); greet(b.name); calendar(b); };
     const session = q.get('session_id');
     if (session) {
       showEl('checking');
@@ -162,19 +211,73 @@ function init() {
           showEl('checking', false);
           if (!s.paid) { showEl('unpaid'); return; }
           showEl('paid');
-          fill({ ref: s.ref, pkg: s.pkg, len: s.len, guests: s.guests, room: s.room, arrival: s.arrival, name: s.name }, {
+          const local = fromStoreFull();
+          ready({ ref: s.ref, pkg: s.pkg, len: s.len, guests: s.guests, room: s.room, arrival: s.arrival, name: s.name || (local && local.ref === s.ref ? local.name : '') }, {
             status: labels.paid,
             price: `${D.s.total} ${new Intl.NumberFormat(D.locale, { style: 'currency', currency: s.currency || D.currency }).format(s.amount)}`,
           });
         })
         .catch(() => { showEl('checking', false); showEl('unpaid'); });
-      return;
+    } else {
+      const b = fromStoreFull() || fromStore();
+      if (!b) showEl('preview');
+      else if (q.get('method') === 'arrival' && q.get('ref') === b.ref) { showEl('arrival'); ready(b, { status: labels.arrival }); }
+      else { showEl('preview'); ready(b, { status: labels.preview }); }
     }
-    const signed = fromQuery();
-    const b = signed || fromStore();
-    if (!b) { showEl('unpaid'); return; }
-    if (signed && q.get('method') === 'bank') { showEl('bank'); fill(b, { status: labels.bank }); }
-    else { showEl('preview'); fill(b, { status: labels.preview }); }
+    packing();
+  }
+
+  /* add to calendar: an .ics file (Apple, Outlook) and a Google Calendar link */
+  function calendar(b: Booking) {
+    const wrap = document.querySelector<HTMLElement>('[data-cal-wrap]');
+    const dep = departure(b);
+    if (!wrap || !b.arrival || !dep) return;
+    const title = `${wrap.dataset.calEvent} · ${D.titles[b.pkg] || ''}`.trim();
+    const where = 'Sinchicuy, Amazon River, Loreto, Peru';
+    const details = `${b.ref}${D.contact ? ` · ${D.contact.email}` : ''}`;
+    const ymd = (s: string) => s.replace(/-/g, '');
+    const endEx = ymd(new Date(Date.parse(dep + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10));
+    const g = new URL('https://calendar.google.com/calendar/render');
+    g.searchParams.set('action', 'TEMPLATE');
+    g.searchParams.set('text', title);
+    g.searchParams.set('dates', `${ymd(b.arrival)}/${endEx}`);
+    g.searchParams.set('location', where);
+    g.searchParams.set('details', details);
+    wrap.querySelector<HTMLAnchorElement>('[data-cal-google]')!.href = g.toString();
+    wrap.querySelector<HTMLButtonElement>('[data-cal-ics]')!.onclick = () => {
+      const esc = (x: string) => x.replace(/([,;\\])/g, '\\$1');
+      const ics = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sacred Vine//Booking//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+        `UID:${b.ref}@sacredvine`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
+        `DTSTART;VALUE=DATE:${ymd(b.arrival)}`, `DTEND;VALUE=DATE:${endEx}`,
+        `SUMMARY:${esc(title)}`, `LOCATION:${esc(where)}`, `DESCRIPTION:${esc(details)}`,
+        'END:VEVENT', 'END:VCALENDAR',
+      ].join('\r\n');
+      const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+      const a = Object.assign(document.createElement('a'), { href: url, download: `sacred-vine-${b.ref}.ics` });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    };
+  }
+
+  /* the packing checklist remembers its ticks on this device */
+  function packing() {
+    const KEY = 'sv-packing';
+    const boxes = [...document.querySelectorAll<HTMLInputElement>('[data-pack-item]')];
+    if (!boxes.length) return;
+    let saved: string[] = [];
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch {}
+    boxes.forEach((x) => (x.checked = saved.includes(x.dataset.packItem!)));
+    const count = document.querySelector<HTMLElement>('[data-pack-count]');
+    const bar = document.querySelector<HTMLElement>('[data-pack-bar]');
+    const update = () => {
+      const on = boxes.filter((x) => x.checked);
+      if (count) count.textContent = String(on.length);
+      if (bar) bar.style.width = `${(on.length / boxes.length) * 100}%`;
+      try { localStorage.setItem(KEY, JSON.stringify(on.map((x) => x.dataset.packItem))); } catch {}
+    };
+    boxes.forEach((x) => x.addEventListener('change', update));
+    update();
   }
 }
 

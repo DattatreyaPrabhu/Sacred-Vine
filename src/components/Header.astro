@@ -17,7 +17,7 @@ const other: Lang = lang === 'en' ? 'es' : 'en';
 const previewFor: Record<string, SceneName> = {
   '': 'dawn', 'healing-journey': 'dawn', 'our-story': 'tambo', 'the-retreat': 'garden', experiences: 'maloca', accommodation: 'tambo',
   ceremonies: 'maloca', 'the-amazon': 'river', 'the-journey': 'mist', preparation: 'dawn', safety: 'leaf', gallery: 'canopy',
-  films: 'night', faq: 'fire', contact: 'mist',
+  films: 'night', faq: 'fire', contact: 'mist', testimonials: 'canopy',
 };
 const previews: SceneName[] = nav.map((n) => previewFor[n.slug] ?? 'mist');
 ---

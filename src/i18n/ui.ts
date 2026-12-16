@@ -19,6 +19,7 @@ export const nav = [
   { slug: 'films', en: 'Films', es: 'Películas' },
   { slug: 'faq', en: 'FAQ', es: 'Preguntas' },
   { slug: 'gallery', en: 'Gallery', es: 'Galería' },
+  { slug: 'testimonials', en: 'Guest Stories', es: 'Historias de Huéspedes' },
   { slug: 'contact', en: 'Contact & Bookings', es: 'Contacto y Reservas' },
   { slug: 'healing-journey', en: 'Healing Journey', es: 'Camino de Sanación' },
   { slug: 'the-journey', en: 'The Journey', es: 'El Viaje' },

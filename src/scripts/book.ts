@@ -1,32 +1,38 @@
 /**
  * Booking journey (/book): a four-step form.
- *  1. Dates & availability: filters dates by package and length, shows status and places,
- *     works out reservation / waiting list / enquiry, and which room types are possible.
- *  2. Your details  3. Screening  4. Review → sent to Netlify Forms ("booking-enquiry").
+ *  1. Dates: package (with its own short description), length of stay, then any free arrival
+ *     day on the calendar; the whole stay is marked. Guests (stepper) and accommodation.
+ *  2. Your details  3. Screening  4. Review → Book now: sent to Netlify Forms ("booking"),
+ *     then on to the payment page.
  * Each step lists anything missing in an alert and will not continue until it is complete.
- * Only a non-sensitive summary (no screening answers) is kept in this browser, so the
- * "next steps" preview can show the booking; screening answers are never stored locally.
+ * Only a non-sensitive summary (no screening answers) is kept in this browser, for the payment
+ * and confirmation pages; screening answers are never stored locally.
  */
-type DateInfo = {
-  id: string; arrival: string; departure: string; length: string; days: number; nights: number;
-  packages: string[] | 'any'; status: 'available' | 'limited' | 'full' | 'enquiry' | 'unavailable';
-  placesLeft: number; roomsFree: number; arrivalL: string; departureL: string;
-};
+import { navigate } from 'astro:transitions/client';
+
 type I18n = {
-  missing: string; sending: string; error: string; stepWord: string; of: string; nights: string; edit: string; locale: string;
-  types: Record<string, string>; summary: Record<string, string>; screeningDone: string; consentDone: string; otherDatesL: string;
+  missing: string; sending: string; error: string; edit: string; locale: string; base: string;
+  summary: Record<string, string>; screeningDone: string; consentDone: string;
   private: string; shared: string; pkgTitles: Record<string, string>;
+  lens: Record<string, [string, string]>; none: string; clash: string; arrive: string; depart: string;
+  prevM: string; nextM: string; wd: string[]; dateLabel: string;
 };
+type Len = { days: number; nights: number; label: string };
+type Cal = { leadDays: number; monthsAhead: number; closed: { from: string; to: string }[] };
 
 const STORE = 'sv-booking';
+const DAY = 86400000;
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const utc = (s: string) => new Date(s + 'T00:00:00Z');
+const addDays = (s: string, n: number) => iso(new Date(utc(s).getTime() + n * DAY));
 
 function init() {
   const form = document.querySelector<HTMLFormElement>('form[data-booking]');
   if (!form) return;
   const t: I18n = JSON.parse(form.dataset.i18n!);
-  const dates: DateInfo[] = JSON.parse(form.dataset.dates!);
+  const lengths: Record<string, Len> = JSON.parse(form.dataset.lengths!);
+  const cal: Cal = JSON.parse(form.dataset.cal!);
   const rooms: { count: number; perRoom: number } = JSON.parse(form.dataset.rooms!);
-  const capacity = rooms.count * rooms.perRoom;
   const $ = <T extends Element = HTMLElement>(s: string) => form.querySelector<T>(s)!;
   const $$ = <T extends Element = HTMLElement>(s: string) => [...form.querySelectorAll<T>(s)];
 
@@ -37,76 +43,155 @@ function init() {
   const submit = $<HTMLButtonElement>('[data-bk-submit]');
   const alertBox = $('[data-bk-alert]');
   const pkgSel = $<HTMLSelectElement>('[data-bk-pkg]');
-  const guestsSel = $<HTMLSelectElement>('[data-bk-guests]');
-  const other = $<HTMLInputElement>('[data-bk-other]');
-  const arrival = $<HTMLInputElement>('[data-bk-arrival]');
-  const departure = $<HTMLInputElement>('[data-bk-departure]');
+  const guestsIn = $<HTMLInputElement>('[data-bk-guests]');
+  const arrivalIn = $<HTMLInputElement>('[data-bk-arrival]');
+  const departureIn = $<HTMLInputElement>('[data-bk-departure]');
+  const blurb = $('[data-bk-blurb]');
+  const blurbs: Record<string, string> = JSON.parse(blurb.dataset.blurbs!);
+  const fmtLong = (s: string) => utc(s).toLocaleDateString(t.locale, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   let step = 0;
 
-  /* ---------- step 1: dates & availability ---------- */
+  /* ---------- step 1: package, length, calendar ---------- */
   const params = new URLSearchParams(location.search);
   if (params.get('package') && [...pkgSel.options].some((o) => o.value === params.get('package'))) pkgSel.value = params.get('package')!;
+  const setBlurb = () => {
+    blurb.classList.remove('is-in'); void blurb.offsetWidth;
+    blurb.textContent = blurbs[pkgSel.value] || '';
+    blurb.classList.add('is-in');
+  };
+  pkgSel.addEventListener('change', setBlurb);
+  setBlurb();
+
+  const lenRadios = $$<HTMLInputElement>('[data-bk-len]');
   const lenParam = params.get('length');
-  if (lenParam) $$<HTMLInputElement>('[data-bk-len]').forEach((r) => (r.checked = r.value === lenParam));
+  if (lenParam) lenRadios.forEach((r) => (r.checked = r.value === lenParam));
+  const lenId = () => lenRadios.find((r) => r.checked)?.value || '';
 
-  const selectedDate = () => {
-    const r = form.querySelector<HTMLInputElement>('input[name="retreat_date"]:checked');
-    return r ? dates.find((d) => d.id === r.dataset.id) || null : null;
+  const today = iso(new Date());
+  const first = addDays(today, cal.leadDays);
+  const lastD = new Date(utc(today)); lastD.setUTCMonth(lastD.getUTCMonth() + cal.monthsAhead);
+  const last = iso(lastD);
+  const closed = (d: string) => d < first || d > last || cal.closed.some((c) => d >= c.from && d <= c.to);
+  const canStart = (d: string, days: number) => { for (let k = 0; k < days; k++) if (closed(addDays(d, k))) return false; return true; };
+
+  const calBox = $('[data-bk-cal]');
+  const monthsBox = $('[data-bk-cal-months]');
+  const sum = $('[data-bk-cal-sum]');
+  const clashMsg = $('[data-bk-cal-clash]');
+  const firstD = utc(first);
+  let view = new Date(Date.UTC(firstD.getUTCFullYear(), firstD.getUTCMonth(), 1));
+  let start = '';
+  let hover = '';
+  const monthsShown = () => (matchMedia('(min-width: 900px)').matches ? 2 : 1);
+
+  const render = () => {
+    const days = lengths[lenId()]?.days || 0;
+    calBox.classList.toggle('is-locked', !days);
+    const end = start && days ? addDays(start, days - 1) : '';
+    const hEnd = hover && days && canStart(hover, days) ? addDays(hover, days - 1) : '';
+    let html = '';
+    for (let m = 0; m < monthsShown(); m++) {
+      const mStart = new Date(Date.UTC(view.getUTCFullYear(), view.getUTCMonth() + m, 1));
+      const mt = mStart.toLocaleDateString(t.locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+      const title = mt.charAt(0).toUpperCase() + mt.slice(1);
+      const pad = mStart.getUTCDay();
+      const inMonth = new Date(Date.UTC(mStart.getUTCFullYear(), mStart.getUTCMonth() + 1, 0)).getUTCDate();
+      let cells = '';
+      for (let k = 0; k < pad; k++) cells += '<span class="bk-day is-pad" aria-hidden="true"></span>';
+      for (let d = 1; d <= inMonth; d++) {
+        const ds = iso(new Date(Date.UTC(mStart.getUTCFullYear(), mStart.getUTCMonth(), d)));
+        const isClosed = closed(ds);
+        const ok = !isClosed && days > 0 && canStart(ds, days);
+        const cls = ['bk-day'];
+        if (isClosed) cls.push(ds < first ? 'is-past' : 'is-closed');
+        else if (days && !ok) cls.push('is-nostart');
+        if (end && ds >= start && ds <= end) cls.push(ds === start ? 'is-start' : ds === end ? 'is-end' : 'is-stay');
+        else if (hEnd && ds >= hover && ds <= hEnd) cls.push(ds === hover ? 'is-hstart' : 'is-hstay');
+        if (ds === today) cls.push('is-today');
+        const dow = (pad + d - 1) % 7;
+        if (dow === 0) cls.push('is-sun');
+        if (dow === 6) cls.push('is-sat');
+        const label = fmtLong(ds);
+        cells += isClosed
+          ? `<span class="${cls.join(' ')}" aria-disabled="true"><b>${d}</b></span>`
+          : `<button type="button" class="${cls.join(' ')}" data-day="${ds}" aria-label="${label}"${ds === start ? ' aria-pressed="true"' : ''}${!days ? ' tabindex="-1"' : ''}><b>${d}</b></button>`;
+      }
+      html += `<div class="bk-month"><p class="bk-month__t">${title}</p><div class="bk-week" aria-hidden="true">${t.wd.map((w) => `<span>${w}</span>`).join('')}</div><div class="bk-grid">${cells}</div></div>`;
+    }
+    monthsBox.innerHTML = html;
+    const prevBtn = $<HTMLButtonElement>('[data-bk-cal-prev]');
+    const nextBtn = $<HTMLButtonElement>('[data-bk-cal-next]');
+    prevBtn.disabled = view <= new Date(Date.UTC(firstD.getUTCFullYear(), firstD.getUTCMonth(), 1));
+    const lastMonth = new Date(Date.UTC(view.getUTCFullYear(), view.getUTCMonth() + monthsShown() - 1, 1));
+    nextBtn.disabled = iso(lastMonth).slice(0, 7) >= last.slice(0, 7);
+    // summary line
+    if (start && end) {
+      const L = lengths[lenId()];
+      sum.innerHTML = `<span><em>${t.arrive}</em>${fmtLong(start)}</span><span class="bk-cal__arrow" aria-hidden="true">→</span><span><em>${t.depart}</em>${fmtLong(end)}</span><span class="bk-cal__len">${t.lens[lenId()][0]} · ${t.lens[lenId()][1]}</span>`;
+      sum.classList.add('is-set');
+    } else {
+      sum.textContent = t.none;
+      sum.classList.remove('is-set');
+    }
+    arrivalIn.value = start && end ? start : '';
+    departureIn.value = start && end ? end : '';
   };
-  const bookingType = (d: DateInfo | null) => (!d ? 'enquiry' : d.status === 'full' ? 'waitlist' : d.status === 'enquiry' ? 'enquiry' : 'reservation');
 
-  const filterDates = () => {
-    const pkg = pkgSel.value;
-    const len = form.querySelector<HTMLInputElement>('[data-bk-len]:checked')?.value || 'all';
-    let shown = 0;
-    $$('[data-bk-date]').forEach((card) => {
-      const okPkg = card.dataset.pkgs === 'any' || card.dataset.pkgs!.split(' ').includes(pkg);
-      const okLen = len === 'all' || card.dataset.len === len;
-      card.hidden = !(okPkg && okLen);
-      if (card.hidden) { const r = card.querySelector('input')!; r.checked = false; } else shown++;
-    });
-    $('[data-bk-nodates]').classList.toggle('hidden', shown > 0);
-    updateRoomOptions();
-  };
-
-  const updateRoomOptions = () => {
-    const d = selectedDate();
-    const type = bookingType(d);
-    $$('[data-bk-note]').forEach((n) => n.classList.toggle('hidden', !d || n.dataset.bkNote !== d.status));
-    // guests: a reservation can take at most the places left; waitlist/enquiry up to capacity
-    const max = d && type === 'reservation' ? Math.max(1, d.placesLeft) : capacity;
-    [...guestsSel.options].forEach((o) => (o.disabled = Number(o.value) > max));
-    if (Number(guestsSel.value) > max) guestsSel.value = String(max);
-    const g = Number(guestsSel.value);
-    const strict = !!d && type === 'reservation';
-    const privOk = !strict || Math.ceil(g / rooms.perRoom) <= d!.roomsFree;
-    const sharedOk = g === 1 && (!strict || d!.placesLeft >= 1);
-    const setRoom = (kind: string, ok: boolean) => {
-      const label = $(`[data-bk-room="${kind}"]`);
-      const input = label.querySelector('input')!;
-      input.disabled = !ok;
-      if (!ok) input.checked = false;
-      label.querySelector('[data-bk-room-na]')!.classList.toggle('hidden', ok);
-      label.classList.toggle('opacity-50', !ok);
-    };
-    setRoom('private', privOk);
-    setRoom('shared', sharedOk);
-  };
-
-  pkgSel.addEventListener('change', filterDates);
-  $$('[data-bk-len]').forEach((r) => r.addEventListener('change', filterDates));
-  $$('input[name="retreat_date"]').forEach((r) => r.addEventListener('change', () => { other.checked = false; updateRoomOptions(); }));
-  other.addEventListener('change', () => {
-    if (other.checked) $$<HTMLInputElement>('input[name="retreat_date"]').forEach((r) => (r.checked = false));
-    updateRoomOptions();
+  monthsBox.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-day]');
+    if (!b) return;
+    const days = lengths[lenId()]?.days || 0;
+    if (!days) return;
+    const d = b.dataset.day!;
+    if (!canStart(d, days)) { clashMsg.classList.remove('hidden'); return; }
+    clashMsg.classList.add('hidden');
+    start = d;
+    hover = '';
+    calBox.removeAttribute('aria-invalid');
+    render();
+    monthsBox.querySelector<HTMLElement>(`[data-day="${d}"]`)?.focus({ preventScroll: true });
   });
-  guestsSel.addEventListener('change', updateRoomOptions);
-  filterDates();
+  monthsBox.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-day]');
+    const h = b?.dataset.day || '';
+    if (h !== hover) { hover = h; render(); }
+  });
+  monthsBox.addEventListener('pointerleave', () => { if (hover) { hover = ''; render(); } });
+  $('[data-bk-cal-prev]').addEventListener('click', () => { view = new Date(Date.UTC(view.getUTCFullYear(), view.getUTCMonth() - 1, 1)); render(); });
+  $('[data-bk-cal-next]').addEventListener('click', () => { view = new Date(Date.UTC(view.getUTCFullYear(), view.getUTCMonth() + 1, 1)); render(); });
+  lenRadios.forEach((r) => r.addEventListener('change', () => {
+    const days = lengths[lenId()].days;
+    if (start && !canStart(start, days)) { start = ''; clashMsg.classList.remove('hidden'); } else clashMsg.classList.add('hidden');
+    render();
+  }));
+  const mq = matchMedia('(min-width: 900px)');
+  mq.addEventListener('change', render);
+  document.addEventListener('astro:before-swap', () => mq.removeEventListener('change', render), { once: true });
+  render();
+
+  /* ---------- guests & accommodation ---------- */
+  const maxGuests = Number(guestsIn.dataset.max) || rooms.count * rooms.perRoom;
+  const updateRooms = () => {
+    const g = Number(guestsIn.value);
+    const sharedLabel = $('[data-bk-room="shared"]');
+    const sharedIn = sharedLabel.querySelector('input')!;
+    const ok = g === 1;
+    sharedIn.disabled = !ok;
+    if (!ok) sharedIn.checked = false;
+    sharedLabel.classList.toggle('is-na', !ok);
+    sharedLabel.querySelector('[data-bk-room-na]')!.classList.toggle('hidden', ok);
+    $$<HTMLButtonElement>('[data-bk-guests-step]').forEach((b) => (b.disabled = Number(b.dataset.bkGuestsStep) < 0 ? g <= 1 : g >= maxGuests));
+  };
+  $$<HTMLButtonElement>('[data-bk-guests-step]').forEach((b) => b.addEventListener('click', () => {
+    guestsIn.value = String(Math.min(maxGuests, Math.max(1, Number(guestsIn.value) + Number(b.dataset.bkGuestsStep))));
+    updateRooms();
+  }));
+  updateRooms();
 
   /* ---------- validation ---------- */
   const labelFor = (el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
     if (el.type === 'radio') {
-      if (el.name === 'retreat_date') return form.querySelector('[data-bk-dates]')!.getAttribute('aria-label') || el.name;
       const group = el.closest('[role="radiogroup"]');
       return group?.getAttribute('aria-label') || el.name;
     }
@@ -128,7 +213,7 @@ function init() {
       if (f.type === 'radio') {
         if (seenRadio.has(f.name)) continue;
         const group = fields.filter((x) => x.type === 'radio' && x.name === f.name);
-        const req = group.some((x) => x.required) || (f.name === 'retreat_date' && !other.checked);
+        const req = group.some((x) => x.required);
         seenRadio.add(f.name);
         if (req && !group.some((x) => x.checked)) {
           group.forEach((x) => x.closest('label')?.setAttribute('aria-invalid', 'true'));
@@ -145,9 +230,9 @@ function init() {
         missing.push({ el: f, label: labelFor(f) });
       }
     }
-    if (n === 1 && arrival.value && departure.value && departure.value <= arrival.value) {
-      departure.setAttribute('aria-invalid', 'true');
-      missing.push({ el: departure, label: labelFor(departure) });
+    if (n === 0 && lenId() && !arrivalIn.value) {
+      calBox.setAttribute('aria-invalid', 'true');
+      missing.push({ el: calBox, label: t.dateLabel });
     }
     if (missing.length) {
       alertBox.className = 'bk-alert mb-8';
@@ -178,16 +263,14 @@ function init() {
   };
 
   const carryOver = () => {
-    const d = selectedDate();
     $<HTMLInputElement>('[data-bk-pkg-mirror]').value = pkgSel.selectedOptions[0].text;
-    $<HTMLInputElement>('[data-bk-guests-mirror]').value = guestsSel.value;
+    $<HTMLInputElement>('[data-bk-guests-mirror]').value = guestsIn.value;
     const room = form.querySelector<HTMLInputElement>('input[name="accommodation"]:checked');
     $<HTMLInputElement>('[data-bk-room-mirror]').value = room ? (room.value === 'Private room' ? t.private : t.shared) : '';
-    $<HTMLInputElement>('[data-bk-type]').value = bookingType(d);
-    $<HTMLInputElement>('[data-bk-date-id]').value = d?.id || 'other dates';
-    $<HTMLInputElement>('[data-bk-duration]').value = d ? `${d.days} days / ${d.nights} nights` : '';
-    if (d) { arrival.value = d.arrival; departure.value = d.departure; }
-    arrival.readOnly = departure.readOnly = !!d;
+    $<HTMLInputElement>('[data-bk-arrival-mirror]').value = fmtLong(arrivalIn.value);
+    $<HTMLInputElement>('[data-bk-departure-mirror]').value = fmtLong(departureIn.value);
+    const L = lengths[lenId()];
+    $<HTMLInputElement>('[data-bk-duration]').value = `${L.label}: ${L.days} days / ${L.nights} nights`;
   };
 
   const show = (n: number, scroll = true) => {
@@ -216,14 +299,13 @@ function init() {
   const val = (n: string) => (form.elements.namedItem(n) as HTMLInputElement | null)?.value || '';
   const fmt = (iso: string) => (iso ? new Date(iso + 'T00:00:00Z').toLocaleDateString(t.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
   const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!);
-  function buildReview() {
-    const d = selectedDate();
+  const buildReview = () => {
+    const L = lengths[lenId()];
     const room = form.querySelector<HTMLInputElement>('input[name="accommodation"]:checked')?.value === 'Private room' ? t.private : t.shared;
     const rows: [string, string, number][] = [
       [t.summary.pkg, t.pkgTitles[pkgSel.value], 0],
-      [t.summary.date, `${fmt(arrival.value)} → ${fmt(departure.value)}${d ? ` · ${d.nights} ${t.nights}` : ` · ${t.otherDatesL}`}`, d ? 0 : 1],
-      [t.summary.type, t.types[bookingType(d)], 0],
-      [t.summary.guests, guestsSel.value, 0],
+      [t.summary.date, `${fmt(arrivalIn.value)} → ${fmt(departureIn.value)} · ${L.label}`, 0],
+      [t.summary.guests, guestsIn.value, 0],
       [t.summary.room, room, 0],
       [t.summary.name, `${val('first_name')} ${val('last_name')}`, 1],
       [t.summary.email, val('email'), 1],
@@ -237,7 +319,7 @@ function init() {
     $('[data-bk-review]').innerHTML = rows
       .map(([k, v, s]) => `<div class="review-row"><dt>${esc(k)}</dt><dd class="flex items-start justify-between gap-4"><span>${esc(v)}</span><button type="button" class="eyebrow shrink-0 text-gold-soft underline underline-offset-4" data-bk-goto="${s}">${esc(t.edit)}</button></dd></div>`)
       .join('');
-  }
+  };
   form.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-bk-goto]');
     if (b) show(Number(b.dataset.bkGoto));
@@ -267,23 +349,15 @@ function init() {
         body: new URLSearchParams(new FormData(form) as any).toString(),
       });
       if (!res.ok) throw new Error(String(res.status));
-      const d = selectedDate();
-      // Non-sensitive summary only (never the screening answers)
+      // Non-sensitive summary only (never the screening answers), for payment and confirmation
       try {
         localStorage.setItem(STORE, JSON.stringify({
-          ref, package: pkgSel.value, length: d?.length || '', arrival: arrival.value, departure: departure.value, nights: d?.nights ?? null,
-          guests: Number(guestsSel.value), room: form.querySelector<HTMLInputElement>('input[name="accommodation"]:checked')?.value === 'Private room' ? 'private' : 'shared',
-          name: `${val('first_name')} ${val('last_name')}`.trim(), type: bookingType(d), at: Date.now(),
+          ref, package: pkgSel.value, length: lenId(), arrival: arrivalIn.value, departure: departureIn.value,
+          guests: Number(guestsIn.value), room: form.querySelector<HTMLInputElement>('input[name="accommodation"]:checked')?.value === 'Private room' ? 'private' : 'shared',
+          name: `${val('first_name')} ${val('last_name')}`.trim(), email: val('email'), at: Date.now(),
         }));
       } catch {}
-      steps.forEach((s) => (s.hidden = true));
-      $('[data-bk-nav]').classList.add('hidden');
-      $('[data-bk-progress]').classList.add('hidden');
-      const done = $('[data-bk-done]');
-      $('[data-bk-done-ref]').textContent = ref;
-      done.classList.remove('hidden');
-      scrollToForm();
-      done.focus({ preventScroll: true });
+      navigate(`${t.base}/book/payment?ref=${encodeURIComponent(ref)}`);
     } catch {
       alertBox.className = 'bk-alert mb-8';
       alertBox.textContent = t.error;

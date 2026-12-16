@@ -1,85 +1,212 @@
 ---
 /**
- * Booking confirmed. After a card payment Stripe returns here with ?session_id=…; the page asks
- * the server (checkout-status) whether it was really paid before saying "confirmed".
- * After choosing bank transfer the booking shows as held until the transfer arrives.
+ * Booking confirmation, travel information and preparation guidance (owner, 2026-12-16).
+ * Reached after payment:
+ *  - card / Apple Pay / PayPal: Stripe returns with ?session_id=…, and the page asks the server
+ *    (checkout-status) whether it was really paid before saying "paid";
+ *  - pay on arrival: ?ref=…&method=arrival, from the booking kept on this device;
+ *  - otherwise a preview from this device's booking.
+ * Then: travel to Sinchicuy, a preparation timeline, a packing checklist that remembers what
+ * was ticked (localStorage "sv-packing"), add-to-calendar, policies, contacts, and an invitation
+ * to the guest stories page. Filled by src/scripts/booking-pages.ts.
  */
 import Base from '../../../layouts/Base.astro';
 import '../../../styles/retreats.css';
-import Mist from '../../../components/Mist.astro';
-import GoldDust from '../../../components/GoldDust.astro';
-import SunRays from '../../../components/SunRays.astro';
 import BookingData from '../../../components/BookingData.astro';
 import BookingTicket from '../../../components/BookingTicket.astro';
 import TravelGlobe from '../../../components/TravelGlobe.astro';
 import { href, langPaths } from '../../../i18n/ui';
 import { SITE, type Lang } from '../../../config';
 import { photoSrc } from '../../../lib/media';
-import { POLICIES } from '../../../data/retreats';
+import { POLICIES, TO_BRING } from '../../../data/retreats';
 
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
 const pol = POLICIES[lang];
 const c = {
   en: {
-    title: 'Booking confirmed',
+    title: 'Your booking',
     eyebrow: 'Booking confirmed',
-    hero: 'Welcome to the <em>Amazon</em>',
-    paid: 'Your payment has been received and your place is confirmed. A confirmation has been sent to your email.',
-    bank: 'Your place is held. Your booking is confirmed as soon as your bank transfer arrives; we will email you when it does.',
-    preview: 'Preview: this is how your confirmation will look once your booking is paid.',
+    hero: 'Your journey to the <em>Amazon</em> begins',
+    hello: 'Dear',
+    paid: 'Your payment has been received and your place is held. Our team now reviews your booking and screening, and will confirm your stay by email.',
+    arrival: 'Your place is reserved, and you have chosen to pay when you arrive. Our team now reviews your booking and screening, and will confirm your stay by email.',
+    preview: 'Preview: this is how your confirmation will look once you have booked.',
     checking: 'Checking your payment…',
     unpaid: 'We have not received this payment yet. If you have just paid, please wait a moment and refresh, or contact us.',
+    st: { paid: 'Paid · in review', arrival: 'Reserved · pay on arrival', preview: 'Preview' },
     details: 'Your booking',
+    nowTitle: 'What happens <em>now</em>',
+    now: [
+      ['Screening review', 'Our reviewer reads your screening. We may contact you with questions. If the retreat is not suitable for you, any payment is refunded in full.'],
+      ['Confirmation by email', 'Once everything is in place, you receive your confirmation and a personal welcome from the team.'],
+      ['Preparing together', 'We stay in touch as your dates come closer, to help with travel and preparation.'],
+    ],
+    calTitle: 'Save your dates',
+    calIcs: 'Apple / Outlook calendar',
+    calGoogle: 'Google Calendar',
+    calEvent: 'Sacred Vine retreat',
+    travelEyebrow: 'Travel information',
+    travelTitle: 'Getting to <em>Sinchicuy</em>',
+    travelIntro: 'The retreat lies on the Amazon River near the village of Sinchicuy, a journey by air, by river and on foot. Each step is simple, and our team is with you from the airport.',
+    route: [
+      ['Fly to Lima', 'Arrive in Peru at Lima’s Jorge Chávez International Airport (LIM).'],
+      ['Fly on to Iquitos', 'A short domestic flight into the Amazon, to Iquitos (IQT). [Recommended arrival time to be confirmed by Sacred Vine.]'],
+      ['Augusto meets you', 'Augusto Guerra Macedo meets you at Iquitos airport: +51 918 064 067.'],
+      ['By boat on the Amazon', 'Travel by boat along the Amazon River to Sinchicuy.'],
+      ['A walk to the retreat', 'A short walk from the village brings you to the retreat and your room.'],
+    ],
+    practTitle: 'Good to know before you travel',
+    pract: [
+      ['Passport & entry', 'Your passport should be valid for at least six months. Check Peru’s entry requirements for your nationality before you book flights.'],
+      ['Travel insurance', 'Please travel with insurance that covers medical care and evacuation in remote areas.'],
+      ['Health & vaccinations', 'Visit a travel clinic well before you go and ask about recommended vaccinations for the Amazon, such as yellow fever, and about malaria advice.'],
+      ['Climate', 'Warm and humid all year, with rain at any time. Light, breathable clothes that cover arms and legs are best.'],
+      ['Money', 'Bring some cash in Peruvian soles for the journey. Cards are accepted in Lima and Iquitos, not in the forest.'],
+      ['Staying connected', 'There is no Wi-Fi at the retreat, only a mobile hotspot, and phones are charged at the generator. Let your family know you will be mostly offline.'],
+    ],
+    prepEyebrow: 'Preparation guidance',
+    prepTitle: 'Preparing body, mind and <em>heart</em>',
+    prepIntro: 'Preparation helps you arrive rested and ready. These steps follow our full preparation guide; we will be in touch along the way.',
+    timeline: [
+      ['Now', 'Your screening is being reviewed. Reply to any questions from our team, and tell us about any change in your health or medication.'],
+      ['Four weeks before', 'Begin to simplify your diet: fewer processed foods and less sugar, more fresh, simple meals. Stop alcohol and recreational drugs.'],
+      ['Two weeks before', 'Book your flights to Iquitos, arrange travel insurance and send us your arrival details, so Augusto can meet you.'],
+      ['The week before', 'Pack with the checklist below. Rest well, and give yourself quiet time to reflect on your intentions.'],
+      ['Arrival day', 'Augusto meets you at Iquitos airport. You settle into your room, meet the team and receive an overview of your days.'],
+    ],
+    timingNote: '[Preparation timings to be confirmed by Sacred Vine.]',
+    medT: 'Your medication',
+    med: 'Ayahuasca can interact dangerously with some medications, including antidepressants. Never stop or change a prescribed medication without your own doctor, and tell us about any change.',
+    fullPrep: 'Read the full preparation guide',
+    safety: 'Safety & Screening',
+    packEyebrow: 'Packing checklist',
+    packTitle: 'What to <em>bring</em>',
+    packIntro: 'Tick things off as you pack: this list remembers your ticks on this device.',
+    packed: 'packed',
+    groups: [
+      ['Documents & money', ['Passport (valid for at least six months)', 'Flight tickets to Lima and Iquitos', 'Travel insurance details', 'Some cash in Peruvian soles', 'Your booking reference']],
+      ['Clothing', ['Light long-sleeved shirts and long trousers', 'Rain jacket or poncho', 'Walking shoes and sandals', 'Sun hat', 'A warm layer for cooler nights', 'Swimwear']],
+      ['Health & comfort', ['Insect repellent', 'Torch or headlamp', 'Sunscreen', 'Your personal medication, as agreed in screening', 'Reusable water bottle', 'Biodegradable toiletries', 'Power bank', 'Earplugs and an eye mask']],
+    ],
+    quiet: 'For the quiet hours',
+    policies: 'Terms & policies',
     terms: 'Terms',
     cancel: 'Cancellation',
-    safety: 'Safety',
-    contact: 'Contact',
-    whatsapp: 'WhatsApp',
-    prep: 'Preparation guide',
-    bring: 'Fun stuff to bring',
-    stages: ['Enquiry', 'Review', 'Offer', 'Payment', 'Confirmed'],
-    st: { paid: 'Paid · confirmed', bank: 'Held · awaiting bank transfer', preview: 'Preview' },
+    safetyP: 'Safety',
+    contactTitle: 'We are here for you',
+    contacts: [
+      ['Augusto Guerra Macedo', 'Meets you at Iquitos airport', '+51 918 064 067', 'tel:+51918064067'],
+      ['Michelle Martin', 'Bookings & questions', 'mishmockovic@gmail.com', 'mailto:mishmockovic@gmail.com'],
+    ],
+    whatsapp: 'Message us on WhatsApp',
+    storiesTitle: 'Hear from those who walked this <em>path</em>',
+    storiesText: 'Films, photos and words from guests who have stayed with us.',
+    storiesGo: 'Guest stories',
+    stages: ['Dates', 'Your details', 'Screening', 'Review', 'Payment', 'Confirmed'],
   },
   es: {
-    title: 'Reserva confirmada',
+    title: 'Tu reserva',
     eyebrow: 'Reserva confirmada',
-    hero: 'Bienvenido a la <em>Amazonía</em>',
-    paid: 'Hemos recibido tu pago y tu lugar está confirmado. Te hemos enviado una confirmación por correo.',
-    bank: 'Tu lugar está reservado. Tu reserva se confirma en cuanto llegue tu transferencia; te escribiremos cuando la recibamos.',
-    preview: 'Vista previa: así se verá tu confirmación cuando tu reserva esté pagada.',
+    hero: 'Tu viaje a la <em>Amazonía</em> comienza',
+    hello: 'Querido/a',
+    paid: 'Hemos recibido tu pago y tu lugar está reservado. Nuestro equipo revisa ahora tu reserva y tu evaluación, y te confirmará tu estadía por correo.',
+    arrival: 'Tu lugar está reservado y has elegido pagar a tu llegada. Nuestro equipo revisa ahora tu reserva y tu evaluación, y te confirmará tu estadía por correo.',
+    preview: 'Vista previa: así se verá tu confirmación cuando hayas reservado.',
     checking: 'Comprobando tu pago…',
     unpaid: 'Aún no hemos recibido este pago. Si acabas de pagar, espera un momento y actualiza la página, o contáctanos.',
+    st: { paid: 'Pagada · en revisión', arrival: 'Reservada · pago a la llegada', preview: 'Vista previa' },
     details: 'Tu reserva',
+    nowTitle: 'Qué pasa <em>ahora</em>',
+    now: [
+      ['Revisión de la evaluación', 'Nuestro revisor lee tu evaluación. Puede que te contactemos con preguntas. Si el retiro no es adecuado para ti, te devolvemos el pago completo.'],
+      ['Confirmación por correo', 'Cuando todo esté listo, recibes tu confirmación y una bienvenida personal del equipo.'],
+      ['Preparándonos juntos', 'Seguimos en contacto a medida que se acercan tus fechas, para ayudarte con el viaje y la preparación.'],
+    ],
+    calTitle: 'Guarda tus fechas',
+    calIcs: 'Calendario de Apple / Outlook',
+    calGoogle: 'Google Calendar',
+    calEvent: 'Retiro en Sacred Vine',
+    travelEyebrow: 'Información de viaje',
+    travelTitle: 'Cómo llegar a <em>Sinchicuy</em>',
+    travelIntro: 'El retiro está a orillas del río Amazonas, cerca de la comunidad de Sinchicuy: un viaje por aire, por río y a pie. Cada paso es sencillo, y nuestro equipo te acompaña desde el aeropuerto.',
+    route: [
+      ['Vuela a Lima', 'Llegas a Perú por el Aeropuerto Internacional Jorge Chávez de Lima (LIM).'],
+      ['Continúa a Iquitos', 'Un vuelo nacional corto hacia la Amazonía, a Iquitos (IQT). [Hora de llegada recomendada por confirmar por Sacred Vine.]'],
+      ['Augusto te recibe', 'Augusto Guerra Macedo te recibe en el aeropuerto de Iquitos: +51 918 064 067.'],
+      ['En bote por el Amazonas', 'Viajas en bote por el río Amazonas hasta Sinchicuy.'],
+      ['Una caminata al retiro', 'Una breve caminata desde la comunidad te lleva al retiro y a tu habitación.'],
+    ],
+    practTitle: 'Antes de viajar',
+    pract: [
+      ['Pasaporte y entrada', 'Tu pasaporte debe tener al menos seis meses de vigencia. Revisa los requisitos de entrada a Perú para tu nacionalidad antes de comprar los vuelos.'],
+      ['Seguro de viaje', 'Viaja con un seguro que cubra atención médica y evacuación en zonas remotas.'],
+      ['Salud y vacunas', 'Visita una clínica del viajero con tiempo y pregunta por las vacunas recomendadas para la Amazonía, como la fiebre amarilla, y por las indicaciones sobre la malaria.'],
+      ['Clima', 'Cálido y húmedo todo el año, con lluvia en cualquier momento. Lo mejor es ropa ligera y transpirable que cubra brazos y piernas.'],
+      ['Dinero', 'Lleva algo de efectivo en soles para el viaje. En Lima e Iquitos se aceptan tarjetas; en la selva, no.'],
+      ['Conexión', 'En el retiro no hay wifi, solo un punto de acceso móvil, y los teléfonos se cargan en el generador. Avisa a tu familia de que estarás casi siempre sin conexión.'],
+    ],
+    prepEyebrow: 'Guía de preparación',
+    prepTitle: 'Preparar el cuerpo, la mente y el <em>corazón</em>',
+    prepIntro: 'La preparación te ayuda a llegar descansado y listo. Estos pasos siguen nuestra guía de preparación completa; te acompañaremos en el camino.',
+    timeline: [
+      ['Ahora', 'Tu evaluación está en revisión. Responde a las preguntas de nuestro equipo y avísanos de cualquier cambio en tu salud o medicación.'],
+      ['Cuatro semanas antes', 'Empieza a simplificar tu alimentación: menos alimentos procesados y menos azúcar, más comidas frescas y sencillas. Deja el alcohol y las drogas recreativas.'],
+      ['Dos semanas antes', 'Compra tus vuelos a Iquitos, contrata un seguro de viaje y envíanos tus datos de llegada para que Augusto pueda recibirte.'],
+      ['La semana anterior', 'Prepara tu equipaje con la lista de abajo. Descansa bien y date un tiempo tranquilo para reflexionar sobre tus intenciones.'],
+      ['El día de llegada', 'Augusto te recibe en el aeropuerto de Iquitos. Te instalas en tu habitación, conoces al equipo y recibes un resumen de tus días.'],
+    ],
+    timingNote: '[Plazos de preparación por confirmar por Sacred Vine.]',
+    medT: 'Tus medicamentos',
+    med: 'La ayahuasca puede interactuar de forma peligrosa con algunos medicamentos, incluidos los antidepresivos. Nunca suspendas ni cambies un medicamento recetado sin tu propio médico, y avísanos de cualquier cambio.',
+    fullPrep: 'Leer la guía de preparación completa',
+    safety: 'Seguridad y Evaluación',
+    packEyebrow: 'Lista de equipaje',
+    packTitle: 'Qué <em>llevar</em>',
+    packIntro: 'Marca lo que vayas guardando: esta lista recuerda tus marcas en este dispositivo.',
+    packed: 'listo',
+    groups: [
+      ['Documentos y dinero', ['Pasaporte (con al menos seis meses de vigencia)', 'Billetes de avión a Lima e Iquitos', 'Datos del seguro de viaje', 'Algo de efectivo en soles', 'Tu referencia de reserva']],
+      ['Ropa', ['Camisas ligeras de manga larga y pantalones largos', 'Chaqueta impermeable o poncho', 'Zapatos para caminar y sandalias', 'Sombrero para el sol', 'Una prenda abrigada para las noches frescas', 'Ropa de baño']],
+      ['Salud y comodidad', ['Repelente de insectos', 'Linterna o linterna frontal', 'Protector solar', 'Tu medicación personal, según lo acordado en la evaluación', 'Botella de agua reutilizable', 'Artículos de aseo biodegradables', 'Batería externa', 'Tapones para los oídos y antifaz']],
+    ],
+    quiet: 'Para las horas tranquilas',
+    policies: 'Términos y políticas',
     terms: 'Términos',
     cancel: 'Cancelación',
-    safety: 'Seguridad',
-    contact: 'Contacto',
-    whatsapp: 'WhatsApp',
-    prep: 'Guía de preparación',
-    bring: 'Cosas divertidas para traer',
-    stages: ['Consulta', 'Revisión', 'Oferta', 'Pago', 'Confirmada'],
-    st: { paid: 'Pagada · confirmada', bank: 'Reservada · a la espera de la transferencia', preview: 'Vista previa' },
+    safetyP: 'Seguridad',
+    contactTitle: 'Estamos aquí para ti',
+    contacts: [
+      ['Augusto Guerra Macedo', 'Te recibe en el aeropuerto de Iquitos', '+51 918 064 067', 'tel:+51918064067'],
+      ['Michelle Martin', 'Reservas y preguntas', 'mishmockovic@gmail.com', 'mailto:mishmockovic@gmail.com'],
+    ],
+    whatsapp: 'Escríbenos por WhatsApp',
+    storiesTitle: 'Escucha a quienes recorrieron este <em>camino</em>',
+    storiesText: 'Películas, fotos y palabras de huéspedes que se han quedado con nosotros.',
+    storiesGo: 'Historias de huéspedes',
+    stages: ['Fechas', 'Tus datos', 'Evaluación', 'Revisión', 'Pago', 'Confirmada'],
   },
 }[lang];
+const groups: [string, string[]][] = [...(c.groups as [string, string[]][]), [c.quiet, TO_BRING[lang].map((x) => x.t)]];
+const totalItems = groups.reduce((n, g) => n + g[1].length, 0);
 ---
 <Base lang={lang} title={c.title} description={c.paid} noindex>
   <BookingData lang={lang} page="confirmed" />
-  <section class="relative overflow-hidden pt-36 pb-12 md:pt-44">
+
+  <!-- 1. Confirmation -->
+  <section class="relative overflow-hidden pt-36 pb-16 md:pt-44 md:pb-20">
     <div class="absolute inset-0" aria-hidden="true">
-      <img src={photoSrc('tambo-clearing', 1280)} alt="" class="media-grade h-full w-full object-cover opacity-45" />
-      <div class="absolute inset-0 bg-gradient-to-b from-forest-950/40 via-forest-950/80 to-forest-950"></div>
+      <img src={photoSrc('tambo-clearing', 2000)} alt="" class="media-grade h-full w-full object-cover opacity-55" />
+      <div class="absolute inset-0 bg-gradient-to-b from-forest-950/30 via-forest-950/75 to-forest-950"></div>
     </div>
-    <SunRays x="70%" y="-20%" />
-    <Mist opacity={0.45} />
-    <GoldDust />
     <div class="container-x relative">
-      <ol class="bk-steps mb-10">{c.stages.map((s, i) => <li data-state={i < 4 ? 'done' : 'current'}>{s}</li>)}</ol>
+      <ol class="bk-steps mb-10">{c.stages.map((s, i) => <li data-state={i < 5 ? 'done' : 'current'}>{s}</li>)}</ol>
       <p class="eyebrow text-gold-soft" data-hero-fade>{c.eyebrow}</p>
-      <h1 class="rx-shine mt-4 text-[length:var(--text-headline)] leading-[1.02]" data-split data-split-hero set:html={c.hero} />
-      <p class="mt-6 max-w-2xl leading-relaxed text-bone/80 md:text-lg" data-hero-fade>
+      <h1 class="rx-shine mt-4 max-w-4xl text-[length:var(--text-headline)] leading-[1.02]" data-split data-split-hero set:html={c.hero} />
+      <p class="mt-8 font-display text-2xl text-bone/90 hidden" data-show="hello">{c.hello} <span data-f="first"></span>,</p>
+      <p class="mt-3 max-w-2xl leading-relaxed text-bone/80 md:text-lg" data-hero-fade>
         <span class="hidden" data-show="paid">{c.paid}</span>
-        <span class="hidden" data-show="bank">{c.bank}</span>
+        <span class="hidden" data-show="arrival">{c.arrival}</span>
         <span class="hidden" data-show="checking">{c.checking}</span>
         <span class="hidden" data-show="preview">{c.preview}</span>
       </p>
@@ -87,35 +214,150 @@ const c = {
     </div>
   </section>
 
-  <section class="relative pb-16">
+  <section class="relative pb-24 md:pb-32">
     <div class="container-x grid gap-10 lg:grid-cols-12">
       <div class="lg:col-span-6" data-reveal data-status-labels={JSON.stringify(c.st)}>
         <BookingTicket lang={lang} title={c.details} rows={['ref', 'status', 'name', 'pkg', 'arrival', 'departure', 'duration', 'room', 'guests', 'price']} />
+        <div class="cf-cal mt-6" data-cal-wrap data-cal-event={c.calEvent}>
+          <p class="eyebrow text-gold-soft">{c.calTitle}</p>
+          <div class="mt-4 flex flex-wrap gap-3">
+            <button type="button" class="btn btn-ghost" data-cal-ics><span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" class="mr-2 inline"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>{c.calIcs}</span></button>
+            <a class="btn btn-ghost" href="#" target="_blank" rel="noopener" data-cal-google><span>{c.calGoogle} ↗</span></a>
+          </div>
+        </div>
       </div>
-      <div class="grid content-start gap-5 lg:col-span-6">
-        {[[c.terms, pol.terms], [c.cancel, pol.cancellation], [c.safety, pol.safety]].map(([t, items]) => (
+      <div class="lg:col-span-6">
+        <h2 class="font-display text-[length:var(--text-title)] leading-tight" data-reveal set:html={c.nowTitle} />
+        <ol class="itin mt-8">
+          {c.now.map(([t, d]) => <li data-reveal><div class="py-3"><p class="font-display text-2xl">{t}</p><p class="mt-2 leading-relaxed text-bone/70">{d}</p></div></li>)}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Travel information -->
+  <section class="relative overflow-hidden py-24 md:py-32" id="travel">
+    <div class="absolute inset-0" aria-hidden="true">
+      <img src={photoSrc('tambo-cabin', 2000)} alt="" class="media-grade h-full w-full object-cover opacity-25" />
+      <div class="absolute inset-0 bg-gradient-to-b from-forest-950 via-forest-950/80 to-forest-950"></div>
+    </div>
+    <div class="container-x relative">
+      <p class="eyebrow text-gold-soft" data-reveal>{c.travelEyebrow}</p>
+      <h2 class="rx-shine mt-4 text-[length:var(--text-headline)] leading-[1.02]" data-split set:html={c.travelTitle} />
+      <p class="mt-6 max-w-2xl text-lg leading-relaxed text-bone/75" data-reveal>{c.travelIntro}</p>
+      <ol class="cf-route mt-14">
+        {c.route.map(([t, d], i) => (
+          <li data-reveal style={`--d:${i * 0.08}s`}>
+            <span class="cf-route__n font-display">{String(i + 1).padStart(2, '0')}</span>
+            <p class="font-display text-2xl leading-tight">{t}</p>
+            <p class="mt-2 text-sm leading-relaxed text-bone/70">{d}</p>
+          </li>
+        ))}
+      </ol>
+      <h3 class="mt-20 font-display text-3xl" data-reveal>{c.practTitle}</h3>
+      <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {c.pract.map(([t, d], i) => (
+          <li class="glass-card !p-6" data-reveal style={`--d:${(i % 3) * 0.08}s`}><p class="font-display text-2xl">{t}</p><p class="mt-3 text-sm leading-relaxed text-bone/70">{d}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <TravelGlobe lang={lang} />
+
+  <!-- 3. Preparation guidance -->
+  <section class="relative py-24 md:py-32" id="preparation">
+    <div class="container-x grid gap-14 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <div class="lg:sticky lg:top-28">
+          <p class="eyebrow text-gold-soft" data-reveal>{c.prepEyebrow}</p>
+          <h2 class="rx-shine mt-4 text-[length:var(--text-title)] leading-tight" data-split set:html={c.prepTitle} />
+          <p class="mt-6 leading-relaxed text-bone/75" data-reveal>{c.prepIntro}</p>
+          <div class="mt-8 rounded-2xl border border-ruby-light/45 bg-ruby-light/10 p-5" data-reveal>
+            <p class="eyebrow text-ruby-light">{c.medT}</p>
+            <p class="mt-2 text-sm leading-relaxed text-bone/85">{c.med}</p>
+          </div>
+          <div class="mt-8 flex flex-wrap gap-3" data-reveal>
+            <a href={href(lang, 'preparation')} class="btn btn-gold"><span>{c.fullPrep} →</span></a>
+            <a href={href(lang, 'safety')} class="btn btn-ghost"><span>{c.safety}</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="lg:col-span-7">
+        <ol class="itin">
+          {c.timeline.map(([t, d]) => <li data-reveal><div class="glass-card !p-6"><p class="eyebrow text-gold-soft">{t}</p><p class="mt-3 leading-relaxed text-bone/80">{d}</p></div></li>)}
+        </ol>
+        <p class="mt-6 text-sm text-bone/45">{c.timingNote}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Packing checklist -->
+  <section class="relative py-24 md:py-32" id="packing">
+    <div class="container-x">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p class="eyebrow text-gold-soft" data-reveal>{c.packEyebrow}</p>
+          <h2 class="rx-shine mt-4 text-[length:var(--text-title)] leading-tight" data-split set:html={c.packTitle} />
+          <p class="mt-4 max-w-xl leading-relaxed text-bone/70" data-reveal>{c.packIntro}</p>
+        </div>
+        <div class="cf-pack-meter" data-reveal aria-live="polite">
+          <span class="font-display text-4xl text-gold-soft" data-pack-count>0</span><span class="text-bone/60"> / {totalItems} {c.packed}</span>
+          <span class="cf-pack-bar"><i data-pack-bar></i></span>
+        </div>
+      </div>
+      <div class="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-4" data-pack>
+        {groups.map(([g, items], gi) => (
+          <fieldset class="glass-card !p-6" data-reveal style={`--d:${gi * 0.08}s`}>
+            <legend class="sr-only">{g}</legend>
+            <p class="font-display text-2xl" aria-hidden="true">{g}</p>
+            <ul class="mt-5 grid gap-1">
+              {items.map((it, ii) => (
+                <li><label class="cf-tick"><input type="checkbox" data-pack-item={`${gi}-${ii}`} /><span class="cf-tick__box" aria-hidden="true"></span><span>{it}</span></label></li>
+              ))}
+            </ul>
+          </fieldset>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Policies & contacts -->
+  <section class="relative pb-24 md:pb-32">
+    <div class="container-x grid gap-10 lg:grid-cols-12">
+      <div class="grid content-start gap-4 lg:col-span-7">
+        <h2 class="font-display text-3xl" data-reveal>{c.policies}</h2>
+        {[[c.terms, pol.terms], [c.cancel, pol.cancellation], [c.safetyP, pol.safety]].map(([t, items]) => (
           <details class="glass-card !p-6" data-reveal>
             <summary class="cursor-pointer font-display text-2xl">{t}</summary>
             <ul class="tick-list mt-4 text-sm text-bone/75">{(items as string[]).map((it) => <li>{it}</li>)}</ul>
           </details>
         ))}
-        <div class="glass-card !p-6" data-reveal>
-          <p class="font-display text-2xl">{c.contact}</p>
-          <ul class="mt-4 grid gap-2 text-bone/80">
-            <li><a class="underline-offset-4 hover:underline" href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
-            <li>{SITE.phone}</li>
-            <li><a class="underline-offset-4 hover:underline" href={`https://wa.me/${SITE.whatsapp}`}>{c.whatsapp}</a></li>
-          </ul>
-        </div>
-        <div class="flex flex-wrap gap-3" data-reveal>
-          <a href={href(lang, 'preparation')} class="btn btn-gold"><span>{c.prep}</span></a>
-          <a href={href(lang, 'retreats/what-to-bring')} class="btn btn-ghost"><span>{c.bring}</span></a>
-        </div>
+      </div>
+      <div class="lg:col-span-5">
+        <h2 class="font-display text-3xl" data-reveal>{c.contactTitle}</h2>
+        <ul class="mt-4 grid gap-4">
+          {c.contacts.map(([n, r, v, link]) => (
+            <li class="glass-card !p-6" data-reveal><p class="font-display text-2xl">{n}</p><p class="eyebrow mt-1 text-bone/50">{r}</p><a class="mt-3 inline-block text-gold-soft underline-offset-4 hover:underline" href={link}>{v}</a></li>
+          ))}
+          <li data-reveal><a class="btn btn-gold w-full justify-center" href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener"><span>{c.whatsapp} →</span></a></li>
+        </ul>
       </div>
     </div>
   </section>
 
-  <TravelGlobe lang={lang} />
+  <!-- 6. Guest stories -->
+  <section class="relative overflow-hidden py-28 md:py-36">
+    <div class="absolute inset-0" aria-hidden="true">
+      <img src={photoSrc('tambo-clearing', 2000)} alt="" class="media-grade h-full w-full object-cover opacity-40" />
+      <div class="absolute inset-0 bg-gradient-to-b from-forest-950 via-forest-950/60 to-forest-950"></div>
+    </div>
+    <div class="container-x relative text-center">
+      <h2 class="rx-shine mx-auto max-w-3xl text-[length:var(--text-headline)] leading-[1.04]" data-split set:html={c.storiesTitle} />
+      <p class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-bone/75" data-reveal>{c.storiesText}</p>
+      <a href={href(lang, 'testimonials')} class="btn btn-gold mt-10" data-reveal><span>{c.storiesGo} →</span></a>
+    </div>
+  </section>
 </Base>
 <script>
   import '../../../scripts/booking-pages';

@@ -22,7 +22,6 @@ export type PackageSlug =
 export type InfoSlug = 'whats-included' | 'what-to-bring';
 export type LengthId = '5d' | '1w' | '2w';
 export type RoomType = 'private' | 'shared';
-export type Status = 'available' | 'limited' | 'full' | 'enquiry' | 'unavailable';
 type ItineraryKind = 'dieta' | 'wisdom' | 'group' | 'guided';
 
 /* ---------------------------------------------------------------- lengths & prices */
@@ -67,33 +66,60 @@ export function formatPrice(n: number | null, lang: Lang) {
 /** The retreat has 2 guest rooms; each sleeps at most 2 people. */
 export const ROOMS = { count: 2, perRoom: 2 } as const;
 
-/* ---------------------------------------------------------------- retreat dates (SAMPLE) */
+/* ---------------------------------------------------------------- booking calendar */
 
-export type RetreatDate = {
-  id: string;
-  start: string; // arrival, YYYY-MM-DD
-  length: LengthId;
-  packages: PackageSlug[] | 'any';
-  status: Status;
-  placesLeft: number; // of ROOMS.count * ROOMS.perRoom
-  roomsFree: number; // whole rooms still free (for private rooms)
+/**
+ * Guests choose a length (5 days, 1 week, 2 weeks) and then any free start day on the
+ * calendar (/book). A start day is offered only if the whole stay avoids CLOSED_DATES.
+ * TODO (owner): the real closed periods (full, private groups, holidays), lead time and range.
+ */
+export const BOOKING = {
+  leadDays: 14, // the earliest arrival is this many days from today
+  monthsAhead: 18, // how far ahead guests can book
 };
-
-/** SAMPLE DATES ONLY. TODO (owner): replace with real retreat dates and live availability. */
-export const RETREAT_DATES: RetreatDate[] = [
-  { id: 'd01', start: '2027-02-08', length: '1w', packages: 'any', status: 'available', placesLeft: 4, roomsFree: 2 },
-  { id: 'd02', start: '2027-02-22', length: '5d', packages: 'any', status: 'limited', placesLeft: 1, roomsFree: 0 },
-  { id: 'd03', start: '2027-03-08', length: '2w', packages: ['ayahuasca', 'ayahuma', 'bobinsana', 'chiric-sanango'], status: 'full', placesLeft: 0, roomsFree: 0 },
-  { id: 'd04', start: '2027-03-29', length: '1w', packages: 'any', status: 'available', placesLeft: 3, roomsFree: 1 },
-  { id: 'd05', start: '2027-04-12', length: '5d', packages: ['plant-wisdom', 'guided-amazon', 'group'], status: 'enquiry', placesLeft: 4, roomsFree: 2 },
-  { id: 'd06', start: '2027-05-03', length: '2w', packages: 'any', status: 'available', placesLeft: 4, roomsFree: 2 },
-  { id: 'd07', start: '2027-05-24', length: '1w', packages: 'any', status: 'unavailable', placesLeft: 0, roomsFree: 0 },
-  { id: 'd08', start: '2027-06-14', length: '1w', packages: 'any', status: 'limited', placesLeft: 2, roomsFree: 1 },
+/** SAMPLE ONLY. TODO (owner): replace with real closed or fully booked periods (inclusive). */
+export const CLOSED_DATES: { from: string; to: string }[] = [
+  { from: '2027-03-08', to: '2027-03-21' },
+  { from: '2027-05-24', to: '2027-05-30' },
+  { from: '2027-12-20', to: '2028-01-03' },
 ];
 
-export const STATUS_LABEL: Record<Lang, Record<Status, string>> = {
-  en: { available: 'Available', limited: 'Limited availability', full: 'Fully booked', enquiry: 'Enquiry required', unavailable: 'Temporarily unavailable' },
-  es: { available: 'Disponible', limited: 'Disponibilidad limitada', full: 'Completo', enquiry: 'Requiere consulta', unavailable: 'No disponible temporalmente' },
+/** One short sentence under the dates title, tailored to each package. */
+export const BOOKING_BLURB: Record<PackageSlug, Record<Lang, string>> = {
+  ayahuasca: {
+    en: 'A healing retreat experience with traditional ayahuasca ceremonies, sacred íkaros, cleansing plant medicines, simple dieta food and integration with the shamans.',
+    es: 'Una experiencia de retiro de sanación con ceremonias tradicionales de ayahuasca, ícaros sagrados, plantas medicinales de limpieza, comida de dieta sencilla e integración con los chamanes.',
+  },
+  ayahuma: {
+    en: 'A grounding plant dieta with the ayahuma tree: traditional ceremonies with íkaros, plant baths, simple dieta food, quiet time in nature and integration with the shamans.',
+    es: 'Una dieta de arraigo con el árbol de ayahuma: ceremonias tradicionales con ícaros, baños de plantas, comida de dieta sencilla, tiempo de quietud en la naturaleza e integración con los chamanes.',
+  },
+  bobinsana: {
+    en: 'A gentle dieta with bobinsana, the heart plant: ceremonies with íkaros, plant baths, simple dieta food, reflective time in nature and integration with the shamans.',
+    es: 'Una dieta serena con bobinsana, la planta del corazón: ceremonias con ícaros, baños de plantas, comida de dieta sencilla, tiempo de reflexión en la naturaleza e integración con los chamanes.',
+  },
+  'chiric-sanango': {
+    en: 'A deep plant dieta with chiric sanango: traditional ceremonies with íkaros, cleansing plant preparations, simple dieta food and integration with the shamans.',
+    es: 'Una dieta profunda con chiric sanango: ceremonias tradicionales con ícaros, preparaciones de plantas de limpieza, comida de dieta sencilla e integración con los chamanes.',
+  },
+  'plant-wisdom': {
+    en: 'Learn from Shipibo-Konibo teachers: Amazonian medicinal plants, the meaning of íkaros, Shipibo geometric art, plant baths and walks to meet the plants where they grow.',
+    es: 'Aprende con maestros shipibo-konibo: plantas medicinales amazónicas, el significado de los ícaros, el arte geométrico shipibo, baños de plantas y caminatas para conocer las plantas donde crecen.',
+  },
+  group: {
+    en: 'A shared rainforest retreat for your group: opening and closing circles, guided forest walks, cultural learning and a programme shaped together with you.',
+    es: 'Un retiro compartido en la selva para tu grupo: círculos de apertura y cierre, caminatas guiadas por el bosque, aprendizaje cultural y un programa diseñado junto contigo.',
+  },
+  'guided-amazon': {
+    en: 'Discover the Amazon: guided rainforest walks, time on the river, a visit to a local village and the retreat’s maloca, gardens and grounds.',
+    es: 'Descubre la Amazonía: caminatas guiadas por la selva, tiempo en el río, una visita a una comunidad local y la maloca, los jardines y los terrenos del retiro.',
+  },
+};
+
+/** TODO (owner): how guests can pay when they arrive (e.g. cash in USD or soles, card). */
+export const PAY_ON_ARRIVAL = {
+  en: '[How to pay on arrival (cash in USD or soles, card, deadline) to be confirmed by Sacred Vine.]',
+  es: '[Cómo pagar a la llegada (efectivo en dólares o soles, tarjeta, plazo) por confirmar por Sacred Vine.]',
 };
 
 /* ---------------------------------------------------------------- packages */

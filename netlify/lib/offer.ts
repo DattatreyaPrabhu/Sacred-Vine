@@ -4,11 +4,34 @@
  * Prices always come from src/data/retreats.ts on the server, never from the browser.
  */
 import { createHmac, createHash, timingSafeEqual } from 'node:crypto';
-import { LENGTHS, PACKAGES, PRICES, PRIVATE_ROOM_SUPPLEMENT, PRICE_CURRENCY, ROOMS, type LengthId, type PackageSlug } from '../../src/data/retreats';
+import { CLOSED_DATES, LENGTHS, PACKAGES, PRICES, PRIVATE_ROOM_SUPPLEMENT, PRICE_CURRENCY, ROOMS, type LengthId, type PackageSlug } from '../../src/data/retreats';
 
 export type Offer = { ref: string; pkg: PackageSlug; len: LengthId; guests: number; room: 'private' | 'shared'; arrival: string; exp: string };
 
 const env = (k: string) => (globalThis as any).Netlify?.env?.get?.(k) ?? process.env[k];
+
+export type Booking = Omit<Offer, 'exp'>;
+
+/**
+ * A guest's own booking from /book (Book now → payment). Not signed: anyone may pay for a
+ * booking, but the amount always comes from PRICES here, the arrival must be a real future
+ * day that avoids CLOSED_DATES, and the team matches every payment to its booking form
+ * (same reference) and screening before the stay is confirmed.
+ */
+export function parseBooking(o: Record<string, unknown>): Booking | null {
+  const b = parseOffer({ ...o, exp: '2000-01-01' });
+  if (!b) return null;
+  const { exp: _exp, ...rest } = b;
+  const days = LENGTHS.find((l) => l.id === rest.len)!.days;
+  const today = new Date().toISOString().slice(0, 10);
+  if (rest.arrival < today) return null;
+  const DAY = 86400000;
+  for (let k = 0; k < days; k++) {
+    const d = new Date(Date.parse(rest.arrival + 'T00:00:00Z') + k * DAY).toISOString().slice(0, 10);
+    if (CLOSED_DATES.some((c) => d >= c.from && d <= c.to)) return null;
+  }
+  return rest;
+}
 
 export function parseOffer(o: Record<string, unknown>): Offer | null {
   const ref = String(o.ref ?? '');
@@ -56,7 +79,7 @@ export function passphraseOk(given: string) {
 }
 
 /** Price in whole currency units, or null while prices are not confirmed. */
-export function priceFor(o: Offer) {
+export function priceFor(o: Booking) {
   const pp = PRICES[o.pkg][o.len];
   if (pp == null) return null;
   const supp = o.room === 'private' ? PRIVATE_ROOM_SUPPLEMENT : 0;

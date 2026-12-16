@@ -1,0 +1,160 @@
+---
+/**
+ * Guest stories: reviews & testimonies (owner, 2026-12-16). Film slots, photo slots and written
+ * testimonies, all from src/data/testimonials.ts. Until the owner supplies real material, every
+ * slot is a clearly marked placeholder: no invented quotes, names or outcomes.
+ */
+import Base from '../../layouts/Base.astro';
+import '../../styles/retreats.css';
+import { href, langPaths } from '../../i18n/ui';
+import type { Lang } from '../../config';
+import { photoSrc } from '../../lib/media';
+import { FILMS, PHOTOS, WORDS } from '../../data/testimonials';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const c = {
+  en: {
+    title: 'Guest Stories',
+    desc: 'Films, photos and words from guests who have stayed at Sacred Vine in the Peruvian Amazon.',
+    eyebrow: 'Reviews & testimonies',
+    hero: 'Stories from the <em>forest</em>',
+    lede: 'Films, photos and words from guests who have stayed with us, each shared with their permission and in their own words.',
+    filmsT: 'In their own <em>words</em>',
+    filmsI: 'Short films recorded by guests during and after their stay.',
+    filmSoon: 'Guest film coming soon',
+    filmSlot: '[Guest name · country · programme]',
+    photosT: 'Moments from the <em>retreat</em>',
+    photosI: 'Photos shared by guests: the land, the river, the people and the quiet days.',
+    photoSoon: 'Guest photo coming soon',
+    wordsT: 'Written <em>testimonies</em>',
+    wordSoon: '[Guest testimony to be added by Sacred Vine, with the guest’s permission.]',
+    wordWho: '[Name · country · programme]',
+    honest: 'Every experience is personal and different. These stories describe what guests lived; they are not promises of any result.',
+    shareT: 'Have you stayed with us?',
+    shareI: 'We would be honoured to hear your story. Send us a few words, a photo or a short film.',
+    shareGo: 'Share your story',
+    ctaT: 'Begin your own <em>journey</em>',
+    book: 'Book a retreat',
+    all: 'See all retreats',
+  },
+  es: {
+    title: 'Historias de Huéspedes',
+    desc: 'Películas, fotos y palabras de huéspedes que se han quedado en Sacred Vine, en la Amazonía peruana.',
+    eyebrow: 'Opiniones y testimonios',
+    hero: 'Historias del <em>bosque</em>',
+    lede: 'Películas, fotos y palabras de huéspedes que se han quedado con nosotros, compartidas con su permiso y con sus propias palabras.',
+    filmsT: 'Con sus propias <em>palabras</em>',
+    filmsI: 'Películas breves grabadas por huéspedes durante y después de su estadía.',
+    filmSoon: 'Película de un huésped próximamente',
+    filmSlot: '[Nombre · país · programa]',
+    photosT: 'Momentos del <em>retiro</em>',
+    photosI: 'Fotos compartidas por huéspedes: la tierra, el río, las personas y los días tranquilos.',
+    photoSoon: 'Foto de un huésped próximamente',
+    wordsT: 'Testimonios <em>escritos</em>',
+    wordSoon: '[Testimonio de un huésped por añadir por Sacred Vine, con su permiso.]',
+    wordWho: '[Nombre · país · programa]',
+    honest: 'Cada experiencia es personal y distinta. Estas historias cuentan lo que vivieron los huéspedes; no son promesas de ningún resultado.',
+    shareT: '¿Te has quedado con nosotros?',
+    shareI: 'Nos honraría conocer tu historia. Envíanos unas palabras, una foto o una película breve.',
+    shareGo: 'Comparte tu historia',
+    ctaT: 'Comienza tu propio <em>viaje</em>',
+    book: 'Reservar un retiro',
+    all: 'Ver todos los retiros',
+  },
+}[lang];
+const play = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>';
+---
+<Base lang={lang} title={c.title} description={c.desc}>
+  <section class="relative flex min-h-[78svh] items-end overflow-hidden pb-20 pt-40">
+    <div class="absolute inset-0" aria-hidden="true">
+      <img src={photoSrc('pavilion-cabin', 2000)} srcset={`${photoSrc('pavilion-cabin', 1280)} 1280w, ${photoSrc('pavilion-cabin', 2000)} 2000w`} sizes="100vw" alt="" class="media-grade h-full w-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-b from-forest-950/30 via-forest-950/45 to-forest-950"></div>
+    </div>
+    <div class="container-x relative">
+      <p class="eyebrow text-gold-soft" data-hero-fade>✦ {c.eyebrow}</p>
+      <h1 class="rx-shine mt-5 max-w-4xl text-[length:var(--text-display)] leading-[0.98]" data-split data-split-hero set:html={c.hero} />
+      <p class="mt-7 max-w-2xl text-lg leading-relaxed text-bone/80" data-hero-fade>{c.lede}</p>
+    </div>
+  </section>
+
+  <!-- Films -->
+  <section class="relative py-24 md:py-32">
+    <div class="container-x">
+      <h2 class="rx-shine text-[length:var(--text-title)] leading-tight" data-split set:html={c.filmsT} />
+      <p class="mt-4 max-w-xl leading-relaxed text-bone/70" data-reveal>{c.filmsI}</p>
+      <div class="ts-films mt-12">
+        {FILMS.map((f, i) => (
+          <figure class:list={['ts-film', f.portrait && 'ts-film--tall']} data-reveal style={`--d:${i * 0.1}s`}>
+            {f.src ? (
+              <video src={f.src} poster={f.poster} controls preload="none" playsinline class="h-full w-full object-cover"></video>
+            ) : (
+              <div class="ts-slot">
+                <span class="ts-play"><Fragment set:html={play} /></span>
+                <span class="eyebrow mt-5 text-gold-soft">{c.filmSoon}</span>
+              </div>
+            )}
+            <figcaption class="ts-film__cap">{f.name ? `${f.name}${f.place ? ` · ${f.place}` : ''}${f.programme ? ` · ${f.programme}` : ''}` : c.filmSlot}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Photos -->
+  <section class="relative bg-forest-900/40 py-24 md:py-32">
+    <div class="container-x">
+      <h2 class="rx-shine text-[length:var(--text-title)] leading-tight" data-split set:html={c.photosT} />
+      <p class="mt-4 max-w-xl leading-relaxed text-bone/70" data-reveal>{c.photosI}</p>
+      <div class="ts-photos mt-12">
+        {PHOTOS.map((p, i) => (
+          <figure class="ts-photo" data-reveal style={`--d:${(i % 3) * 0.08}s`}>
+            {p.src ? <img src={p.src} alt={p.alt || ''} loading="lazy" class="media-grade h-full w-full object-cover" /> : (
+              <div class="ts-slot">
+                <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true" class="text-gold-soft"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>
+                <span class="eyebrow mt-4 text-bone/55">{c.photoSoon}</span>
+              </div>
+            )}
+            {p.caption && <figcaption class="ts-film__cap">{p.caption}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Words -->
+  <section class="relative py-24 md:py-32">
+    <div class="container-x">
+      <h2 class="rx-shine text-[length:var(--text-title)] leading-tight" data-split set:html={c.wordsT} />
+      <ul class="mt-12 grid gap-5 md:grid-cols-3">
+        {WORDS.map((w, i) => (
+          <li class="glass-card ts-quote" data-reveal style={`--d:${i * 0.08}s`}>
+            <span class="ts-quote__mark font-display" aria-hidden="true">“</span>
+            <p class:list={['font-display text-xl leading-relaxed', !w.quote && 'text-bone/50']}>{w.quote ?? c.wordSoon}</p>
+            <p class="eyebrow mt-6 text-gold-soft">{w.name ? `${w.name}${w.place ? ` · ${w.place}` : ''}${w.programme ? ` · ${w.programme}` : ''}` : c.wordWho}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-10 max-w-2xl text-sm leading-relaxed text-bone/55" data-reveal>{c.honest}</p>
+
+      <div class="glass-card mt-16 flex flex-wrap items-center justify-between gap-6 !p-8" data-reveal>
+        <div><p class="font-display text-3xl">{c.shareT}</p><p class="mt-2 max-w-xl text-bone/70">{c.shareI}</p></div>
+        <a href={href(lang, 'contact')} class="btn btn-ghost"><span>{c.shareGo} →</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="relative overflow-hidden py-28 md:py-36">
+    <div class="absolute inset-0" aria-hidden="true">
+      <img src={photoSrc('tambo-clearing', 2000)} alt="" loading="lazy" class="media-grade h-full w-full object-cover opacity-45" />
+      <div class="absolute inset-0 bg-gradient-to-b from-forest-950 via-forest-950/55 to-forest-950"></div>
+    </div>
+    <div class="container-x relative text-center">
+      <h2 class="rx-shine mx-auto max-w-3xl text-[length:var(--text-headline)] leading-[1.04]" data-split set:html={c.ctaT} />
+      <div class="mt-10 flex flex-wrap justify-center gap-3" data-reveal>
+        <a href={href(lang, 'book')} class="btn btn-gold"><span>{c.book} →</span></a>
+        <a href={href(lang, 'retreats')} class="btn btn-ghost"><span>{c.all}</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

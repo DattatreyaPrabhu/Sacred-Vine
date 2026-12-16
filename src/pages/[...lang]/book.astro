@@ -1,12 +1,13 @@
 ---
 /**
  * The guest booking journey, step by step (logic: src/scripts/book.ts):
- *   1. Dates & availability  2. Your details (enquiry)  3. Suitability screening
- *   4. Review → sent to Sacred Vine (Netlify Forms, form "booking-enquiry")
+ *   1. Dates: the package (with its own short description), the length of stay (5 days,
+ *      1 week, 2 weeks), then any free start day on the calendar; the stay fills in by itself.
+ *      Guests and accommodation.  2. Your details  3. Suitability screening
+ *   4. Review → Book now: sent to Sacred Vine (Netlify Forms, form "booking"), then the
+ *      payment page (/book/payment) → booking confirmation & travel guide (/book/confirmed).
  * Every step checks its required fields and will not continue until they are complete.
- * After review, Sacred Vine sends a booking offer (/book/offer) → payment (/book/payment)
- * → confirmation (/book/confirmed).
- * Dates, prices and the medical reviewer's details are placeholders (src/data/retreats.ts).
+ * Closed dates, prices and the medical reviewer's details are placeholders (src/data/retreats.ts).
  */
 import Base from '../../layouts/Base.astro';
 import '../../styles/retreats.css';
@@ -16,18 +17,11 @@ import GoldDust from '../../components/GoldDust.astro';
 import { href, langPaths } from '../../i18n/ui';
 import type { Lang } from '../../config';
 import { photoSrc } from '../../lib/media';
-import { LENGTHS, PACKAGES, RETREAT_DATES, ROOMS, STATUS_LABEL, lengthLabel } from '../../data/retreats';
+import { BOOKING, BOOKING_BLURB, CLOSED_DATES, LENGTHS, PACKAGES, ROOMS, lengthLabel } from '../../data/retreats';
 
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
 const locale = lang === 'es' ? 'es-PE' : 'en-GB';
-const fmt = (d: Date) => d.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const dates = RETREAT_DATES.map((d) => {
-  const len = LENGTHS.find((l) => l.id === d.length)!;
-  const a = new Date(d.start + 'T00:00:00Z');
-  const b = new Date(a.getTime() + (len.days - 1) * 86400000);
-  return { ...d, days: len.days, nights: len.nights, arrival: a.toISOString().slice(0, 10), departure: b.toISOString().slice(0, 10), arrivalL: fmt(a), departureL: fmt(b) };
-});
 const capacity = ROOMS.count * ROOMS.perRoom;
 
 const c = {
@@ -36,42 +30,40 @@ const c = {
     desc: 'Check dates and availability, send your enquiry and complete your confidential suitability screening for a Sacred Vine retreat.',
     eyebrow: 'The guest booking journey',
     hero: 'Book your <em>retreat</em>',
-    lede: 'Choose your dates, tell us about yourself and complete a confidential screening. Nothing is charged today: our team reviews every enquiry personally before sending you a booking offer.',
+    lede: 'Choose your experience and dates, tell us about yourself and complete a confidential screening. Then book and pay securely, or choose to pay when you arrive.',
     journey: ['Discover the retreat', 'Explore packages', 'See the shamans'],
     steps: ['Dates', 'Your details', 'Screening', 'Review'],
     stepWord: 'Step',
     of: 'of',
-    sample: 'Sample dates shown while the retreat calendar is being prepared. [Real dates and availability to be added by Sacred Vine.]',
-    s1Title: 'Check dates & <em>availability</em>',
+    sample: 'Some dates are closed while the retreat calendar is being prepared. [Real availability to be added by Sacred Vine.]',
+    s1Title: 'Choose your <em>dates</em>',
     experience: 'Your experience',
-    length: 'Length of stay',
-    all: 'All lengths',
-    arrive: 'Arrive',
-    depart: 'Depart',
-    nights: 'nights',
-    days: 'days',
-    placesLeft: (n: number) => (n === 1 ? '1 place left' : `${n} places left`),
-    noneLeft: 'No places left',
-    anyPkg: 'All packages',
-    someP: 'Selected packages',
-    noDates: 'No upcoming dates match this experience and length. Try another length, or ask us about other dates below.',
-    otherDates: 'None of these dates suit me. I would like to ask about other dates.',
+    lengthQ: 'How long would you like to stay?',
+    lens: { '5d': ['5 days', '4 nights'], '1w': ['1 week', '7 days · 6 nights'], '2w': ['2 weeks', '14 days · 13 nights'] },
+    howTo: 'Every retreat is 5 days, 1 week or 2 weeks. Choose your length, then tap the day you would like to arrive: the rest of your stay fills in on the calendar.',
+    pickLen: 'Choose a length of stay above to open the calendar.',
+    prevM: 'Previous month', nextM: 'Next month',
+    wd: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+    legend: { start: 'Arrival', stay: 'Your stay', closed: 'Unavailable' },
+    arrive: 'Arrive', depart: 'Depart',
+    none: 'No dates chosen yet',
+    clash: 'That stay would overlap dates that are unavailable. Please choose another arrival day.',
     guests: 'Number of guests',
     guestsHint: `The retreat has ${ROOMS.count} guest rooms, each for up to ${ROOMS.perRoom} people.`,
+    less: 'Fewer guests', more: 'More guests',
     room: 'Accommodation',
     private: 'Private room',
-    privateD: `A room for you (and a companion). Up to ${ROOMS.perRoom} people per room.`,
+    privateD: `A room for you, or you and a companion (up to ${ROOMS.perRoom} per room).`,
     shared: 'Shared room',
     sharedD: 'Share a room with one other guest. For one person.',
-    roomUnavailable: 'Not available for these dates',
-    waitlist: 'This retreat is fully booked. Send your details to join the waiting list and we will contact you if a place opens.',
-    enquiry: 'Places on these dates are offered by enquiry. Send your details and our team will be in touch.',
+    sharedNa: 'For one guest only',
+    arrivalL: 'Arrival', departureL: 'Departure', lengthL: 'Length of stay',
     s2Title: 'Your <em>details</em>',
     f: {
       first: 'First name', last: 'Last name', email: 'Email', phone: 'Phone, including country code', phoneP: '+44 7700 900000', country: 'Country of residence',
-      pkg: 'Package', arrival: 'Preferred arrival', departure: 'Preferred departure', guests: 'Number of guests', accom: 'Accommodation',
+      pkg: 'Package', arrival: 'Arrival', departure: 'Departure', guests: 'Number of guests', accom: 'Accommodation',
       exp: 'Previous experience (optional)', expHint: 'Any previous experience of plant dietas, ceremonies or retreats.', message: 'Message', messageP: 'Questions or anything you would like us to know',
-      consent: 'I give Sacred Vine permission to contact me by email, phone or WhatsApp about this enquiry.',
+      consent: 'I give Sacred Vine permission to contact me by email, phone or WhatsApp about this booking.',
       privacy: 'I have read the privacy notice below and understand how my information will be used.',
     },
     expOpts: ['None, this would be my first time', 'Some experience of ceremonies or retreats', 'I have completed a plant dieta before', 'Prefer to discuss'],
@@ -105,7 +97,6 @@ const c = {
     otherWhy: 'Anything else that might help us assess suitability and care for you well.',
     sB: 'B. Medical & professional review',
     review: [
-      ['Who reviews your screening', '[Name, role and professional registration of the reviewer to be confirmed by Sacred Vine.]'],
       ['Their qualifications & responsibilities', '[Qualifications and professional responsibilities to be confirmed by Sacred Vine.]'],
       ['When further assessment is needed', 'For example: current or recent medications, heart or blood pressure conditions, a mental health history or a previous adverse reaction. [Full criteria to be confirmed by the reviewer.]'],
       ['When participation is not appropriate', 'For example: medications that cannot safely be paused, pregnancy or breastfeeding, or a personal or family history of psychosis. [Full criteria to be confirmed by the reviewer.]'],
@@ -127,74 +118,64 @@ const c = {
     ],
     consentPrefix: 'I understand:',
     truthful: 'The information I have given is true and complete, and I will tell Sacred Vine about any change to my health or medication before my stay.',
-    s4Title: 'Review your <em>enquiry</em>',
+    s4Title: 'Review your <em>booking</em>',
     s4Intro: 'Please check everything below. You can go back to any step to change it.',
     edit: 'Edit',
     nextTitle: 'What happens next',
     nextSteps: [
-      ['Review', 'Our team reads your enquiry and the reviewer assesses your screening. We may contact you with questions.'],
-      ['Booking offer', 'If everything is suitable, you receive a booking offer and agreement by email, with your dates, room and price.'],
-      ['Payment', 'You accept the agreement and pay securely online, by bank transfer or by an agreed instalment plan.'],
+      ['Payment', 'Pay securely by card, Apple Pay or PayPal, or choose to pay when you arrive.'],
+      ['Review', 'Our team reads your booking and the reviewer assesses your screening. We may contact you with questions. If the retreat is not suitable for you, your payment is refunded in full.'],
       ['Confirmed', 'You receive your booking confirmation, travel information and preparation guidance.'],
     ],
     back: 'Back',
     next: 'Continue',
-    submit: 'Send my enquiry',
-    sending: 'Sending…',
+    submit: 'Book now',
+    sending: 'Booking…',
     missing: 'Please complete these before you continue:',
-    error: 'Something went wrong sending your enquiry. Please try again, or contact us by email or WhatsApp.',
-    doneTitle: 'Thank <em>you</em>',
-    doneText: 'Your enquiry has reached our team. Keep your reference: we will use it in every message about your booking.',
-    ref: 'Your reference',
-    preview: 'Preview the next steps',
-    home: 'Back to the retreats',
-    summary: { date: 'Dates', pkg: 'Package', type: 'Request', guests: 'Guests', room: 'Accommodation', name: 'Name', email: 'Email', phone: 'Phone', country: 'Country', exp: 'Experience', message: 'Message', screening: 'Screening', consent: 'Consent' },
-    types: { reservation: 'Reservation request', waitlist: 'Waiting list', enquiry: 'Enquiry' },
+    error: 'Something went wrong sending your booking. Please try again, or contact us by email or WhatsApp.',
+    summary: { date: 'Dates', pkg: 'Package', guests: 'Guests', room: 'Accommodation', name: 'Name', email: 'Email', phone: 'Phone', country: 'Country', exp: 'Experience', message: 'Message', screening: 'Screening', consent: 'Consent' },
     screeningDone: 'Completed (confidential)',
     consentDone: 'All statements confirmed',
-    otherDatesL: 'Other dates requested',
   },
   es: {
     title: 'Reservar un retiro',
     desc: 'Consulta fechas y disponibilidad, envía tu consulta y completa tu evaluación confidencial de idoneidad para un retiro en Sacred Vine.',
     eyebrow: 'El camino de reserva',
     hero: 'Reserva tu <em>retiro</em>',
-    lede: 'Elige tus fechas, cuéntanos sobre ti y completa una evaluación confidencial. Hoy no se cobra nada: nuestro equipo revisa personalmente cada consulta antes de enviarte una oferta de reserva.',
+    lede: 'Elige tu experiencia y tus fechas, cuéntanos sobre ti y completa una evaluación confidencial. Luego reserva y paga de forma segura, o elige pagar a tu llegada.',
     journey: ['Descubre el retiro', 'Explora los paquetes', 'Conoce a los chamanes'],
     steps: ['Fechas', 'Tus datos', 'Evaluación', 'Revisión'],
     stepWord: 'Paso',
     of: 'de',
-    sample: 'Se muestran fechas de ejemplo mientras se prepara el calendario del retiro. [Fechas y disponibilidad reales por añadir por Sacred Vine.]',
-    s1Title: 'Fechas y <em>disponibilidad</em>',
+    sample: 'Algunas fechas están cerradas mientras se prepara el calendario del retiro. [Disponibilidad real por añadir por Sacred Vine.]',
+    s1Title: 'Elige tus <em>fechas</em>',
     experience: 'Tu experiencia',
-    length: 'Duración de la estadía',
-    all: 'Todas',
-    arrive: 'Llegada',
-    depart: 'Salida',
-    nights: 'noches',
-    days: 'días',
-    placesLeft: (n: number) => (n === 1 ? 'Queda 1 lugar' : `Quedan ${n} lugares`),
-    noneLeft: 'Sin lugares',
-    anyPkg: 'Todos los paquetes',
-    someP: 'Paquetes seleccionados',
-    noDates: 'No hay fechas próximas para esta experiencia y duración. Prueba otra duración o consúltanos por otras fechas más abajo.',
-    otherDates: 'Ninguna de estas fechas me conviene. Quiero consultar por otras fechas.',
+    lengthQ: '¿Cuánto tiempo quieres quedarte?',
+    lens: { '5d': ['5 días', '4 noches'], '1w': ['1 semana', '7 días · 6 noches'], '2w': ['2 semanas', '14 días · 13 noches'] },
+    howTo: 'Cada retiro dura 5 días, 1 semana o 2 semanas. Elige la duración y toca el día en que quieres llegar: el resto de tu estadía se marca en el calendario.',
+    pickLen: 'Elige arriba la duración de tu estadía para abrir el calendario.',
+    prevM: 'Mes anterior', nextM: 'Mes siguiente',
+    wd: ['D', 'L', 'M', 'X', 'J', 'V', 'S'],
+    legend: { start: 'Llegada', stay: 'Tu estadía', closed: 'No disponible' },
+    arrive: 'Llegada', depart: 'Salida',
+    none: 'Aún no has elegido fechas',
+    clash: 'Esa estadía coincide con fechas no disponibles. Elige otro día de llegada.',
     guests: 'Número de huéspedes',
     guestsHint: `El retiro tiene ${ROOMS.count} habitaciones, cada una para un máximo de ${ROOMS.perRoom} personas.`,
+    less: 'Menos huéspedes', more: 'Más huéspedes',
     room: 'Alojamiento',
     private: 'Habitación privada',
-    privateD: `Una habitación para ti (y un acompañante). Máximo ${ROOMS.perRoom} personas por habitación.`,
+    privateD: `Una habitación para ti, o para ti y un acompañante (máximo ${ROOMS.perRoom} por habitación).`,
     shared: 'Habitación compartida',
     sharedD: 'Comparte habitación con otro huésped. Para una persona.',
-    roomUnavailable: 'No disponible en estas fechas',
-    waitlist: 'Este retiro está completo. Envía tus datos para unirte a la lista de espera y te contactaremos si se libera un lugar.',
-    enquiry: 'Los lugares en estas fechas se ofrecen por consulta. Envía tus datos y nuestro equipo se pondrá en contacto.',
+    sharedNa: 'Solo para un huésped',
+    arrivalL: 'Llegada', departureL: 'Salida', lengthL: 'Duración',
     s2Title: 'Tus <em>datos</em>',
     f: {
       first: 'Nombre', last: 'Apellido', email: 'Correo electrónico', phone: 'Teléfono, con código de país', phoneP: '+51 900 000 000', country: 'País de residencia',
-      pkg: 'Paquete', arrival: 'Llegada preferida', departure: 'Salida preferida', guests: 'Número de huéspedes', accom: 'Alojamiento',
+      pkg: 'Paquete', arrival: 'Llegada', departure: 'Salida', guests: 'Número de huéspedes', accom: 'Alojamiento',
       exp: 'Experiencia previa (opcional)', expHint: 'Cualquier experiencia previa con dietas de plantas, ceremonias o retiros.', message: 'Mensaje', messageP: 'Preguntas o cualquier cosa que quieras contarnos',
-      consent: 'Autorizo a Sacred Vine a contactarme por correo, teléfono o WhatsApp sobre esta consulta.',
+      consent: 'Autorizo a Sacred Vine a contactarme por correo, teléfono o WhatsApp sobre esta reserva.',
       privacy: 'He leído el aviso de privacidad y entiendo cómo se usará mi información.',
     },
     expOpts: ['Ninguna, sería mi primera vez', 'Algo de experiencia con ceremonias o retiros', 'Ya he completado una dieta de plantas', 'Prefiero conversarlo'],
@@ -228,7 +209,6 @@ const c = {
     otherWhy: 'Cualquier otra cosa que nos ayude a valorar tu idoneidad y a cuidarte bien.',
     sB: 'B. Revisión médica y profesional',
     review: [
-      ['Quién revisa tu evaluación', '[Nombre, cargo y colegiatura profesional del revisor por confirmar por Sacred Vine.]'],
       ['Sus cualificaciones y responsabilidades', '[Cualificaciones y responsabilidades profesionales por confirmar por Sacred Vine.]'],
       ['Cuándo se necesita una valoración adicional', 'Por ejemplo: medicamentos actuales o recientes, problemas cardíacos o de presión, antecedentes de salud mental o una reacción adversa previa. [Criterios completos por confirmar por el revisor.]'],
       ['Cuándo la participación no es adecuada', 'Por ejemplo: medicamentos que no pueden suspenderse con seguridad, embarazo o lactancia, o antecedentes personales o familiares de psicosis. [Criterios completos por confirmar por el revisor.]'],
@@ -250,41 +230,39 @@ const c = {
     ],
     consentPrefix: 'Entiendo:',
     truthful: 'La información que he dado es verdadera y completa, y avisaré a Sacred Vine de cualquier cambio en mi salud o medicación antes de mi estadía.',
-    s4Title: 'Revisa tu <em>consulta</em>',
+    s4Title: 'Revisa tu <em>reserva</em>',
     s4Intro: 'Revisa todo lo siguiente. Puedes volver a cualquier paso para cambiarlo.',
     edit: 'Editar',
     nextTitle: 'Qué pasa después',
     nextSteps: [
-      ['Revisión', 'Nuestro equipo lee tu consulta y el revisor valora tu evaluación. Puede que te contactemos con preguntas.'],
-      ['Oferta de reserva', 'Si todo es adecuado, recibes por correo una oferta de reserva y un acuerdo con tus fechas, habitación y precio.'],
-      ['Pago', 'Aceptas el acuerdo y pagas de forma segura en línea, por transferencia bancaria o con un plan de cuotas acordado.'],
+      ['Pago', 'Paga de forma segura con tarjeta, Apple Pay o PayPal, o elige pagar a tu llegada.'],
+      ['Revisión', 'Nuestro equipo lee tu reserva y el revisor valora tu evaluación. Puede que te contactemos con preguntas. Si el retiro no es adecuado para ti, te devolvemos el pago completo.'],
       ['Confirmada', 'Recibes la confirmación de tu reserva, la información de viaje y la guía de preparación.'],
     ],
     back: 'Atrás',
     next: 'Continuar',
-    submit: 'Enviar mi consulta',
-    sending: 'Enviando…',
+    submit: 'Reservar ahora',
+    sending: 'Reservando…',
     missing: 'Completa lo siguiente antes de continuar:',
-    error: 'Algo salió mal al enviar tu consulta. Inténtalo de nuevo o escríbenos por correo o WhatsApp.',
-    doneTitle: '<em>Gracias</em>',
-    doneText: 'Tu consulta ha llegado a nuestro equipo. Guarda tu referencia: la usaremos en cada mensaje sobre tu reserva.',
-    ref: 'Tu referencia',
-    preview: 'Ver los próximos pasos',
-    home: 'Volver a los retiros',
-    summary: { date: 'Fechas', pkg: 'Paquete', type: 'Solicitud', guests: 'Huéspedes', room: 'Alojamiento', name: 'Nombre', email: 'Correo', phone: 'Teléfono', country: 'País', exp: 'Experiencia', message: 'Mensaje', screening: 'Evaluación', consent: 'Consentimiento' },
-    types: { reservation: 'Solicitud de reserva', waitlist: 'Lista de espera', enquiry: 'Consulta' },
+    error: 'Algo salió mal al enviar tu reserva. Inténtalo de nuevo o escríbenos por correo o WhatsApp.',
+    summary: { date: 'Fechas', pkg: 'Paquete', guests: 'Huéspedes', room: 'Alojamiento', name: 'Nombre', email: 'Correo', phone: 'Teléfono', country: 'País', exp: 'Experiencia', message: 'Mensaje', screening: 'Evaluación', consent: 'Consentimiento' },
     screeningDone: 'Completada (confidencial)',
     consentDone: 'Todas las afirmaciones confirmadas',
-    otherDatesL: 'Consulta por otras fechas',
   },
 }[lang];
 
 // Strings the script needs
 const i18n = {
-  missing: c.missing, sending: c.sending, error: c.error, types: c.types, summary: c.summary, screeningDone: c.screeningDone, consentDone: c.consentDone,
-  otherDatesL: c.otherDatesL, private: c.private, shared: c.shared, stepWord: c.stepWord, of: c.of, nights: c.nights, edit: c.edit, locale,
+  missing: c.missing, sending: c.sending, error: c.error, summary: c.summary, screeningDone: c.screeningDone, consentDone: c.consentDone,
+  private: c.private, shared: c.shared, edit: c.edit, locale, base: lang === 'es' ? '/es' : '',
   pkgTitles: Object.fromEntries(PACKAGES.map((p) => [p.slug, p[lang].title])),
+  lens: c.lens, none: c.none, clash: c.clash, arrive: c.arrive, depart: c.depart, prevM: c.prevM, nextM: c.nextM, wd: c.wd,
+  dateLabel: c.arrivalL,
 };
+const lengths = Object.fromEntries(LENGTHS.map((l) => [l.id, { days: l.days, nights: l.nights, label: lengthLabel(l.id, lang) }]));
+const cal = { leadDays: BOOKING.leadDays, monthsAhead: BOOKING.monthsAhead, closed: CLOSED_DATES };
+const blurbs = Object.fromEntries(PACKAGES.map((p) => [p.slug, BOOKING_BLURB[p.slug][lang]]));
+
 ---
 
 <Base lang={lang} title={c.title} description={c.desc} noindex>
@@ -311,23 +289,24 @@ const i18n = {
     <Sparkles count={14} seed={101} />
     <div class="container-x relative">
       <form
-        name="booking-enquiry"
+        name="booking"
         method="POST"
         action={href(lang, 'book')}
         data-netlify="true"
         netlify-honeypot="bot-field"
         data-booking
         data-i18n={JSON.stringify(i18n)}
-        data-dates={JSON.stringify(dates)}
+        data-lengths={JSON.stringify(lengths)}
+        data-cal={JSON.stringify(cal)}
         data-rooms={JSON.stringify(ROOMS)}
         novalidate
       >
-        <input type="hidden" name="form-name" value="booking-enquiry" />
-        <input type="hidden" name="subject" value="New booking enquiry · Sacred Vine (%{submissionId})" />
+        <input type="hidden" name="form-name" value="booking" />
+        <input type="hidden" name="subject" value="New booking · Sacred Vine (%{submissionId})" />
         <input type="hidden" name="language" value={lang} />
         <input type="hidden" name="reference" data-bk-ref />
-        <input type="hidden" name="booking_type" data-bk-type />
-        <input type="hidden" name="date_id" data-bk-date-id />
+        <input type="hidden" name="arrival" data-bk-arrival />
+        <input type="hidden" name="departure" data-bk-departure />
         <input type="hidden" name="duration" data-bk-duration />
         <p class="hidden"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
 
@@ -340,70 +319,80 @@ const i18n = {
 
         <div class="hidden" data-bk-alert role="alert" tabindex="-1"></div>
 
-        <!-- ============ 1. Dates & availability ============ -->
-        <fieldset class="bk-panel grid gap-10" data-bk-step="0">
+        <!-- ============ 1. Dates ============ -->
+        <fieldset class="bk-panel grid gap-12" data-bk-step="0">
           <legend class="sr-only">{c.steps[0]}</legend>
-          <h2 class="font-display text-[length:var(--text-title)] leading-tight" set:html={c.s1Title} />
-          <p class="rounded-2xl border border-violet/40 bg-violet/10 p-4 text-sm leading-relaxed text-bone/80">{c.sample}</p>
 
-          <div class="grid gap-8 md:grid-cols-2">
-            <div class="field">
+          <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+            <div class="lg:col-span-7">
+              <h2 class="font-display text-[length:var(--text-title)] leading-tight" set:html={c.s1Title} />
+              <p class="bk-blurb mt-5" data-bk-blurb data-blurbs={JSON.stringify(blurbs)}>{blurbs[PACKAGES[0].slug]}</p>
+            </div>
+            <div class="field lg:col-span-5">
               <label for="bk-pkg">{c.experience} *</label>
               <select id="bk-pkg" class="input" name="package" required data-bk-pkg>
                 {PACKAGES.map((p) => <option value={p.slug}>{p[lang].title}</option>)}
               </select>
             </div>
-            <div class="field">
-              <span class="mb-3 block text-[0.68rem] font-medium tracking-[0.26em] uppercase opacity-70">{c.length}</span>
-              <div class="flex flex-wrap gap-2" role="radiogroup" aria-label={c.length}>
-                <label class="chip"><input type="radio" name="length_filter" value="all" checked data-bk-len />{c.all}</label>
-                {LENGTHS.map((l) => <label class="chip"><input type="radio" name="length_filter" value={l.id} data-bk-len />{lengthLabel(l.id, lang)}</label>)}
+          </div>
+
+          <div class="grid gap-5">
+            <p class="bk-q">{c.lengthQ} *</p>
+            <div class="bk-lens" role="radiogroup" aria-label={c.lengthQ}>
+              {LENGTHS.map((l) => (
+                <label class="bk-len">
+                  <input type="radio" name="length" value={l.id} required data-bk-len />
+                  <span class="bk-len__n font-display">{c.lens[l.id][0]}</span>
+                  <span class="bk-len__d">{c.lens[l.id][1]}</span>
+                </label>
+              ))}
+            </div>
+            <p class="bk-howto"><span aria-hidden="true">✦</span>{c.howTo}</p>
+          </div>
+
+          <div class="bk-cal" data-bk-cal>
+            <div class="bk-cal__bar">
+              <button type="button" class="bk-cal__nav" data-bk-cal-prev aria-label={c.prevM}>‹</button>
+              <div class="bk-cal__legend" aria-hidden="true">
+                <span><i class="is-start"></i>{c.legend.start}</span>
+                <span><i class="is-stay"></i>{c.legend.stay}</span>
+                <span><i class="is-closed"></i>{c.legend.closed}</span>
               </div>
+              <button type="button" class="bk-cal__nav" data-bk-cal-next aria-label={c.nextM}>›</button>
             </div>
+            <div class="bk-cal__months" data-bk-cal-months></div>
+            <div class="bk-cal__veil" data-bk-cal-veil><p>{c.pickLen}</p></div>
+            <div class="bk-cal__sum" aria-live="polite" data-bk-cal-sum>{c.none}</div>
+            <p class="bk-cal__clash hidden" role="alert" data-bk-cal-clash>{c.clash}</p>
           </div>
+          <p class="text-sm leading-relaxed text-bone/55">{c.sample}</p>
 
-          <div role="radiogroup" aria-label={c.s1Title.replace(/<[^>]+>/g, '')} class="grid gap-4 md:grid-cols-2 xl:grid-cols-3" data-bk-dates>
-            {dates.map((d) => (
-              <label class="date-card" data-bk-date={d.id} data-len={d.length} data-pkgs={d.packages === 'any' ? 'any' : d.packages.join(' ')}>
-                <input type="radio" name="retreat_date" value={`${d.arrival} → ${d.departure} (${d.id})`} data-id={d.id} disabled={d.status === 'unavailable'} />
-                <span class="flex items-center justify-between gap-3">
-                  <span class:list={['status', `status--${d.status}`]}>{STATUS_LABEL[lang][d.status]}</span>
-                  <span class="eyebrow text-bone/50">{lengthLabel(d.length, lang)}</span>
-                </span>
-                <span class="grid grid-cols-2 gap-3">
-                  <span><span class="eyebrow block text-bone/45">{c.arrive}</span><span class="mt-1 block font-display text-lg leading-snug">{d.arrivalL}</span></span>
-                  <span><span class="eyebrow block text-bone/45">{c.depart}</span><span class="mt-1 block font-display text-lg leading-snug">{d.departureL}</span></span>
-                </span>
-                <span class="flex items-center justify-between gap-3 text-sm text-bone/65">
-                  <span>{d.days} {c.days} · {d.nights} {c.nights}</span>
-                  <span class="flex items-center gap-2">
-                    <span class="places" aria-hidden="true">{Array.from({ length: capacity }, (_, k) => <i class:list={[k < d.placesLeft && 'on']}></i>)}</span>
-                    <span>{d.placesLeft ? c.placesLeft(d.placesLeft) : c.noneLeft}</span>
-                  </span>
-                </span>
-                <span class="text-xs text-bone/45">{d.packages === 'any' ? c.anyPkg : `${c.someP}: ${d.packages.map((s) => PACKAGES.find((p) => p.slug === s)![lang].short).join(', ')}`}</span>
-              </label>
-            ))}
-          </div>
-          <p class="hidden rounded-2xl border border-bone/15 p-5 text-bone/70" data-bk-nodates>{c.noDates}</p>
-          <label class="choice"><input type="checkbox" name="other_dates" value="yes" data-bk-other />{c.otherDates}</label>
-
-          <p class="hidden rounded-2xl border border-ruby-light/40 bg-ruby-light/10 p-5 text-sm leading-relaxed" data-bk-note="full">{c.waitlist}</p>
-          <p class="hidden rounded-2xl border border-violet/40 bg-violet/10 p-5 text-sm leading-relaxed" data-bk-note="enquiry">{c.enquiry}</p>
-
-          <div class="grid gap-8 md:grid-cols-2">
-            <div class="field">
-              <label for="bk-guests">{c.guests} *</label>
-              <select id="bk-guests" class="input" name="guests" required data-bk-guests>
-                {Array.from({ length: capacity }, (_, k) => <option value={k + 1}>{k + 1}</option>)}
-              </select>
-              <p class="mt-3 text-sm leading-relaxed text-bone/55">{c.guestsHint}</p>
+          <div class="grid gap-10 md:grid-cols-2">
+            <div class="grid content-start gap-4">
+              <p class="bk-q" id="bk-guests-l">{c.guests} *</p>
+              <div class="bk-stepper" role="group" aria-labelledby="bk-guests-l">
+                <button type="button" data-bk-guests-step="-1" aria-label={c.less}>−</button>
+                <input id="bk-guests" name="guests" value="1" readonly inputmode="none" aria-labelledby="bk-guests-l" data-bk-guests data-max={capacity} />
+                <button type="button" data-bk-guests-step="1" aria-label={c.more}>+</button>
+              </div>
+              <p class="text-sm leading-relaxed text-bone/55">{c.guestsHint}</p>
             </div>
-            <div class="field">
-              <span class="mb-3 block text-[0.68rem] font-medium tracking-[0.26em] uppercase opacity-70">{c.room} *</span>
-              <div class="grid gap-3" role="radiogroup" aria-label={c.room}>
-                <label class="choice" data-bk-room="private"><input type="radio" name="accommodation" value="Private room" required /><span><span class="block">{c.private}</span><span class="block text-sm text-bone/55">{c.privateD}</span><span class="hidden text-sm text-ruby-light" data-bk-room-na>{c.roomUnavailable}</span></span></label>
-                <label class="choice" data-bk-room="shared"><input type="radio" name="accommodation" value="Shared room" /><span><span class="block">{c.shared}</span><span class="block text-sm text-bone/55">{c.sharedD}</span><span class="hidden text-sm text-ruby-light" data-bk-room-na>{c.roomUnavailable}</span></span></label>
+            <div class="grid content-start gap-4">
+              <p class="bk-q">{c.room} *</p>
+              <div class="bk-rooms" role="radiogroup" aria-label={c.room}>
+                <label class="bk-room" data-bk-room="private">
+                  <input type="radio" name="accommodation" value="Private room" required />
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 18h18M3 18v2M21 18v2M6 10V7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v3"/></svg>
+                  <span class="font-display text-xl">{c.private}</span>
+                  <span class="text-sm text-bone/60">{c.privateD}</span>
+                </label>
+                <label class="bk-room" data-bk-room="shared">
+                  <input type="radio" name="accommodation" value="Shared room" />
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 18v-5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v5M13 18v-5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v5M2 18h20M2 18v2M22 18v2"/></svg>
+                  <span class="font-display text-xl">{c.shared}</span>
+                  <span class="text-sm text-bone/60">{c.sharedD}</span>
+                  <span class="bk-room__na hidden" data-bk-room-na>{c.sharedNa}</span>
+                </label>
               </div>
             </div>
           </div>
@@ -423,8 +412,8 @@ const i18n = {
               <label for="bk-pkg2">{c.f.pkg} *</label>
               <input id="bk-pkg2" class="input" readonly tabindex="-1" data-bk-pkg-mirror />
             </div>
-            <div class="field"><label for="bk-arr">{c.f.arrival} *</label><input id="bk-arr" class="input" type="date" name="preferred_arrival" required data-bk-arrival /></div>
-            <div class="field"><label for="bk-dep">{c.f.departure} *</label><input id="bk-dep" class="input" type="date" name="preferred_departure" required data-bk-departure /></div>
+            <div class="field"><label for="bk-arr">{c.f.arrival} *</label><input id="bk-arr" class="input" readonly tabindex="-1" data-bk-arrival-mirror /></div>
+            <div class="field"><label for="bk-dep">{c.f.departure} *</label><input id="bk-dep" class="input" readonly tabindex="-1" data-bk-departure-mirror /></div>
             <div class="field"><label for="bk-g2">{c.f.guests} *</label><input id="bk-g2" class="input" readonly tabindex="-1" data-bk-guests-mirror /></div>
             <div class="field"><label for="bk-acc2">{c.f.accom} *</label><input id="bk-acc2" class="input" readonly tabindex="-1" data-bk-room-mirror /></div>
           </div>
@@ -530,25 +519,9 @@ const i18n = {
         <div class="mt-12 flex items-center justify-between gap-4 border-t border-bone/10 pt-8" data-bk-nav>
           <button type="button" class="btn btn-ghost invisible" data-bk-prev><span>← {c.back}</span></button>
           <button type="button" class="btn btn-gold" data-bk-next><span>{c.next} →</span></button>
-          <button type="submit" class="btn btn-gold hidden" data-bk-submit><span>{c.submit}</span></button>
+          <button type="submit" class="btn btn-gold hidden" data-bk-submit><span>{c.submit} →</span></button>
         </div>
 
-        <!-- ============ Sent ============ -->
-        <div class="bk-panel hidden py-10 text-center" data-bk-done tabindex="-1">
-          <p class="rx-shine font-display text-[length:var(--text-headline)]" set:html={c.doneTitle} />
-          <p class="mx-auto mt-6 max-w-lg leading-relaxed text-bone/75">{c.doneText}</p>
-          <p class="eyebrow mt-10 text-bone/50">{c.ref}</p>
-          <p class="ticket__ref mt-2" data-bk-done-ref></p>
-          <ol class="mx-auto mt-12 grid max-w-4xl gap-4 text-left md:grid-cols-4">
-            {c.nextSteps.map(([t, d], i) => (
-              <li class="glass-card !p-5"><p class="index-num text-gold">0{i + 1}</p><p class="mt-3 font-display text-xl">{t}</p><p class="mt-2 text-sm leading-relaxed text-bone/65">{d}</p></li>
-            ))}
-          </ol>
-          <div class="mt-12 flex flex-wrap justify-center gap-3">
-            <a href={href(lang, 'book/offer') + '?preview=1'} class="btn btn-ghost"><span>{c.preview} →</span></a>
-            <a href={href(lang, 'retreats')} class="btn btn-gold"><span>{c.home}</span></a>
-          </div>
-        </div>
       </form>
     </div>
   </section>
