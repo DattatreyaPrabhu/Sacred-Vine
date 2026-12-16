@@ -11,8 +11,10 @@ Goal: a high-end, calm, premium site with excellent UI/UX that builds trust with
 - Netlify: the owner has connected this repo to a Netlify site. Every push to the main branch should auto-deploy.
 - Claude GitHub App was installed on the owner's account so Claude can push.
 
-## Workflow (owner, 2026-12-11)
-- Batching was tried and dropped: work on a `claude/*` branch, then merge to `main` and publish on Netlify when the owner asks.
+## Workflow (owner, 2026-12-16: batching is back ON to save Netlify build credits)
+- **Current batch** (started 2026-12-16 with the /retreats top change, commit ebe6fd4): every change is committed and pushed to the working `claude/*` branch as soon as it is made and checked, so the branch always holds exactly what was built. Nothing goes to `main` until the owner says to merge and publish the batch; then the whole branch is merged into `main` in one go (one Netlify build), and the live deploy is checked against the merged commit.
+- Pushes to `claude/*` branches cost no Netlify builds (branch deploys and previews are ignored in `netlify.toml`).
+- (2026-12-11 to 2026-12-16 batching was off: each change was merged on its own.)
 - Deploy previews and branch deploys stay switched off in `netlify.toml` (`ignore = "exit 0"`) to save build credits; only `main` is built. Check changes locally (build + Playwright).
 
 ## Tech (confirmed by the owner)
@@ -109,7 +111,7 @@ The owner wants the site to feel like an immersive digital universe: cosmic spac
 ## Owner preferences (carry into every session)
 - The intro is the owner's favourite: never change it. Keep the package/booking pages as they are unless asked. (The 8 destination cards were removed from the home page on 2026-12-16 at the owner's request; the sunrise title link leads to /discover instead.)
 - Mist, stars, sparkles and glowing suns belong on the home page only.
-- New work goes on a `claude/*` branch; merge to `main` and publish on Netlify only when the owner says so ("merge it into main and publish it with netlify"). No batching.
+- New work goes on a `claude/*` branch; merge to `main` and publish on Netlify only when the owner says so ("merge it into main and publish it with netlify"). Batching is ON (2026-12-16): changes collect on the branch and go live together.
 - Report each round with a short walkthrough video or screenshots, and test desktop, iPhone, Spanish and reduced motion.
 - Netlify site: `sacred-vine` (id `83e46951-8163-49fd-ba23-12035da86793`), https://sacred-vine.netlify.app.
 - Public contacts the owner supplied for the site: Augusto Guerra Macedo +51 918 064 067 (meets guests at Iquitos airport); Michelle Martin 0437491182, mishmockovic@gmail.com.
