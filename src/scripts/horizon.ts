@@ -26,6 +26,8 @@ const store = {
 let teardown: (() => void) | null = null;
 let horizon: HorizonScene | null = null;
 let diving = false;
+/** how far the visitor has scrolled through the sunrise section, 0..1: the sun climbs with it */
+let rise = 0;
 
 function init() {
   teardown?.();
@@ -98,6 +100,19 @@ function init() {
     if (still) draw(performance.now());
   };
 
+  /* ---------- Scrolling through the sunrise ---------- */
+  const run = hzStage.closest<HTMLElement>('.horizon-run');
+  let riseTarget = 0;
+  const onScroll = () => {
+    if (!run || diving) return;
+    const r = run.getBoundingClientRect();
+    const span = Math.max(1, r.height - window.innerHeight);
+    riseTarget = Math.min(1, Math.max(0, -r.top / span));
+    hzStage.style.setProperty('--rise', riseTarget.toFixed(3));
+  };
+  on(window, 'scroll', onScroll, { passive: true });
+  onScroll();
+
   /* ---------- Drawing ---------- */
   let lastHz = 0;
   const draw = (now: number) => {
@@ -105,11 +120,13 @@ function init() {
     px += (tx - px) * 0.04;
     py += (ty - py) * 0.04;
     hover += (hoverTarget - hover) * 0.06;
+    const rising = Math.abs(riseTarget - rise) > 0.001;
+    rise += (riseTarget - rise) * 0.08;
     if (galaxy && (gxVisible || still)) galaxy.render(still ? 12 : t, still ? 0 : px, still ? 0 : py);
     // the sunrise changes slowly: 30 frames a second is plenty, unless the title is being hovered
-    if (horizon && (hzVisible || still) && !diving && (still || now - lastHz > 31 || Math.abs(hover - hoverTarget) > 0.01)) {
+    if (horizon && (hzVisible || still) && !diving && (still || now - lastHz > 31 || rising || Math.abs(hover - hoverTarget) > 0.01)) {
       lastHz = now;
-      horizon.render(still ? 20 : t, hover, 0);
+      horizon.render(still ? 20 : t, hover, 0, still ? 0.35 : rise);
     }
   };
   const loop = (now: number) => {
@@ -271,7 +288,7 @@ async function dive(link: HTMLAnchorElement, stage: HTMLElement) {
     }
     const fall = ease(smooth(D.fall, D.fallEnd, t) ** 1);
     const hover = 1;
-    scene.render(8 + t, hover, fall);
+    scene.render(8 + t, hover, fall, rise);
     const c = smooth(D.clouds, D.nav, t);
     clouds.style.opacity = String(c * (1 - smooth(D.nav + 0.1, D.nav + 0.7, t)));
     clouds.style.setProperty('--k', String(c));

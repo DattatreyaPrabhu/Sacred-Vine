@@ -22,7 +22,8 @@ import {
 } from 'three';
 
 export interface HorizonScene {
-  render(t: number, hover: number, dive: number): void;
+  /** rise 0..1: the sun climbs a little as the visitor scrolls through the section */
+  render(t: number, hover: number, dive: number, rise?: number): void;
   resize(w: number, h: number): void;
   dispose(): void;
   readonly canvas: HTMLCanvasElement;
@@ -275,17 +276,23 @@ export function createHorizon(canvas: HTMLCanvasElement, small: boolean): Horizo
     U.uTanH.value = tanH;
     U.uTanV.value = tanV;
     U.uRoll.value = aspect >= 1 ? 0.1 : 0.05; // the horizon leans: higher on the left (owner image 2)
+    sunAt = -1; // recompute
+  }
+  /** the sun: a hair above the horizon, a little left of centre (owner image 2); rise 0..1 lifts it */
+  let sunAt = -1;
+  function placeSun(rise: number) {
+    if (Math.abs(rise - sunAt) < 1e-4) return;
+    sunAt = rise;
+    const tanH = U.uTanH.value, tanV = U.uTanV.value, roll = U.uRoll.value;
     const pitch = camFor(ALT0, tanV);
-    // the sun: a hair above the horizon, a little left of centre (owner image 2)
-    const roll = U.uRoll.value;
-    const sx = -0.075 * tanH, sy = (HORIZON_Y + 0.012) * tanV;
+    const sx = -0.075 * tanH, sy = (HORIZON_Y + 0.012 + rise * 0.05) * tanV;
     const c = Math.cos(roll), s = Math.sin(roll);
     sunDir = dirFor(pitch, roll, c * sx - s * sy, s * sx + c * sy);
-    // pull it just below the geometric horizon so it rises out of the limb
     U.uSun.value.copy(sunDir);
   }
 
-  function render(t: number, hover: number, dive: number) {
+  function render(t: number, hover: number, dive: number, rise = 0.35) {
+    placeSun(rise);
     U.uTime.value = t;
     U.uHover.value = hover;
     U.uDive.value = dive;

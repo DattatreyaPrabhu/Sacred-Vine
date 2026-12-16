@@ -54,8 +54,12 @@
 .gx-stage .verse__space { mix-blend-mode: screen; }
 
 /* ---------- The sunrise ---------- */
+/* a longer section (owner, 2026-12-16): the scene stays in view while the visitor scrolls
+   through it, and the sun climbs a little (horizon.ts sets --rise and the scene's sun) */
+.horizon-run { position: relative; height: 165svh; }
 .horizon {
-  position: relative;
+  position: sticky;
+  top: 0;
   isolation: isolate;
   height: 100svh;
   min-height: 560px;
@@ -86,7 +90,7 @@
   left: 50%;
   top: 34%;
   z-index: 2;
-  translate: -50% 0;
+  translate: -50% calc(var(--rise, 0) * -3svh);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -158,6 +162,7 @@
 /* phones: the title stays where it is in the image, centred above the horizon */
 @media (max-width: 767px) {
   .horizon { height: 100svh; min-height: 520px; }
+  .horizon-run { height: 145svh; }
   .horizon__link { top: 33%; width: 100%; padding: 1rem 0.5rem; }
   .horizon__title { font-size: clamp(1.05rem, 5.4vw, 1.6rem); letter-spacing: 0.2em; margin-right: -0.2em; }
   .horizon.is-hot .horizon__title { letter-spacing: 0.22em; }
@@ -247,6 +252,11 @@
 html.is-sunrising .whatsapp-float,
 html.is-sunrising [data-whatsapp] { opacity: 0; transition: opacity 0.4s; }
 
+/* the globe beneath the sunrise */
+.hub-globe { position: relative; background: linear-gradient(to bottom, #020208, var(--color-midnight) 40%); }
+
 @media (prefers-reduced-motion: reduce) {
   .gx-canvas, .horizon__gl { transition: none; }
+  .horizon-run { height: auto; }
+  .horizon { position: relative; }
 }

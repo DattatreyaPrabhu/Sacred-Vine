@@ -17,6 +17,7 @@ import '../../styles/verse.css';
 import '../../styles/horizon.css';
 import Logo from '../../components/Logo.astro';
 import Multiverse from '../../components/Multiverse.astro';
+import TravelGlobe from '../../components/TravelGlobe.astro';
 import { href, langPaths } from '../../i18n/ui';
 import { SITE, type Lang } from '../../config';
 
@@ -138,12 +139,19 @@ const copy = {
     </div>
 
     <!-- The sunrise (owner image 2): one golden link into the long Discover page -->
+    <div class="horizon-run">
     <div class="horizon" data-horizon>
       <canvas class="horizon__gl" aria-hidden="true"></canvas>
       <a href={href(lang, 'discover')} class="horizon__link" data-sunrise aria-label={copy.beyondLabel}>
         <span class="horizon__title font-display"><span>{copy.beyond[0]}</span><span>{copy.beyond[1]}</span></span>
         <span class="horizon__sub">{copy.beyondSub}</span>
       </a>
+    </div>
+    </div>
+
+    <!-- Getting here: the globe with the plane flying to Lima and Iquitos (also on /retreats) -->
+    <div class="hub-globe">
+      <TravelGlobe lang={lang} />
     </div>
   </section>
 </Base>

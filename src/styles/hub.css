@@ -9,6 +9,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  overflow: clip; /* clip, not a scroll box: the sunrise inside can stay pinned (position: sticky) */
   background: var(--color-midnight);
   color: var(--color-bone);
 }
