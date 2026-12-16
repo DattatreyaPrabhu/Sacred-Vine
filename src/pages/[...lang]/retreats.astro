@@ -27,8 +27,6 @@ const c = {
     desc: 'Amazonian plant dietas and retreat experiences in the Peruvian Amazon: Ayahuasca, Ayahuma, Bobinsana and Chiric Sanango dietas, Shipibo-Konibo plant wisdom, group retreats and guided rainforest journeys.',
     eyebrow: 'Retreats & Experiences',
     hero: 'Amazonian plant dietas <em>&amp;</em> retreat experiences',
-    lede: 'Discover the living traditions of the Amazon rainforest through a collection of plant dieta experiences, traditional wisdom, cultural learning and guided journeys into the natural world.',
-    intro: 'Our packages are designed to introduce guests to the remarkable relationship between Amazonian plants, traditional knowledge, the rainforest and the cultures that have cared for these traditions across generations.',
     gridEyebrow: 'The packages',
     gridTitle: 'Choose your <em>path</em>',
     discover: 'Discover',
@@ -36,15 +34,12 @@ const c = {
     infoTitle: 'Good to <em>know</em>',
     book: 'Book a retreat',
     ask: 'Ask us a question',
-    scroll: 'Scroll',
   },
   es: {
     title: 'Retiros y Experiencias',
     desc: 'Dietas de plantas amazónicas y experiencias de retiro en la Amazonía peruana: dietas de Ayahuasca, Ayahuma, Bobinsana y Chiric Sanango, sabiduría shipibo-konibo, retiros en grupo y viajes guiados por la selva.',
     eyebrow: 'Retiros y Experiencias',
     hero: 'Dietas de plantas amazónicas <em>y</em> experiencias de retiro',
-    lede: 'Descubre las tradiciones vivas de la selva amazónica a través de una colección de dietas de plantas, sabiduría tradicional, aprendizaje cultural y viajes guiados al mundo natural.',
-    intro: 'Nuestros paquetes están pensados para acercar a los huéspedes a la extraordinaria relación entre las plantas amazónicas, el conocimiento tradicional, la selva y las culturas que han cuidado estas tradiciones durante generaciones.',
     gridEyebrow: 'Los paquetes',
     gridTitle: 'Elige tu <em>camino</em>',
     discover: 'Descubrir',
@@ -52,7 +47,6 @@ const c = {
     infoTitle: 'Bueno <em>saber</em>',
     book: 'Reservar un retiro',
     ask: 'Haznos una pregunta',
-    scroll: 'Desliza',
   },
 }[lang];
 ---
@@ -68,23 +62,21 @@ const c = {
     <SunRays x="76%" y="-14%" />
     <GoldDust />
     <Sparkles count={24} seed={61} />
-    <div class="container-x relative w-full pt-40 pb-20 md:pb-28">
-      <div class="mb-8 flex items-center gap-4 text-bone/80" data-hero-fade data-pagefind-ignore>
+    <!-- the photo alone (owner, 2026-12-16); a quiet gold line invites the scroll -->
+    <span class="rx-hero__cue" aria-hidden="true"><i></i></span>
+  </section>
+
+  <!-- Title (moved down from the photo, owner 2026-12-16) -->
+  <section class="relative overflow-hidden py-24 md:py-36">
+    <Sparkles count={18} seed={62} />
+    <div class="container-x">
+      <div class="mb-8 flex items-center gap-4 text-bone/80" data-reveal data-pagefind-ignore>
         <span class="index-num text-gold">✦</span>
         <span class="h-px w-12 bg-gradient-to-r from-gold to-transparent"></span>
         <span class="eyebrow">{c.eyebrow}</span>
       </div>
-      <h1 class="rx-shine text-[length:var(--text-headline)] leading-[1.02] text-balance uppercase tracking-[0.02em]" data-split data-split-hero set:html={c.hero} />
-      <p class="mt-8 max-w-2xl text-base leading-relaxed text-bone/80 md:text-lg" data-hero-fade>{c.lede}</p>
-    </div>
-  </section>
-
-  <!-- Intro -->
-  <section class="relative overflow-hidden py-24 md:py-36">
-    <Sparkles count={18} seed={62} />
-    <div class="container-x grid items-center gap-12 lg:grid-cols-12">
-      <p class="font-display text-[clamp(1.6rem,3vw,2.6rem)] leading-[1.25] text-balance text-bone/90 lg:col-span-8" data-reveal>{c.intro}</p>
-      <div class="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end" data-reveal style="--d:.15s">
+      <h1 class="rx-title rx-shine text-[length:var(--text-headline)] leading-[1.02] text-balance uppercase tracking-[0.02em]" data-split set:html={c.hero} />
+      <div class="mt-10 md:mt-12" data-reveal style="--d:.15s">
         <a href={href(lang, 'book')} class="btn btn-gold" data-magnetic><span>{c.book}</span></a>
       </div>
     </div>

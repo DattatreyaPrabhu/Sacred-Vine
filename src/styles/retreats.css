@@ -19,10 +19,34 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(to top, var(--color-forest-950) 2%, rgba(8, 20, 14, 0.55) 40%, rgba(8, 20, 14, 0.2) 75%, rgba(8, 20, 14, 0.45)),
-    linear-gradient(to right, rgba(8, 20, 14, 0.7), transparent 65%);
+    /* no words over the photo any more: only a soft fade into the page below and under the menu */
+    linear-gradient(to top, var(--color-forest-950) 1%, rgba(8, 20, 14, 0.25) 22%, transparent 45%, transparent 78%, rgba(8, 20, 14, 0.4));
 }
-.rx-hero h1 { max-width: 18ch; }
+.rx-title { max-width: 18ch; }
+/* the photo alone: a very slow drift, and a thin gold line inviting the scroll */
+.rx-hero__media img { animation: rx-drift 38s ease-in-out infinite alternate; transform-origin: 60% 45%; }
+@keyframes rx-drift { from { transform: scale(1.02); } to { transform: scale(1.12) translate3d(-1.2%, -0.8%, 0); } }
+.rx-hero__cue {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.75rem, 5svh, 3rem);
+  width: 1px;
+  height: clamp(48px, 8svh, 76px);
+  translate: -50% 0;
+  overflow: hidden;
+  background: rgb(242 214 151 / 0.18);
+}
+.rx-hero__cue i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent, #f2d697 60%, transparent);
+  animation: rx-cue 2.8s var(--ease-silk, ease-in-out) infinite;
+}
+@keyframes rx-cue { from { translate: 0 -100%; } to { translate: 0 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .rx-hero__media img, .rx-hero__cue i { animation: none; }
+  .rx-hero__cue i { translate: 0; }
+}
 
 /* Gold shimmer on italic accents in big headings */
 .rx-shine em {
