@@ -1,7 +1,8 @@
 ---
 /**
  * One retreat package. Sections, in the owner's order:
- * Description → Itinerary → Meet the shamans → Book a retreat → closing invitation.
+ * Description → Itinerary (a short note; the days themselves and Meet the shamans moved to the
+ * Retreats page on 2026-12-16, the tabs link there) → Book a retreat → closing invitation.
  * Copy, prices and itineraries live in src/data/retreats.ts.
  */
 import Base from '../../../layouts/Base.astro';
@@ -14,7 +15,7 @@ import SectionHead from '../../../components/SectionHead.astro';
 import { href } from '../../../i18n/ui';
 import type { Lang } from '../../../config';
 import { photoSrc } from '../../../lib/media';
-import { CLOSING, ITINERARY, LENGTHS, PACKAGES, PRICES, PRICE_CURRENCY, SHAMANS, formatPrice, lengthLabel, type RetreatPackage } from '../../../data/retreats';
+import { CLOSING, LENGTHS, PACKAGES, PRICES, PRICE_CURRENCY, formatPrice, lengthLabel, type RetreatPackage } from '../../../data/retreats';
 
 export function getStaticPaths() {
   return (['en', 'es'] as Lang[]).flatMap((lang) =>
@@ -26,10 +27,10 @@ const idx = PACKAGES.findIndex((p) => p.slug === slug);
 const pkg = PACKAGES[idx];
 const next = PACKAGES[(idx + 1) % PACKAGES.length];
 const p = pkg[lang];
-const itin = ITINERARY[pkg.kind][lang];
 const prices = PRICES[pkg.slug];
-const shamanText = lang === 'es' ? SHAMANS.es : SHAMANS.en;
-const privateText = lang === 'es' ? SHAMANS.esPrivate : SHAMANS.enPrivate;
+// Itinerary and Meet the shamans live once on the Retreats page; ?from= brings the visitor back here
+const shared = (id: string) => `${href(lang, 'retreats')}?from=${pkg.slug}#${id}`;
+const itinHref = shared('itinerary');
 
 const c = {
   en: {
@@ -39,12 +40,8 @@ const c = {
     descEyebrow: 'Description',
     itinEyebrow: 'Itinerary',
     itinTitle: 'How your days <em>unfold</em>',
-    itinNote: 'An illustrative outline. The exact programme depends on your length of stay and the guidance of the curandero, and is confirmed in your booking offer. [Detailed itinerary to be confirmed by Sacred Vine.]',
-    shEyebrow: 'Meet the shamans',
-    shTitle: 'Guided by <em>living</em> tradition',
-    photoSlot: 'A photograph of our healers will appear here',
-    privEyebrow: 'Private sessions',
-    privTitle: 'One-to-one <em>guidance</em>',
+    itinNote: 'The exact programme depends on your length of stay and the guidance of the curandero, and is confirmed in your booking offer. [Detailed itinerary to be confirmed by Sacred Vine.]',
+    itinSee: 'See the itinerary',
     bookEyebrow: 'Reserve your place',
     bookTitle: 'Book a <em>retreat</em>',
     bookText: 'Choose your length of stay. Next, you will see upcoming dates and availability, send your enquiry and complete a confidential suitability screening.',
@@ -61,12 +58,8 @@ const c = {
     descEyebrow: 'Descripción',
     itinEyebrow: 'Itinerario',
     itinTitle: 'Cómo se <em>despliegan</em> tus días',
-    itinNote: 'Un esquema ilustrativo. El programa exacto depende de la duración de tu estadía y de la guía del curandero, y se confirma en tu oferta de reserva. [Itinerario detallado por confirmar por Sacred Vine.]',
-    shEyebrow: 'Conoce a los chamanes',
-    shTitle: 'Guiados por una tradición <em>viva</em>',
-    photoSlot: 'Aquí aparecerá una fotografía de nuestros sanadores',
-    privEyebrow: 'Sesiones privadas',
-    privTitle: 'Guía <em>personal</em>',
+    itinNote: 'El programa exacto depende de la duración de tu estadía y de la guía del curandero, y se confirma en tu oferta de reserva. [Itinerario detallado por confirmar por Sacred Vine.]',
+    itinSee: 'Ver el itinerario',
     bookEyebrow: 'Reserva tu lugar',
     bookTitle: 'Reservar un <em>retiro</em>',
     bookText: 'Elige la duración de tu estadía. Después verás las próximas fechas y la disponibilidad, enviarás tu consulta y completarás una evaluación confidencial de idoneidad.',
@@ -103,7 +96,7 @@ const wide = pkg.img.includes('-1280') ? pkg.img.replace('-1280', '-2000') : pkg
   </section>
 
   <nav class="rx-nav container-x -mt-7" aria-label={lang === 'es' ? 'Secciones del paquete' : 'Package sections'} data-rx-nav>
-    <ol>{c.sections.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ol>
+    <ol>{c.sections.map(([id, label]) => <li><a href={id === 'itinerary' || id === 'shamans' ? shared(id) : `#${id}`}>{label}</a></li>)}</ol>
   </nav>
 
   <!-- 1. Description -->
@@ -153,65 +146,15 @@ const wide = pkg.img.includes('-1280') ? pkg.img.replace('-1280', '-2000') : pkg
     )}
   </section>
 
-  <!-- 2. Itinerary -->
-  <section id="itinerary" class="relative scroll-mt-28 overflow-hidden py-24 md:py-36">
-    <div class="absolute inset-[-10%_0]" data-parallax="0.2" aria-hidden="true">
-      <img src={photoSrc('tambo-clearing', 1280)} alt="" loading="lazy" class="media-grade h-full w-full object-cover opacity-30" />
-    </div>
-    <div class="absolute inset-0 bg-gradient-to-b from-forest-950 via-forest-950/75 to-forest-950" aria-hidden="true"></div>
-    <Mist position="mid" opacity={0.4} />
-    <div class="container-x relative grid gap-14 lg:grid-cols-12">
-      <div class="lg:col-span-4">
-        <div class="lg:sticky lg:top-40">
-          <SectionHead index="02" eyebrow={c.itinEyebrow} title={c.itinTitle} />
-          <p class="mt-8 max-w-sm text-sm leading-relaxed text-bone/60" data-reveal>{c.itinNote}</p>
-        </div>
+  <!-- 2. Itinerary: the days themselves now live on the Retreats page (owner, 2026-12-16) -->
+  <section id="itinerary-note" class="relative scroll-mt-28 overflow-hidden py-20 md:py-28">
+    <div class="container-x relative grid items-end gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <SectionHead index="02" eyebrow={c.itinEyebrow} title={c.itinTitle} />
+        <p class="mt-8 max-w-xl leading-relaxed text-bone/72" data-reveal>{c.itinNote}</p>
       </div>
-      <ol class="itin lg:col-span-7 lg:col-start-6">
-        {itin.map((ph, i) => (
-          <li data-reveal style={`--d:${i * 0.06}s`}>
-            <div class="glass-card" data-tilt="0.4">
-              <p class="eyebrow text-gold-soft">{ph.when}</p>
-              <h3 class="mt-3 font-display text-2xl md:text-3xl">{ph.t}</h3>
-              <p class="mt-3 leading-relaxed text-bone/72">{ph.d}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <!-- 3. Meet the shamans -->
-  <section id="shamans" class="relative scroll-mt-28 overflow-hidden py-24 md:py-36">
-    <SunRays x="20%" y="-20%" intensity={0.55} />
-    <GoldDust density={0.8} />
-    <Sparkles count={22} seed={idx * 5 + 11} />
-    <div class="container-x relative grid items-start gap-14 lg:grid-cols-12">
-      <div class="lg:col-span-5 lg:sticky lg:top-32">
-        <div class="shaman-art" data-reveal>
-          <span class="shaman-art__ring" aria-hidden="true"></span>
-          <div class="shaman-art__photo">
-            <!-- TODO (owner): replace with a photo of the healers, e.g. <img src="/media/healers.webp" alt="…" /> -->
-            <div class="shaman-art__placeholder">
-              <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><circle cx="28" cy="28" r="27"></circle><path d="M28 10c6 7 6 15 0 22-6-7-6-15 0-22zM28 32v14M20 40c3-1 6 0 8 3 2-3 5-4 8-3"></path></svg>
-              <p class="eyebrow max-w-[18ch] leading-loose">{c.photoSlot}</p>
-            </div>
-          </div>
-          <div class="shaman-art__orb" aria-hidden="true"><img src="/media/pillar-safety.webp" alt="" loading="lazy" /></div>
-        </div>
-      </div>
-      <div class="lg:col-span-6 lg:col-start-7">
-        <SectionHead index="03" eyebrow={c.shEyebrow} title={c.shTitle} />
-        <div class="mt-10 grid gap-6 leading-relaxed text-bone/80 md:text-lg">
-          {shamanText.map((para, i) => <p data-reveal style={`--d:${i * 0.06}s`}>{para}</p>)}
-        </div>
-        <div class="glass-card mt-14" data-reveal>
-          <p class="eyebrow text-gold-soft">{c.privEyebrow}</p>
-          <h3 class="mt-4 font-display text-3xl md:text-4xl" set:html={c.privTitle} />
-          <div class="mt-6 grid gap-4 leading-relaxed text-bone/75">
-            {privateText.map((para) => <p>{para}</p>)}
-          </div>
-        </div>
+      <div class="lg:col-span-5 lg:justify-self-end" data-reveal style="--d:.1s">
+        <a href={itinHref} class="btn btn-ghost" data-magnetic><span>{c.itinSee} →</span></a>
       </div>
     </div>
   </section>
@@ -221,7 +164,7 @@ const wide = pkg.img.includes('-1280') ? pkg.img.replace('-1280', '-2000') : pkg
     <div class="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_40%,rgba(212,162,76,0.14),transparent_70%)]" aria-hidden="true"></div>
     <div class="container-x relative grid gap-14 lg:grid-cols-12">
       <div class="lg:col-span-5">
-        <SectionHead index="04" eyebrow={c.bookEyebrow} title={c.bookTitle} />
+        <SectionHead index="03" eyebrow={c.bookEyebrow} title={c.bookTitle} />
         <p class="mt-8 max-w-md leading-relaxed text-bone/72" data-reveal>{c.bookText}</p>
       </div>
       <form action={href(lang, 'book')} method="get" class="grid gap-4 lg:col-span-6 lg:col-start-7" data-reveal>
@@ -284,6 +227,7 @@ const wide = pkg.img.includes('-1280') ? pkg.img.replace('-1280', '-2000') : pkg
       { rootMargin: '-45% 0px -50% 0px' },
     );
     links.forEach((a) => {
+      if (a.pathname !== location.pathname) return; // Itinerary / Meet the shamans open the Retreats page
       const s = document.querySelector(a.hash);
       if (s) io.observe(s);
       a.addEventListener('click', (ev) => {
