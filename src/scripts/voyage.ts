@@ -334,14 +334,18 @@ async function passage(link: HTMLAnchorElement) {
 const BACK_RATE = 1.6; // seconds of the passage per second
 
 /** Plays the passage in reverse. Resolves `covered` once the page is hidden, so it can change beneath. */
-function reverse(): Promise<void> {
+function reverse(opts: { cover?: boolean } = {}): Promise<void> {
   busy = true;
   (window as any).svLenis?.stop();
   const root = document.documentElement;
   root.classList.add('is-voyaging', 'is-passing');
+  // a welcome still on screen gives way to the journey home
+  document.querySelectorAll('.psg').forEach((x) => x.remove());
   const { el, canvas, swirlCanvas, flash, skipBtn } = buildLayer(false);
   const drawSwirl = makeSwirl(swirlCanvas);
   el.classList.add('is-on');
+  // arriving on a freshly loaded hub: start in the dark, not over the page
+  if (opts.cover) el.style.background = '#05040e';
 
   let covered!: () => void;
   const ready = new Promise<void>((r) => (covered = r));
@@ -416,14 +420,19 @@ function reverse(): Promise<void> {
   return ready;
 }
 
+const isHome = (path: string) => norm(path) === '/' || norm(path) === '/es';
+
+/** Back plays the passage in reverse: on the way out of any inner page to the hub, and out of any page the passage opened. */
 document.addEventListener('astro:before-preparation', (e: any) => {
   if (busy || reduced() || e.direction !== 'back') return;
-  const raw = store.get(TRAIL);
-  if (!raw) return;
+  const from = norm(e.from.pathname), to = norm(e.to.pathname);
+  if (from === to) return; // a jump within the same page
   let trail: { from: string; to: string } | null = null;
-  try { trail = JSON.parse(raw); } catch {}
-  if (!trail || norm(e.from.pathname) !== trail.to || norm(e.to.pathname) !== trail.from) return;
+  try { trail = JSON.parse(store.get(TRAIL) || 'null'); } catch {}
+  const opened = !!trail && from === trail.to && to === trail.from;
+  if (!opened && !(isHome(to) && !isHome(from))) return;
   store.del(TRAIL);
+  store.del('sv-inner-at');
   const restore = bypassViewTransition();
   document.addEventListener('astro:after-swap', () => setTimeout(restore, 0), { once: true });
   const ready = reverse();
@@ -625,8 +634,32 @@ document.addEventListener('astro:after-swap', () => {
   }
 });
 
+// remember when the visitor was last on an inner page, for a Back that reloads the home page
+const INNER = 'sv-inner-at';
+const LEFT = 'sv-left-at'; // when an inner page was last unloaded
+window.addEventListener('pagehide', () => {
+  if (!isHome(location.pathname)) store.set(LEFT, String(Date.now()));
+});
+function arrivedBack(within = 30 * 60 * 1000) {
+  if (busy || reduced() || !isHome(location.pathname)) return;
+  const at = Math.max(Number(store.get(INNER) || 0), Number(store.get(LEFT) || 0));
+  if (!at || Date.now() - at > within) return;
+  store.del(INNER);
+  store.del(LEFT);
+  reverse({ cover: true });
+}
+// a full page load by Back / Forward; or the site's router reloading the hub on Back
+const navEntry = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
+if (navEntry?.type === 'back_forward') arrivedBack();
+else if (navEntry?.type === 'reload' && Date.now() - Number(store.get(LEFT) || 0) < 5000) arrivedBack(5000);
+// restored from the browser's back-forward cache
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) arrivedBack();
+});
+
 document.addEventListener('astro:page-load', () => {
   if (!busy) document.documentElement.classList.remove('is-voyaging');
+  if (!isHome(location.pathname)) store.set(INNER, String(Date.now()));
   if (document.querySelector('a[data-voyage], a[data-voyage-back]') && !reduced()) {
     // fetch the 3D scene while the visitor looks around, so the passage starts at once
     const idle = (window as any).requestIdleCallback || ((f: () => void) => setTimeout(f, 600));
