@@ -50,7 +50,8 @@ function init() {
   const hub = document.getElementById('hub');
   if (!hub) return;
   jumpToHubIfAsked();
-  if (reduced) return;
+  // the destination panels gave way to the sunrise link (2026-12-16); the jump above still matters
+  if (reduced || !hub.querySelector('.hub-field')) return;
   hub.classList.add('hub-live');
 
   const field = hub.querySelector<HTMLElement>('.hub-field')!;

@@ -3,8 +3,8 @@
  *   - Cards ride a tilted ellipse around the centre, each gently bobbing and swaying, depth
  *     shown by size, blur and brightness. Drag (or swipe) to spin; hover slows the galaxy and
  *     brings the card forward; keyboard focus turns the chosen card to the front.
- *   - The canvas behind draws the galaxy (spiral arms of light around a bright core) and small
- *     hologram squares streaming swiftly along the orbit.
+ *   - The canvas draws small hologram squares streaming swiftly along the orbit (the galaxy
+ *     behind is 3D: galaxy-scene.ts, driven by horizon.ts).
  * Reduced motion: nothing moves; the cards stay a calm grid (verse.css).
  */
 const TAU = Math.PI * 2;
@@ -52,18 +52,6 @@ function init() {
   resize();
   let seed = 11;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  // galaxy: particles on logarithmic spiral arms
-  const stars = Array.from({ length: 900 }, () => {
-    const arm = Math.floor(rnd() * 3);
-    const d = Math.pow(rnd(), 1.6);
-    return {
-      a: arm * (TAU / 3) + d * 5.2 + (rnd() - 0.5) * 0.7 * (1 - d * 0.5),
-      d,
-      s: 0.4 + rnd() * 1.4,
-      hue: rnd(),
-      tw: rnd() * TAU,
-    };
-  });
   // hologram squares streaming along the orbit
   const holo = Array.from({ length: 90 }, () => ({
     a: rnd() * TAU,
@@ -74,8 +62,6 @@ function init() {
     c: rnd(),
     ph: rnd() * TAU,
   }));
-  // a few drifting background stars
-  const far = Array.from({ length: 160 }, () => ({ x: rnd(), y: rnd(), s: 0.3 + rnd() * 1, tw: rnd() * TAU }));
 
   const geom = () => {
     const ringRect = ring.getBoundingClientRect();
@@ -94,39 +80,7 @@ function init() {
     ctx.clearRect(0, 0, W, H);
     const { cx, cy, rx, rz, tilt } = G;
     ctx.globalCompositeOperation = 'lighter';
-    for (const f of far) {
-      const tw = 0.4 + 0.6 * Math.sin(t * 1.3 + f.tw) ** 2;
-      ctx.fillStyle = `rgba(220,230,255,${0.35 * tw})`;
-      ctx.fillRect(f.x * W, f.y * H, f.s, f.s);
-    }
-    // core glow
-    const R = rx * 0.95;
-    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
-    g.addColorStop(0, 'rgba(255,246,225,0.55)');
-    g.addColorStop(0.08, 'rgba(210,180,255,0.35)');
-    g.addColorStop(0.3, 'rgba(110,90,230,0.14)');
-    g.addColorStop(1, 'rgba(40,30,120,0)');
-    ctx.fillStyle = g;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(1, tilt * 1.6);
-    ctx.translate(-cx, -cy);
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, TAU);
-    ctx.fill();
-    ctx.restore();
-    // spiral arms (flattened into the orbit's plane)
-    const spin = t * 0.05;
-    for (const s of stars) {
-      const a = s.a + spin * (1.4 - s.d);
-      const rr = s.d * R * 0.95;
-      const x = cx + Math.cos(a) * rr;
-      const y = cy + Math.sin(a) * rr * tilt * 1.5;
-      const tw = 0.55 + 0.45 * Math.sin(t * 2 + s.tw);
-      const col = s.hue < 0.45 ? '200,180,255' : s.hue < 0.75 ? '170,220,255' : '255,225,170';
-      ctx.fillStyle = `rgba(${col},${(1 - s.d * 0.7) * 0.8 * tw})`;
-      ctx.fillRect(x, y, s.s, s.s);
-    }
+    // the galaxy itself is drawn in 3D behind (galaxy-scene.ts); here only the orbit's light
     // hologram squares rushing along the orbit, flickering
     for (const h of holo) {
       const a = h.a + t * h.sp * 0.6 + rot * 0.8;

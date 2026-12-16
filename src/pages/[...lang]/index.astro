@@ -3,8 +3,10 @@
  * Home, in two stages:
  *   1. Intro (#immersive): golden vortex around a glass emblem → forest of light → the vine,
  *      with the owner's five image cards orbiting it. Scroll-driven, see src/scripts/immersive.ts.
- *   2. Hub (#hub): the central navigation. Floating 3D image panels in a cosmic room,
- *      magnetic hover, and a portal transition into each page. See src/scripts/hub.ts + portal.ts.
+ *   2. Hub (#hub), owner brief 2026-12-16: the package cards orbit inside a living 3D galaxy
+ *      (owner image 1; Multiverse.astro, galaxy-scene.ts), then the sunrise over the Earth
+ *      (owner image 2; horizon-scene.ts) with one golden link, "A journey beyond the ordinary",
+ *      that dives into the sunrise and opens the long Discover page. Controller: src/scripts/horizon.ts.
  * Without JS or with reduced motion both stages are calm static layouts.
  * The previous home page lives at /healing-journey.
  */
@@ -12,17 +14,14 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/immersive.css';
 import '../../styles/hub.css';
 import '../../styles/verse.css';
+import '../../styles/horizon.css';
 import Logo from '../../components/Logo.astro';
-import Mist from '../../components/Mist.astro';
-import Sparkles from '../../components/Sparkles.astro';
 import Multiverse from '../../components/Multiverse.astro';
-import { href, langPaths, t } from '../../i18n/ui';
+import { href, langPaths } from '../../i18n/ui';
 import { SITE, type Lang } from '../../config';
-import { photoSrc } from '../../lib/media';
 
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
-const ui = t(lang);
 
 /** Intro cards: the owner's five images (public/media/intro-*.webp). */
 const intro = {
@@ -31,20 +30,6 @@ const intro = {
 }[lang];
 const introImgs = ['intro-reach', 'intro-origin', 'intro-threshold', 'intro-inner', 'intro-connection'];
 
-/**
- * Hub panels. Layout (desktop): x/y = centre in % of the room, w = width in "room units"
- * (min of 1vw and 1.6svh), ar = aspect ratio, z = depth in px (negative = further away).
- */
-const panels = [
-  { slug: 'our-story', img: '/media/philosophy-hosts.webp', pos: '50% 40%', x: 18, y: 33, w: 15, ar: '4/5', z: -40 },
-  { slug: 'the-retreat', img: photoSrc('tambo-clearing', 1280), pos: '50% 50%', x: 37, y: 30, w: 20, ar: '3/4', z: 30 },
-  { slug: 'experiences', img: '/media/pillar-ceremonies.webp', pos: '50% 45%', x: 58, y: 23, w: 18, ar: '4/3', z: 0 },
-  { slug: 'accommodation', img: photoSrc('tambo-cabin', 1280), pos: '50% 50%', x: 80, y: 30, w: 15, ar: '3/4', z: -60 },
-  { slug: 'safety', img: '/media/pillar-safety.webp', pos: '63% 50%', x: 20, y: 76, w: 16, ar: '4/3', z: -20 },
-  { slug: 'preparation', img: '/media/pillar-journey.webp', pos: '45% 55%', x: 38.5, y: 76, w: 12, ar: '4/5', z: 10 },
-  { slug: 'faq', img: '/media/pillar-amazon.webp', pos: '40% 50%', x: 58, y: 64, w: 16, ar: '1/1', z: -30 },
-  { slug: 'contact', img: photoSrc('pavilion-cabin', 1280), pos: '50% 50%', x: 79, y: 75, w: 17, ar: '4/3', z: 20 },
-];
 
 
 const copy = {
@@ -57,20 +42,11 @@ const copy = {
     hero: 'Return to the <em>quiet</em> intelligence of the forest',
     heroSub: 'A small, carefully held retreat for traditional plant dietas and ayahuasca ceremonies, deep in the Peruvian Amazon.',
     begin: 'Choose where your <em>journey</em> begins',
-    fieldEyebrow: 'Explore the sanctuary',
     hubEyebrow: 'Destinations',
     hubTitle: 'Choose where to <em>begin</em>',
-    hubHint: 'Move to explore · Select a window to enter',
-    panels: {
-      'our-story': ['Our Story', 'How Sacred Vine began, and the people who hold it.'],
-      'the-retreat': ['The Retreat', 'A private reserve of rainforest, river and quiet.'],
-      experiences: ['Experiences', 'Ceremonies, plant dietas, baths and integration.'],
-      accommodation: ['Accommodation', 'Your own tambo among the trees.'],
-      safety: ['Safety & Screening', 'Medical screening and honest guidance, first.'],
-      preparation: ['Preparation & Expectations', 'How to prepare, and what to expect when you arrive.'],
-      faq: ['Frequently Asked Questions', 'Clear answers to the questions guests ask most.'],
-      contact: ['Contact & Bookings', 'Speak with our team or begin your application.'],
-    } as Record<string, [string, string]>,
+    beyond: ['A journey beyond', 'the ordinary'],
+    beyondSub: 'Ayahuasca retreats in the Amazon',
+    beyondLabel: 'A journey beyond the ordinary: discover Sacred Vine, from our story to contact and bookings',
   },
   es: {
     title: 'Retiro de Dieta de Plantas en la Amazonía Peruana',
@@ -81,20 +57,11 @@ const copy = {
     hero: 'Vuelve a la inteligencia <em>silenciosa</em> del bosque',
     heroSub: 'Un retiro pequeño y cuidadosamente sostenido para dietas tradicionales de plantas y ceremonias de ayahuasca, en lo profundo de la Amazonía peruana.',
     begin: 'Elige dónde comienza tu <em>viaje</em>',
-    fieldEyebrow: 'Explora el santuario',
     hubEyebrow: 'Destinos',
     hubTitle: 'Elige por dónde <em>empezar</em>',
-    hubHint: 'Muévete para explorar · Elige una ventana para entrar',
-    panels: {
-      'our-story': ['Nuestra Historia', 'Cómo nació Sacred Vine y las personas que lo sostienen.'],
-      'the-retreat': ['El Retiro', 'Una reserva privada de selva, río y silencio.'],
-      experiences: ['Experiencias', 'Ceremonias, dietas de plantas, baños e integración.'],
-      accommodation: ['Alojamiento', 'Tu propio tambo entre los árboles.'],
-      safety: ['Seguridad y Evaluación', 'Primero, evaluación médica y orientación honesta.'],
-      preparation: ['Preparación y Expectativas', 'Cómo prepararte y qué esperar al llegar.'],
-      faq: ['Preguntas Frecuentes', 'Respuestas claras a lo que más nos preguntan.'],
-      contact: ['Contacto y Reservas', 'Habla con nuestro equipo o comienza tu postulación.'],
-    } as Record<string, [string, string]>,
+    beyond: ['Un viaje más allá', 'de lo ordinario'],
+    beyondSub: 'Retiros de ayahuasca en la Amazonía',
+    beyondLabel: 'Un viaje más allá de lo ordinario: descubre Sacred Vine, desde nuestra historia hasta contacto y reservas',
   },
 }[lang];
 ---
@@ -158,50 +125,25 @@ const copy = {
 
   <!-- ============ STAGE 2: the navigation hub ============ -->
   <section id="hub" class="hub" aria-labelledby="hub-title">
-    <div class="hub-sky" aria-hidden="true">
-      <div class="hub-nebula"></div>
-      <Mist position="low" opacity={0.14} class="hub-mist" />
-      <Sparkles count={44} seed={23} class="hub-sparkles" />
+    <!-- The galaxy (owner image 1): a living 3D disc of stardust with a lattice of light at its heart -->
+    <div class="gx-stage" data-galaxy>
+      <canvas class="gx-canvas" aria-hidden="true"></canvas>
+      <header class="hub-head container-x">
+        <p class="eyebrow text-gold-soft/80">{copy.hubEyebrow}</p>
+        <h2 id="hub-title" class="mt-3 font-display text-[length:var(--text-title)] leading-[1.05]" set:html={copy.hubTitle} />
+      </header>
+
+      <!-- The multiverse: every package orbiting one centre -->
+      <Multiverse lang={lang} />
     </div>
 
-    <header class="hub-head container-x">
-      <p class="eyebrow text-gold-soft/80">{copy.hubEyebrow}</p>
-      <h2 id="hub-title" class="mt-3 font-display text-[length:var(--text-title)] leading-[1.05]" set:html={copy.hubTitle} />
-      <p class="hub-hint eyebrow mt-4">{copy.hubHint}</p>
-    </header>
-
-    <!-- The multiverse: every package orbiting one centre -->
-    <Multiverse lang={lang} />
-
-    <!-- The eight destinations -->
-    <div class="hub-field">
-      <div class="hub-room" aria-hidden="true">
-        <canvas class="hub-canvas"></canvas>
-        <div class="hub-beam"></div>
-        <div class="hub-floor"><span></span><span></span><span></span></div>
-      </div>
-      <p class="hub-field__head eyebrow container-x">{copy.fieldEyebrow}</p>
-      <ul class="hub-panels">
-        {panels.map((p, i) => {
-          const [title, text] = copy.panels[p.slug];
-          return (
-            <li class="hub-slot" data-low={p.y > 55 ? '' : undefined} style={`--x:${p.x};--y:${p.y};--w:${p.w};--ar:${p.ar};--z:${p.z};--i:${i}`}>
-              <a href={href(lang, p.slug)} class="hub-panel" data-voyage data-cursor={ui.discover}>
-                <span class="hub-panel__frame">
-                  <img src={p.img} alt="" loading="lazy" decoding="async" class="media-grade" style={`object-position:${p.pos}`} />
-                  <span class="hub-panel__shade"></span>
-                  <span class="hub-panel__sheen"></span>
-                </span>
-                <span class="hub-panel__label">
-                  <span class="index-num" data-pagefind-ignore>{String(i + 1).padStart(2, '0')}</span>
-                  <span class="hub-panel__title font-display">{title}</span>
-                  <span class="hub-panel__text">{text}</span>
-                </span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+    <!-- The sunrise (owner image 2): one golden link into the long Discover page -->
+    <div class="horizon" data-horizon>
+      <canvas class="horizon__gl" aria-hidden="true"></canvas>
+      <a href={href(lang, 'discover')} class="horizon__link" data-sunrise aria-label={copy.beyondLabel}>
+        <span class="horizon__title font-display"><span>{copy.beyond[0]}</span><span>{copy.beyond[1]}</span></span>
+        <span class="horizon__sub">{copy.beyondSub}</span>
+      </a>
     </div>
   </section>
 </Base>
@@ -210,4 +152,5 @@ const copy = {
   import '../../scripts/immersive';
   import '../../scripts/hub';
   import '../../scripts/verse';
+  import '../../scripts/horizon';
 </script>
