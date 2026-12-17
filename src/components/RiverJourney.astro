@@ -33,13 +33,11 @@ const c = {
     sinchicuy: 'Sinchicuy',
     retreat: 'Retreat centre',
     glance: 'Your journey at a glance',
-    steps: [
-      'International flight to Lima, Peru.',
-      'Domestic flight from Lima to Iquitos.',
-      'Airport pickup and welcome by Augusto.',
-      'Boat journey along the Amazon River.',
-      'Arrival at Sinchicuy village.',
-      'Final walk to the retreat centre.',
+    // the six steps, kept as sentences (owner, 2026-12-17)
+    glanceText: [
+      'You take an international flight to Lima, Peru, then a domestic flight from Lima to Iquitos.',
+      'At Iquitos airport, Augusto picks you up and welcomes you.',
+      'From there, a boat journey carries you along the Amazon River to Sinchicuy village, and a final walk brings you to the retreat centre.',
     ],
     videoSoon: 'Film of this part of the journey coming soon',
   },
@@ -57,13 +55,10 @@ const c = {
     sinchicuy: 'Sinchicuy',
     retreat: 'Centro de retiro',
     glance: 'Tu viaje de un vistazo',
-    steps: [
-      'Vuelo internacional a Lima, Perú.',
-      'Vuelo nacional de Lima a Iquitos.',
-      'Recojo en el aeropuerto y bienvenida de Augusto.',
-      'Viaje en bote por el río Amazonas.',
-      'Llegada al pueblo de Sinchicuy.',
-      'Caminata final hasta el centro de retiro.',
+    glanceText: [
+      'Tomas un vuelo internacional a Lima, Perú, y luego un vuelo nacional de Lima a Iquitos.',
+      'En el aeropuerto de Iquitos, Augusto te recoge y te da la bienvenida.',
+      'Desde allí, un viaje en bote te lleva por el río Amazonas hasta el pueblo de Sinchicuy, y una caminata final te trae al centro de retiro.',
     ],
     videoSoon: 'Pronto: el video de esta parte del viaje',
   },
@@ -153,14 +148,7 @@ const WALK = 'M100 330 C 70 360, 120 390, 92 420 S 70 480, 120 520';
 
   <div class="container-x rj__glance">
     <h2 class="eyebrow text-gold-soft" data-reveal>{c.glance}</h2>
-    <ol class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-      {c.steps.map((s, i) => (
-        <li class="glass-card !p-5" data-reveal style={`--d:${i * 0.06}s`}>
-          <span class="font-display text-gold" data-pagefind-ignore>{i + 1}</span>
-          <p class="mt-2 text-sm leading-relaxed text-bone/85">{s}</p>
-        </li>
-      ))}
-    </ol>
+    <p class="rj__glance-text" data-reveal>{c.glanceText.join(' ')}</p>
   </div>
 </section>
 
@@ -276,6 +264,15 @@ const WALK = 'M100 330 C 70 360, 120 390, 92 420 S 70 480, 120 520';
   .rj__cue { display: none; }
   .rj__map, .rj__progress { display: none; }
   .rj__glance { padding-top: 5rem; padding-bottom: 6rem; }
+  .rj__glance-text {
+    margin-top: 1.6rem;
+    max-width: 50rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 1rem + 1.2vw, 2.1rem);
+    line-height: 1.5;
+    color: rgb(251 244 230 / 0.9);
+    text-wrap: pretty;
+  }
 
   /* ---------- Live: one pinned stage, scenes crossfade as you scroll ---------- */
   :global(.rj--live) .rj__track { height: calc(var(--n) * 115svh + 60svh); }

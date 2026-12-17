@@ -12,7 +12,7 @@ Goal: a high-end, calm, premium site with excellent UI/UX that builds trust with
 - Claude GitHub App was installed on the owner's account so Claude can push.
 
 ## Workflow (owner, 2026-12-16: batching is back ON to save Netlify build credits)
-- **Current batch** (started 2026-12-16 with the /retreats top change, commit ebe6fd4): every change is committed and pushed to the working `claude/*` branch as soon as it is made and checked, so the branch always holds exactly what was built. Nothing goes to `main` until the owner says to merge and publish the batch; then the whole branch is merged into `main` in one go (one Netlify build), and the live deploy is checked against the merged commit.
+- **Current batch** (started 2026-12-17 with the Our Story / journey-at-a-glance changes; the previous batch went live at 60146c1): every change is committed and pushed to the working `claude/*` branch as soon as it is made and checked, so the branch always holds exactly what was built. Nothing goes to `main` until the owner says to merge and publish the batch; then the whole branch is merged into `main` in one go (one Netlify build), and the live deploy is checked against the merged commit.
 - Pushes to `claude/*` branches cost no Netlify builds (branch deploys and previews are ignored in `netlify.toml`).
 - (2026-12-11 to 2026-12-16 batching was off: each change was merged on its own.)
 - Deploy previews and branch deploys stay switched off in `netlify.toml` (`ignore = "exit 0"`) to save build credits; only `main` is built. Check changes locally (build + Playwright).
@@ -68,7 +68,8 @@ The owner wants the site to feel like an immersive digital universe: cosmic spac
 - Booking pages use `noindex` (Base prop) and are left out of the sitemap and site search.
 
 ## Content update (owner, 2026-12-11)
-- Our Story: "What guides us" (6 themes) + "We are here to change lives" (owner text), Vision title only, photo slots moved below, team.
+- Our Story (revised 2026-12-17): the chapter header shows only "Our Story" (no headline or lede); "We are here to change lives" first, then 01 "What guides us" with the 6 themes written as one sentence (no boxes); Vision and the two photo slots removed; 02 "Who will hold your stay" with the owner's portraits (`public/media/team/`): Founder · Guest care & integration, Maestro, Maestra (names still to confirm).
+- "Your journey at a glance" (river journey, `RiverJourney.astro`): the six steps written as sentences, no boxes (2026-12-17).
 - The Retreat: hero title only; 5 photo cards (Main hall, Retreat room ×2, The maloca, The land: real photos to come); 02 Facilities heading only; 03 Gardens & surroundings heading only; Programmes removed; 04 Our location (Lima → Iquitos → boat on the Amazon River → Sinchicuy → walk) with "Your journey at a glance", anchor `#location`.
 - Preparation is now "Preparation & Expectations" (owner copy). FAQ has the owner's questions and contacts (Augusto Guerra Macedo, Michelle Martin).
 - Location: Sinchicuy on the Amazon River; nearest airport Iquitos (IQT). Augusto meets guests at the airport.
