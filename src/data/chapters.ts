@@ -83,7 +83,7 @@ export const BEATS: Beat[] = [
     es: { t: 'El largo <em>camino de tierra</em>', d: 'Desde el pueblo, haces la caminata final por el largo camino de tierra hacia el centro de retiro.' },
   },
   {
-    key: 'arrive', scene: 'canopy', photo: 'tambo-clearing', video: null, at: 0.93,
+    key: 'arrive', scene: 'canopy', photo: 'tambo-clearing', video: clip('06-arrive'), at: 0.93,
     en: { t: 'Arriving at the <em>retreat centre</em>', d: 'At the end of the track, you arrive at our retreat centre, nestled in Sinchicuy along the Amazon River.' },
     es: { t: 'Llegada al <em>centro de retiro</em>', d: 'Al final del camino llegas a nuestro centro de retiro, ubicado en Sinchicuy a orillas del río Amazonas.' },
   },
