@@ -12,11 +12,9 @@ export type Chapter = { slug: string; img?: string; pos?: string };
 /** Order on the page. img = the hub card photo, used for the chapter header where there is one. */
 export const CHAPTERS: Chapter[] = [
   { slug: 'our-story', img: '/media/philosophy-hosts.webp', pos: '50% 40%' },
-  { slug: 'the-retreat', img: photoSrc('tambo-clearing', 2000), pos: '50% 50%' },
+  { slug: 'accommodation', img: photoSrc('tambo-cabin', 2000), pos: '50% 50%' },
   { slug: 'preparation', img: '/media/pillar-journey.webp', pos: '45% 55%' },
   { slug: 'experiences', img: '/media/pillar-ceremonies.webp', pos: '50% 45%' },
-  { slug: 'ceremonies' },
-  { slug: 'accommodation', img: photoSrc('tambo-cabin', 2000), pos: '50% 50%' },
   { slug: 'the-amazon', img: '/media/pillar-amazon.webp', pos: '40% 50%' },
   { slug: 'safety', img: '/media/pillar-safety.webp', pos: '63% 50%' },
   { slug: 'films' },
@@ -26,7 +24,9 @@ export const CHAPTERS: Chapter[] = [
 ];
 
 /** Slugs that now live as sections of /discover (plus the opening, #location). */
-export const SECTION_SLUGS = new Set(['location', ...CHAPTERS.map((c) => c.slug)]);
+/** 'the-retreat' and 'ceremonies' were folded in (owner, 2026-12-17): #the-retreat is now on
+ * Accommodation and #ceremonies on Expectations, so old links still land in the right place. */
+export const SECTION_SLUGS = new Set(['location', 'the-retreat', 'ceremonies', ...CHAPTERS.map((c) => c.slug)]);
 
 /**
  * The river journey that opens /discover: one beat per step, scroll-driven.

@@ -4,189 +4,100 @@ import ChapterHead from '../components/ChapterHead.astro';
 import SectionHead from '../components/SectionHead.astro';
 import { href } from '../i18n/ui';
 import type { Lang } from '../config';
-import { photoSrc, photoSrcset } from '../lib/media';
+import '../styles/editorial.css';
 
 const { lang } = Astro.props as { lang: Lang };
 
 const c = {
   en: {
     title: 'Preparation & Expectations',
-    desc: 'How to prepare for your retreat at Sacred Vine (food, body and mind) and what to expect when you arrive: daily life, accommodation and facilities.',
+    desc: 'How to prepare for your retreat at Sacred Vine (food, body and mind) and what to expect when you arrive: daily life, accommodation, ceremonies and the plant dieta.',
     hero: 'Preparation <em>&</em> Expectations',
     heroAlt: 'A guest seated on a mattress receives a small cup from a man in embroidered clothing, beside a woman in traditional dress, inside a thatched space',
     warnTitle: 'Your medication',
     warn: 'Ayahuasca can interact dangerously with some medications, including antidepressants. Disclose everything during screening, and never stop or change a medication without your own doctor.',
     warnCta: 'Safety & Screening',
     prepTitle: '<em>Preparation</em>',
-    prepIntro: 'As you prepare for your retreat, we encourage you to become mindful of your eating habits, choose nourishing foods and allow yourself time to establish a balanced routine.',
-    food: [
-      { h: 'Reduce processed foods', d: 'Limit highly processed meals, packaged snacks and foods with excessive additives.' },
-      { h: 'Reduce excess sugar', d: 'Cut back on sugary drinks, sweets and heavily sweetened foods.' },
-      { h: 'Avoid alcohol', d: 'Do not drink alcohol in the preparation period, following the retreat’s stated policy.' },
-      { h: 'Avoid recreational drugs', d: 'Disclose any recent use and follow the centre’s safety requirements.' },
-      { h: 'Eat fresh foods', d: 'Choose fresh vegetables, fruits and other minimally processed foods.' },
-      { h: 'Choose simple meals', d: 'Opt for uncomplicated meals that are easy to digest.' },
+    prep: [
+      { t: '', p: ['As you prepare for your retreat, we encourage you to become mindful of your eating habits, choose nourishing foods and allow yourself time to establish a balanced routine.'] },
+      { t: 'Food', p: ['<em>Reduce processed foods</em> by limiting highly processed meals, packaged snacks and foods with excessive additives, and <em>reduce excess sugar</em> by cutting back on sugary drinks, sweets and heavily sweetened foods. <em>Avoid alcohol</em> in the preparation period, following the retreat’s stated policy, and <em>avoid recreational drugs</em>: disclose any recent use and follow the centre’s safety requirements. <em>Eat fresh foods</em> such as fresh vegetables, fruits and other minimally processed foods, and <em>choose simple meals</em> that are easy to digest.'] },
+      { t: 'The weeks before', p: ['Preparation begins weeks before you travel, and after acceptance you receive a full preparation guide. Complete medical screening and follow any medication guidance from your own doctor. Follow a simple pre-retreat diet for at least two weeks, with no pork, alcohol or recreational drugs, and less salt, sugar and processed food. Abstain from sexual activity for at least one week before the retreat, reflect on your intentions, and attend a preparation call with our team.'] },
+      { t: 'Body and mind', p: ['A journey into the Amazon River can be tiring on the body, so be prepared to build strength for the stay. There will be some down time during the dietas, so be mentally and emotionally prepared to be away from all the noise that we usually have in daily life.'] },
+      { t: 'Remember', p: ['Remember to bring insect repellent and a torch or headlamp.'], link: 'Important travel information' },
     ],
-    body: [
-      { h: 'Physical preparation', d: 'A journey into the Amazon River can be tiring on the body, so be prepared to build strength for the stay.' },
-      { h: 'Mental and emotional preparation', d: 'There will be some down time during the dietas, so be mentally prepared to be away from all the noise that we usually have in daily life.' },
-    ],
-    remember: 'Remember',
-    bring: ['Insect repellent', 'Torch or headlamp'],
-    travel: 'Important travel information',
     expTitle: '<em>Expectations</em>',
-    arrival: 'Upon arriving at our retreat centre, you will be warmly welcomed by our team.',
-    arrivalSteps: ['First, settle into your accommodation.', 'Then receive an overview of daily activities, your itinerary, meals, ceremonies and scheduled rest periods.'],
-    dailyTitle: 'Daily life at the retreat',
-    dailyIntro: 'Depending on your retreat program, your days may include:',
-    daily: ['Scheduled meals and refreshments.', 'Time to relax and enjoy the natural surroundings.', 'Rest and recovery periods.', 'Scheduled ceremonies, where applicable.', 'Integration and group discussions.'],
-    facTitle: 'Accommodation and facilities',
-    fac: ['Shared or private accommodation, depending on the booking.', 'Sleeping arrangements and bedding.', 'Bathroom and shower facilities.', 'Meal and dining arrangements.', 'Drinking water availability.', 'Electricity and charging facilities, where available.', 'Internet and mobile reception, where available.'],
+    exp: [
+      { t: '', p: ['Upon arriving at our retreat centre, you will be warmly welcomed by our team. First, you settle into your accommodation; then you receive an overview of daily activities, your itinerary, meals, ceremonies and scheduled rest periods.'] },
+      { t: 'Daily life at the retreat', p: ['Depending on your retreat program, your days may include scheduled meals and refreshments, time to relax and enjoy the natural surroundings, rest and recovery periods, scheduled ceremonies where applicable, and integration and group discussions.'] },
+      { t: 'Accommodation and facilities', p: ['Accommodation is shared or private, depending on the booking. You will find out about sleeping arrangements and bedding, bathroom and shower facilities, meal and dining arrangements and drinking water, as well as electricity and charging facilities, internet and mobile reception, where available.'] },
+      { id: 'ceremonies', t: 'Ceremony', p: ['Ceremonies are held with <em>icaros</em>, <em>mapacho</em> and <em>flower baths</em>.'] },
+      { t: 'What actually happens', p: ['In the afternoon there is a light, early meal and rest; no food is eaten for several hours before ceremony. At dusk, guests gather in the maloca, where each person has a mattress, blanket, bucket and tissues, and facilitators review intentions and safety. The maestro and maestra open the space with icaros and mapacho smoke, and the medicine is served individually, in doses adjusted for each guest. Effects usually last four to six hours; purging (vomiting) is common and considered part of the cleansing, and facilitators remain present and available throughout. The ceremony is closed with song, and guests rest in the maloca or are accompanied back to their room. In the morning there is a gentle breakfast and an integration circle to share, listen and make sense of the night.'] },
+      { t: 'The plant dieta', p: ['A dieta is the heart of Amazonian plant medicine. You drink a preparation of one master plant, chosen by the maestro or maestra, while following a strict, bland diet with no salt, sugar, oil or spices, and spending much of your time in quiet solitude in your room. Dietas are closed in ceremony and followed by a period of continued restrictions at home. Each stage is explained before you begin, and you are free to ask questions or stop at any time.'] },
+      { t: 'How we hold the space', p: ['We keep groups small, with a high ratio of facilitators to guests. There is no physical contact without clear, prior consent, and no other substances are given or permitted in ceremony. Trained staff are awake and present throughout every ceremony, with clear emergency procedures and access to medical support, and you may decline any ceremony, plant or practice at any time.'] },
+    ],
   },
   es: {
     title: 'Preparación y Expectativas',
-    desc: 'Cómo prepararte para tu retiro en Sacred Vine (alimentación, cuerpo y mente) y qué esperar al llegar: la vida diaria, el alojamiento y las instalaciones.',
+    desc: 'Cómo prepararte para tu retiro en Sacred Vine (alimentación, cuerpo y mente) y qué esperar al llegar: la vida diaria, el alojamiento, las ceremonias y la dieta de plantas.',
     hero: 'Preparación <em>y</em> Expectativas',
     heroAlt: 'Una huésped sentada sobre un colchón recibe una pequeña taza de un hombre con ropa bordada, junto a una mujer con vestido tradicional, dentro de un espacio de hoja',
     warnTitle: 'Tus medicamentos',
     warn: 'La ayahuasca puede interactuar de forma peligrosa con algunos medicamentos, incluidos los antidepresivos. Decláralo todo durante la evaluación y nunca suspendas ni cambies un medicamento sin tu propio médico.',
     warnCta: 'Seguridad y Evaluación',
     prepTitle: '<em>Preparación</em>',
-    prepIntro: 'Mientras te preparas para tu retiro, te animamos a tomar conciencia de tus hábitos alimenticios, elegir alimentos nutritivos y darte tiempo para establecer una rutina equilibrada.',
-    food: [
-      { h: 'Reduce los alimentos procesados', d: 'Limita las comidas muy procesadas, los snacks envasados y los alimentos con exceso de aditivos.' },
-      { h: 'Reduce el exceso de azúcar', d: 'Disminuye las bebidas azucaradas, los dulces y los alimentos muy endulzados.' },
-      { h: 'Evita el alcohol', d: 'No bebas alcohol durante el periodo de preparación, según la política del retiro.' },
-      { h: 'Evita las drogas recreativas', d: 'Declara cualquier consumo reciente y sigue los requisitos de seguridad del centro.' },
-      { h: 'Come alimentos frescos', d: 'Elige verduras, frutas frescas y otros alimentos mínimamente procesados.' },
-      { h: 'Elige comidas sencillas', d: 'Opta por comidas simples y fáciles de digerir.' },
+    prep: [
+      { t: '', p: ['Mientras te preparas para tu retiro, te animamos a tomar conciencia de tus hábitos alimenticios, elegir alimentos nutritivos y darte tiempo para establecer una rutina equilibrada.'] },
+      { t: 'Alimentación', p: ['<em>Reduce los alimentos procesados</em> limitando las comidas muy procesadas, los snacks envasados y los alimentos con exceso de aditivos, y <em>reduce el exceso de azúcar</em> disminuyendo las bebidas azucaradas, los dulces y los alimentos muy endulzados. <em>Evita el alcohol</em> durante el periodo de preparación, según la política del retiro, y <em>evita las drogas recreativas</em>: declara cualquier consumo reciente y sigue los requisitos de seguridad del centro. <em>Come alimentos frescos</em>, como verduras, frutas y otros alimentos mínimamente procesados, y <em>elige comidas sencillas</em> y fáciles de digerir.'] },
+      { t: 'Las semanas previas', p: ['La preparación comienza semanas antes de viajar, y tras ser aceptado recibirás una guía completa. Completa la evaluación médica y sigue las indicaciones de tu propio médico sobre medicamentos. Sigue una dieta sencilla al menos dos semanas antes, sin cerdo, alcohol ni drogas recreativas, y con menos sal, azúcar y alimentos procesados. Abstente de actividad sexual al menos una semana antes del retiro, reflexiona sobre tus intenciones y asiste a una llamada de preparación con nuestro equipo.'] },
+      { t: 'Cuerpo y mente', p: ['Un viaje por el río Amazonas puede ser cansado para el cuerpo, así que prepárate para fortalecerte antes de la estadía. Durante las dietas habrá momentos de calma, así que prepárate mental y emocionalmente para estar lejos de todo el ruido que solemos tener en la vida diaria.'] },
+      { t: 'Recuerda', p: ['Recuerda traer repelente de insectos y una linterna o linterna frontal.'], link: 'Información importante de viaje' },
     ],
-    body: [
-      { h: 'Preparación física', d: 'Un viaje por el río Amazonas puede ser cansado para el cuerpo, así que prepárate para fortalecerte antes de la estadía.' },
-      { h: 'Preparación mental y emocional', d: 'Durante las dietas habrá momentos de calma, así que prepárate mentalmente para estar lejos de todo el ruido que solemos tener en la vida diaria.' },
-    ],
-    remember: 'Recuerda',
-    bring: ['Repelente de insectos', 'Linterna o linterna frontal'],
-    travel: 'Información importante de viaje',
     expTitle: '<em>Expectativas</em>',
-    arrival: 'Al llegar a nuestro centro de retiro, nuestro equipo te dará una cálida bienvenida.',
-    arrivalSteps: ['Primero, instálate en tu alojamiento.', 'Luego recibe un resumen de las actividades diarias, tu itinerario, las comidas, las ceremonias y los periodos de descanso programados.'],
-    dailyTitle: 'La vida diaria en el retiro',
-    dailyIntro: 'Según tu programa, tus días pueden incluir:',
-    daily: ['Comidas y refrigerios programados.', 'Tiempo para relajarte y disfrutar del entorno natural.', 'Periodos de descanso y recuperación.', 'Ceremonias programadas, cuando corresponda.', 'Integración y conversaciones grupales.'],
-    facTitle: 'Alojamiento e instalaciones',
-    fac: ['Alojamiento compartido o privado, según la reserva.', 'Camas y ropa de cama.', 'Baños y duchas.', 'Comidas y comedor.', 'Disponibilidad de agua potable.', 'Electricidad y carga de dispositivos, donde esté disponible.', 'Internet y señal móvil, donde esté disponible.'],
+    exp: [
+      { t: '', p: ['Al llegar a nuestro centro de retiro, nuestro equipo te dará una cálida bienvenida. Primero te instalas en tu alojamiento; luego recibes un resumen de las actividades diarias, tu itinerario, las comidas, las ceremonias y los periodos de descanso programados.'] },
+      { t: 'La vida diaria en el retiro', p: ['Según tu programa, tus días pueden incluir comidas y refrigerios programados, tiempo para relajarte y disfrutar del entorno natural, periodos de descanso y recuperación, ceremonias programadas cuando corresponda, e integración y conversaciones grupales.'] },
+      { t: 'Alojamiento e instalaciones', p: ['El alojamiento es compartido o privado, según la reserva. Conocerás las camas y la ropa de cama, los baños y duchas, las comidas y el comedor y el agua potable, así como la electricidad y la carga de dispositivos, el internet y la señal móvil, donde estén disponibles.'] },
+      { id: 'ceremonies', t: 'Ceremonia', p: ['Las ceremonias se acompañan de <em>ícaros</em>, <em>mapacho</em> y <em>baños de flores</em>.'] },
+      { t: 'Lo que realmente sucede', p: ['Por la tarde hay una comida ligera y temprana, y descanso; no se come durante varias horas antes de la ceremonia. Al atardecer, los huéspedes se reúnen en la maloca, donde cada persona tiene colchoneta, manta, balde y pañuelos, y los facilitadores repasan intenciones y seguridad. El maestro y la maestra abren el espacio con ícaros y humo de mapacho, y la medicina se sirve de forma individual, con dosis ajustadas a cada persona. Los efectos suelen durar entre cuatro y seis horas; la purga (vómito) es común y se considera parte de la limpieza, y los facilitadores permanecen presentes y disponibles en todo momento. La ceremonia se cierra con cantos, y los huéspedes descansan en la maloca o son acompañados de vuelta a su habitación. Por la mañana hay un desayuno suave y un círculo de integración para compartir, escuchar y dar sentido a la noche.'] },
+      { t: 'La dieta de plantas', p: ['La dieta es el corazón de la medicina de plantas amazónica. Bebes una preparación de una planta maestra, elegida por el maestro o la maestra, mientras sigues una alimentación estricta y sencilla, sin sal, azúcar, aceite ni especias, y pasas gran parte del tiempo en silencio y soledad en tu habitación. Las dietas se cierran en ceremonia y van seguidas de un periodo de restricciones en casa. Cada etapa se explica antes de empezar, y eres libre de preguntar o detenerte en cualquier momento.'] },
+      { t: 'Cómo sostenemos el espacio', p: ['Mantenemos grupos pequeños, con una alta proporción de facilitadores por huésped. No hay contacto físico sin consentimiento claro y previo, y no se ofrecen ni se permiten otras sustancias en ceremonia. Personal capacitado permanece despierto y presente en cada ceremonia, con protocolos de emergencia claros y acceso a apoyo médico, y puedes rechazar cualquier ceremonia, planta o práctica en cualquier momento.'] },
+    ],
   },
 }[lang];
----
 
+type Row = { id?: string; t: string; p: string[]; link?: string };
+---
 <article id="preparation" class="chapter" data-chapter>
   <ChapterHead slug="preparation" lang={lang} scene="dawn" seed={11} src="/media/pillar-journey.webp" alt={c.heroAlt} index="✦" title={c.hero} />
 
-  <!-- Safety note, kept short and easy to find -->
-  <section class="pt-16 md:pt-24">
-    <div class="container-x">
-      <div class="glass-card flex flex-col gap-5 border-gold/40 md:flex-row md:items-center md:justify-between" data-reveal>
-        <div class="max-w-2xl">
-          <p class="eyebrow text-gold">{c.warnTitle}</p>
-          <p class="mt-3 leading-relaxed text-bone/85">{c.warn}</p>
-        </div>
-        <a href={href(lang, 'safety')} class="btn btn-ghost shrink-0" data-magnetic><span>{c.warnCta}</span></a>
-      </div>
-    </div>
-  </section>
+  <div class="ed">
+    <!-- Safety note, kept short and easy to find -->
+    <section class="container-x pt-16 md:pt-24">
+      <p class="ed-note" data-reveal>
+        <strong>{c.warnTitle}</strong>
+        {c.warn}
+        <a href={href(lang, 'safety')} class="ed-link" style="display:flex;width:max-content">{c.warnCta} <span aria-hidden="true">→</span></a>
+      </p>
+    </section>
 
-  <!-- 01 Preparation -->
-  <section class="py-24 md:py-36">
-    <div class="container-x">
-      <div class="grid gap-10 lg:grid-cols-12">
-        <SectionHead index="01" title={c.prepTitle} class="lg:col-span-5" />
-        <p class="self-end text-lg leading-relaxed text-bone/80 lg:col-span-6 lg:col-start-7" data-reveal>{c.prepIntro}</p>
-      </div>
-
-      <ul class="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {c.food.map((f, i) => (
-          <li class="glass-card" data-reveal style={`--d:${(i % 3) * 0.08}s`}>
-            <span data-pagefind-ignore class="index-num text-gold">0{i + 1}</span>
-            <h3 class="mt-4 font-display text-[1.7rem] leading-tight">{f.h}</h3>
-            <p class="mt-3 leading-relaxed text-bone/70">{f.d}</p>
-          </li>
-        ))}
-      </ul>
-
-      <div class="mt-6 grid gap-4 md:grid-cols-2">
-        {c.body.map((b, i) => (
-          <div class="glass-card" data-reveal style={`--d:${i * 0.1}s`}>
-            <h3 class="font-display text-3xl">{b.h}</h3>
-            <p class="mt-4 leading-relaxed text-bone/75">{b.d}</p>
-          </div>
-        ))}
-      </div>
-
-      <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-bone/10 pt-8" data-reveal>
-        <span class="eyebrow mr-2 text-gold-soft">{c.remember}</span>
-        {c.bring.map((b) => <span class="pill">{b}</span>)}
-        <a href={href(lang, 'location')} class="pill pill--link">{c.travel} <span aria-hidden="true">→</span></a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 02 Expectations -->
-  <section class="relative overflow-hidden py-24 md:py-36">
-    <div class="absolute inset-[-12%_0]" data-parallax="0.25">
-      <img src={photoSrc('tambo-clearing', 1280)} srcset={photoSrcset('tambo-clearing')} sizes="100vw" alt="" loading="lazy" class="media-grade h-full w-full object-cover" />
-    </div>
-    <div class="absolute inset-0 bg-gradient-to-b from-forest-950 via-forest-950/75 to-forest-950"></div>
-    <div class="container-x relative">
-      <div class="grid gap-10 lg:grid-cols-12">
-        <SectionHead index="02" title={c.expTitle} class="lg:col-span-5" />
-        <div class="lg:col-span-6 lg:col-start-7" data-reveal>
-          <p class="text-lg leading-relaxed text-bone/85">{c.arrival}</p>
-          <ol class="mt-6 space-y-3">
-            {c.arrivalSteps.map((s, i) => (
-              <li class="flex gap-4 leading-relaxed text-bone/80">
-                <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-gold/60 font-display text-sm text-gold-soft" data-pagefind-ignore>{i + 1}</span>{s}
-              </li>
+    {[
+      { index: '01', title: c.prepTitle, rows: c.prep as Row[] },
+      { index: '02', title: c.expTitle, rows: c.exp as Row[] },
+    ].map((part) => (
+      <section class="ed-part container-x">
+        <div class="ed-part__grid">
+          <SectionHead index={part.index} eyebrow="" title={part.title} class="ed-part__head" />
+          <div class="ed-part__body">
+            {part.rows.map((r) => (
+              <div class="ed-row" id={r.id} data-reveal>
+                {r.t && <h3>{r.t}</h3>}
+                {r.p.map((x) => <p set:html={x} />)}
+                {r.link && <a href={href(lang, 'location')} class="ed-link">{r.link} <span aria-hidden="true">→</span></a>}
+              </div>
             ))}
-          </ol>
+          </div>
         </div>
-      </div>
-
-      <div class="mt-16 grid gap-6 lg:grid-cols-2">
-        <div class="glass-card" data-reveal>
-          <h3 class="font-display text-3xl">{c.dailyTitle}</h3>
-          <p class="mt-3 text-bone/70">{c.dailyIntro}</p>
-          <ul class="mt-6">
-            {c.daily.map((d) => <li class="flex items-start gap-3 border-b border-bone/10 py-3.5 text-bone/85 last:border-0"><span class="mt-2.5 h-1.5 w-1.5 shrink-0 rotate-45 bg-gold"></span>{d}</li>)}
-          </ul>
-        </div>
-        <div class="glass-card" data-reveal style="--d:.12s">
-          <h3 class="font-display text-3xl">{c.facTitle}</h3>
-          <ul class="mt-6">
-            {c.fac.map((d) => <li class="flex items-start gap-3 border-b border-bone/10 py-3.5 text-bone/85 last:border-0"><span class="mt-2.5 h-1.5 w-1.5 shrink-0 rotate-45 bg-gold"></span>{d}</li>)}
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
+      </section>
+    ))}
+  </div>
 </article>
-
-<style>
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.55rem 1.1rem;
-    border-radius: 999px;
-    border: 1px solid rgb(242 214 151 / 0.3);
-    background: rgb(255 255 255 / 0.04);
-    font-size: 0.92rem;
-    color: rgb(251 244 230 / 0.88);
-  }
-  .pill--link {
-    border-color: rgb(212 162 76 / 0.6);
-    color: var(--color-gold-soft);
-    transition: background-color 0.4s, border-color 0.4s;
-  }
-  .pill--link:hover { background: rgb(212 162 76 / 0.14); border-color: var(--color-gold); }
-</style>
