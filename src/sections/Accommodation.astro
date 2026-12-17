@@ -1,35 +1,72 @@
 ---
+/**
+ * Accommodation (owner brief, 2026-12-17): a high-end architectural showcase, the arrival at
+ * the retreat. It also holds what used to be The Retreat's stay section and photo cards.
+ *   I.   The film: the owner's main hall film, full length, full bleed, opening from a
+ *        cinematic letterbox as you scroll in; muted, looping through a soft dip to warm black.
+ *   01   The room: the owner's text and the four features, set like an architect's spec line.
+ *   II.  Editorial spreads: Room one, Room two (two photos each, overlapping, mirrored) and
+ *        the maloca (three photos in a mosaic). Each shot opens with a slow clip-and-settle,
+ *        drifts with the scroll, and catches a pass of warm light once.
+ *   02   Everyday care (kept).
+ * Subtle drifting mist and fine film grain belong to this section (owner request; the
+ * site-wide rule keeps .mist for the home page only, so these use their own classes).
+ * Motion: src/scripts/showcase.ts. Styles: src/styles/showcase.css. Without JS or with reduced
+ * motion everything is shown at rest and the film waits for a Play button.
+ */
+import '../styles/showcase.css';
 import ChapterHead from '../components/ChapterHead.astro';
-/** Accommodation: the private tambos and shared spaces. Facts come from The Retreat page; unknowns are bracketed. */
 import SectionHead from '../components/SectionHead.astro';
-import Scene from '../components/Scene.astro';
-import Mist from '../components/Mist.astro';
 import { href } from '../i18n/ui';
 import type { Lang } from '../config';
-import { photoSrc, photoSrcset } from '../lib/media';
 
 const { lang } = Astro.props as { lang: Lang };
+
+const M = '/media/stay';
+type Shot = { src: string; w: number; h: number; alt: string };
+const shot = (name: string, w: number, h: number, alt: string): Shot => ({ src: name, w, h, alt });
 
 const c = {
   en: {
     title: 'Accommodation',
-    desc: 'Private raised tambos with thatched roofs, private bathrooms and terraces facing the trees, plus the shared spaces of the reserve.',
     eyebrow: 'Accommodation',
-    hero: 'Your own <em>tambo</em> in the trees',
     heroAlt: 'A thatched pavilion beside a wooden cabin in a rainforest clearing',
     lede: 'A simple, considered home in the forest: somewhere to rest, reflect and listen during your stay.',
-    tamboEyebrow: 'The tambo',
-    tamboTitle: 'Built of wood, palm and <em>quiet</em>',
-    tambo: [
-      'Each guest stays in a private tambo: a traditional raised wooden dwelling with a thatched roof, screened against insects and open to the sounds of the forest. During a dieta, your tambo becomes your sanctuary for rest, reflection and solitude.',
-      'Interiors are simple and considered: natural materials, a comfortable bed with mosquito net, a private bathroom, a hammock and a small terrace facing the trees. [Exact specifications to be confirmed.]',
+    filmEyebrow: 'Sinchicuy · Amazon River',
+    filmTitle: 'The main <em>hall</em>',
+    play: 'Play the film',
+    roomEyebrow: 'The room',
+    roomTitle: 'Built of wood, palm and <em>quiet</em>',
+    room: 'Each guest stays in a private room: a traditional raised wooden dwelling with a thatched roof, screened against insects and open to the sounds of the forest. During a dieta, your room becomes your sanctuary for rest, reflection and solitude.',
+    features: ['Private room', 'Private bathroom', 'Shower', 'Mosquito-screened'],
+    spaces: [
+      {
+        num: 'I', name: 'Room <em>one</em>', note: 'Private room',
+        shots: [
+          shot('room1-a', 1344, 756, 'Room one: a raised wooden room with a red roof on a grassy rise beneath tall rainforest trees'),
+          shot('room1-b', 1344, 756, 'The screened veranda of room one, with a hammock and wooden steps'),
+        ],
+      },
+      {
+        num: 'II', name: 'Room <em>two</em>', note: 'Private room',
+        shots: [
+          shot('room2-a', 1344, 756, 'Room two at the end of a footpath through banana plants and red ginger flowers'),
+          shot('room2-b', 1344, 756, 'The veranda and screened walls of room two among banana leaves'),
+        ],
+      },
+      {
+        num: 'III', name: 'The <em>maloca</em>', note: 'The ceremony space',
+        shots: [
+          shot('maloca-a', 1344, 756, 'The maloca: a round thatched building with screened walls, deep in the forest'),
+          shot('maloca-c', 864, 1152, 'Inside the maloca: a polished wooden floor and screened windows beneath the thatched roof'),
+          shot('maloca-b', 1344, 756, 'The open entrance of the maloca, its curtains drawn back and mats laid inside'),
+        ],
+      },
     ],
-    tamboAlt: 'A round thatched tambo in a rainforest clearing at golden hour',
-    features: ['Private tambo with terrace', 'Private bathroom', 'Mosquito-screened', 'Hammock and reading space', 'Daily care visits during dieta', 'Filtered drinking water'],
     careEyebrow: 'Everyday care',
     careTitle: 'Looked after, <em>gently</em>',
     care: [
-      { t: 'Dieta meals', d: 'Simple dieta meals, prepared to the curandero’s guidance and delivered to your tambo.' },
+      { t: 'Dieta meals', d: 'Simple dieta meals, prepared to the curandero’s guidance and delivered to your room.' },
       { t: 'Daily visits', d: 'A member of our team checks in with you every day of your dieta.' },
       { t: 'Shared spaces', d: 'The maloca, the river deck and the integration house, for ceremony, conversation and meals outside of dieta.' },
       { t: 'Practical details', d: 'Electricity, connectivity, laundry and room availability. [To be confirmed by the owner.]' },
@@ -38,23 +75,44 @@ const c = {
   },
   es: {
     title: 'Alojamiento',
-    desc: 'Tambos privados elevados con techo de hoja, baño privado y terraza frente a los árboles, además de los espacios compartidos de la reserva.',
     eyebrow: 'Alojamiento',
-    hero: 'Tu propio <em>tambo</em> entre los árboles',
     heroAlt: 'Una maloca de hoja junto a una cabaña de madera en un claro de la selva',
     lede: 'Un hogar sencillo y cuidado en el bosque: un lugar para descansar, reflexionar y escuchar durante tu estadía.',
-    tamboEyebrow: 'El tambo',
-    tamboTitle: 'Hecho de madera, palma y <em>silencio</em>',
-    tambo: [
-      'Cada huésped se aloja en un tambo privado: una vivienda tradicional de madera elevada con techo de hojas, protegida contra insectos y abierta a los sonidos del bosque. Durante la dieta, tu tambo se convierte en tu santuario de descanso, reflexión y soledad.',
-      'Los interiores son sencillos y cuidados: materiales naturales, una cama cómoda con mosquitero, baño privado, una hamaca y una pequeña terraza frente a los árboles. [Especificaciones exactas por confirmar.]',
+    filmEyebrow: 'Sinchicuy · Río Amazonas',
+    filmTitle: 'El salón <em>principal</em>',
+    play: 'Ver el video',
+    roomEyebrow: 'La habitación',
+    roomTitle: 'Hecha de madera, palma y <em>silencio</em>',
+    room: 'Cada huésped se aloja en una habitación privada: una vivienda tradicional de madera elevada con techo de hojas, protegida contra insectos y abierta a los sonidos del bosque. Durante la dieta, tu habitación se convierte en tu santuario de descanso, reflexión y soledad.',
+    features: ['Habitación privada', 'Baño privado', 'Ducha', 'Protección contra mosquitos'],
+    spaces: [
+      {
+        num: 'I', name: 'Habitación <em>uno</em>', note: 'Habitación privada',
+        shots: [
+          shot('room1-a', 1344, 756, 'Habitación uno: una habitación de madera elevada con techo rojo en una loma de césped, bajo altos árboles de la selva'),
+          shot('room1-b', 1344, 756, 'La terraza con malla de la habitación uno, con una hamaca y escalones de madera'),
+        ],
+      },
+      {
+        num: 'II', name: 'Habitación <em>dos</em>', note: 'Habitación privada',
+        shots: [
+          shot('room2-a', 1344, 756, 'La habitación dos al final de un sendero entre plátanos y flores de jengibre rojo'),
+          shot('room2-b', 1344, 756, 'La terraza y las paredes con malla de la habitación dos entre hojas de plátano'),
+        ],
+      },
+      {
+        num: 'III', name: 'La <em>maloca</em>', note: 'El espacio de ceremonia',
+        shots: [
+          shot('maloca-a', 1344, 756, 'La maloca: una construcción redonda con techo de hojas y paredes de malla, en medio del bosque'),
+          shot('maloca-c', 864, 1152, 'Dentro de la maloca: un piso de madera pulida y ventanas de malla bajo el techo de hojas'),
+          shot('maloca-b', 1344, 756, 'La entrada abierta de la maloca, con las cortinas recogidas y colchonetas dentro'),
+        ],
+      },
     ],
-    tamboAlt: 'Un tambo redondo con techo de hoja en un claro de la selva, a la hora dorada',
-    features: ['Tambo privado con terraza', 'Baño privado', 'Protección contra mosquitos', 'Hamaca y espacio de lectura', 'Visitas diarias durante la dieta', 'Agua potable filtrada'],
     careEyebrow: 'Cuidado diario',
     careTitle: 'Acompañado, con <em>suavidad</em>',
     care: [
-      { t: 'Comidas de dieta', d: 'Comidas sencillas de dieta, preparadas según la guía del curandero y llevadas a tu tambo.' },
+      { t: 'Comidas de dieta', d: 'Comidas sencillas de dieta, preparadas según la guía del curandero y llevadas a tu habitación.' },
       { t: 'Visitas diarias', d: 'Un miembro de nuestro equipo te visita cada día de tu dieta.' },
       { t: 'Espacios compartidos', d: 'La maloca, el mirador del río y la casa de integración, para la ceremonia, la conversación y las comidas fuera de la dieta.' },
       { t: 'Detalles prácticos', d: 'Electricidad, conectividad, lavandería y disponibilidad. [Por confirmar por el propietario.]' },
@@ -62,38 +120,113 @@ const c = {
     retreatCta: 'Ver toda la reserva',
   },
 }[lang];
+
+const srcset = (s: Shot) => `${M}/${s.src}-800.webp ${Math.min(800, s.w)}w, ${M}/${s.src}.webp ${s.w}w`;
 ---
 
 <article id="accommodation" class="chapter" data-chapter>
-  <ChapterHead slug="accommodation" lang={lang} scene="tambo" seed={9} photo="pavilion-cabin" alt={c.heroAlt} index="✦" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
+  <ChapterHead slug="accommodation" lang={lang} scene="tambo" seed={9} photo="pavilion-cabin" alt={c.heroAlt} index="✦" eyebrow={c.eyebrow} lede={c.lede} />
 
-  <section class="py-28 md:py-44">
-    <div class="container-x grid gap-16 lg:grid-cols-12">
-      <div class="relative lg:col-span-6">
-        <div class="aspect-[4/5] overflow-hidden" data-mask>
-          <div class="h-full"><Scene photo="tambo-clearing" alt={c.tamboAlt} lang={lang} class="h-full w-full" /></div>
+  <div class="sx" data-sx>
+    <!-- I. The film: the main hall, full length -->
+    <section class="sx-film" data-sx-film aria-label={c.filmTitle.replace(/<[^>]+>/g, '')}>
+      <div class="sx-film__frame" data-sx-frame>
+        <img class="sx-film__poster" src={`${M}/main-hall-poster.webp`} alt="" width="1920" height="1080" loading="lazy" decoding="async" />
+        <video
+          class="sx-film__video"
+          muted
+          playsinline
+          loop
+          disablepictureinpicture
+          preload="none"
+          tabindex="-1"
+          aria-hidden="true"
+          data-sx-video
+          data-hd={`${M}/main-hall-1080.mp4`}
+          data-sd={`${M}/main-hall-720.mp4`}
+        ></video>
+        <div class="sx-film__dip" data-sx-dip></div>
+        <div class="sx-film__shade"></div>
+        <div class="sx-haze" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="sx-grain" aria-hidden="true"></div>
+
+        <div class="sx-film__cap container-x">
+          <p class="sx-film__eyebrow eyebrow">{c.filmEyebrow}</p>
+          <h3 class="sx-film__title" set:html={c.filmTitle} />
         </div>
-        <!-- floating glass detail card -->
-        <ul class="glass-card absolute -right-4 -bottom-10 hidden w-72 space-y-2 text-sm text-bone/85 md:block lg:-right-12" data-reveal style="--d:.2s">
-          {c.features.slice(0, 4).map((f) => <li class="flex items-center gap-3"><span class="h-1.5 w-1.5 rotate-45 bg-gold"></span>{f}</li>)}
-        </ul>
+        <div class="sx-film__meta" aria-hidden="true" data-pagefind-ignore>
+          <span class="sx-film__tc" data-sx-tc>00:00</span>
+          <span class="sx-film__bar"><span data-sx-bar></span></span>
+          <span class="sx-film__tc" data-sx-dur>00:17</span>
+        </div>
+        <button type="button" class="sx-film__play" data-sx-play hidden>
+          <span class="sx-film__play-ring"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span>
+          <span class="eyebrow">{c.play}</span>
+        </button>
       </div>
-      <div class="self-center lg:col-span-5 lg:col-start-8">
-        <SectionHead index="01" eyebrow={c.tamboEyebrow} title={c.tamboTitle} />
-        <div class="prose-lux mt-10" data-reveal>{c.tambo.map((p) => <p>{p}</p>)}</div>
-        <ul class="mt-10 grid grid-cols-1 gap-x-8 border-t border-bone/10 sm:grid-cols-2" data-reveal>
-          {c.features.map((s) => <li class="flex items-center gap-3 border-b border-bone/10 py-4 text-sm text-bone/80"><span class="h-1 w-1 rounded-full bg-gold"></span>{s}</li>)}
-        </ul>
-      </div>
-    </div>
-  </section>
+    </section>
 
+    <!-- 01 The room: the owner's text and the features, set like a spec line -->
+    <section class="sx-intro container-x">
+      <div class="sx-intro__grid">
+        <SectionHead index="01" eyebrow={c.roomEyebrow} title={c.roomTitle} class="sx-intro__head" />
+        <div class="sx-intro__body">
+          <p class="sx-intro__text" data-reveal>{c.room}</p>
+          <ul class="sx-spec" data-reveal style="--d:.12s">
+            {c.features.map((f, i) => (
+              <li><span class="sx-spec__n" data-pagefind-ignore>{String(i + 1).padStart(2, '0')}</span><span>{f}</span></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- II. The spaces: editorial spreads -->
+    {c.spaces.map((sp, k) => (
+      <section class:list={['sx-space', k === 1 && 'sx-space--flip', k === 2 && 'sx-space--maloca']}>
+        {k > 0 && <div class="sx-haze sx-haze--band" aria-hidden="true"><span></span><span></span></div>}
+        <div class="container-x">
+          <header class="sx-space__head">
+            <span class="sx-space__num" data-reveal data-pagefind-ignore>{sp.num}</span>
+            <div>
+              <p class="eyebrow text-gold-soft/80" data-reveal>{sp.note}</p>
+              <h3 class="sx-space__name" data-reveal style="--d:.08s" set:html={sp.name} />
+            </div>
+            <span class="sx-space__rule" aria-hidden="true"></span>
+          </header>
+
+          <div class="sx-shots">
+            {sp.shots.map((s, i) => (
+              <figure class:list={['sx-shot', `sx-shot--${i + 1}`, s.h > s.w && 'sx-shot--tall']} data-sx-shot>
+                <div class="sx-shot__frame">
+                  <img
+                    src={`${M}/${s.src}.webp`}
+                    srcset={srcset(s)}
+                    sizes={i === 0 ? '(min-width: 1024px) 66vw, 100vw' : '(min-width: 1024px) 40vw, 100vw'}
+                    width={s.w}
+                    height={s.h}
+                    alt={s.alt}
+                    loading="lazy"
+                    decoding="async"
+                    data-sx-img
+                  />
+                  <span class="sx-shot__light" aria-hidden="true"></span>
+                </div>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <!-- 02 Everyday care -->
   <section class="relative overflow-hidden py-28 md:py-44">
     <div class="absolute inset-[-12%_0]" data-parallax="0.3">
-      <img src={photoSrc('tambo-cabin', 1280)} srcset={photoSrcset('tambo-cabin')} sizes="100vw" alt="" loading="lazy" class="media-grade h-full w-full object-cover" />
+      <img src={`${M}/main-hall-interior.webp`} alt="" loading="lazy" class="h-full w-full object-cover" />
     </div>
-    <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/60 to-forest-950/80"></div>
-    <Mist position="low" opacity={0.6} />
+    <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/70 to-forest-950/85"></div>
+    <div class="sx-haze sx-haze--low" aria-hidden="true"><span></span><span></span></div>
     <div class="container-x relative">
       <SectionHead index="02" eyebrow={c.careEyebrow} title={c.careTitle} class="max-w-2xl" />
       <div class="mt-16 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
@@ -109,3 +242,7 @@ const c = {
     </div>
   </section>
 </article>
+
+<script>
+  import '../scripts/showcase';
+</script>

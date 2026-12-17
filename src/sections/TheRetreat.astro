@@ -3,27 +3,18 @@ import ChapterHead from '../components/ChapterHead.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Scene from '../components/Scene.astro';
 import type { Lang } from '../config';
-import type { SceneName } from '../lib/scene';
 
 const { lang } = Astro.props as { lang: Lang };
 
 const c = {
   en: {
     title: 'The Retreat',
-    desc: 'Private tambos, a ceremonial maloca, medicine gardens and riverside spaces in Sinchicuy, on the Amazon River near Iquitos, Peru.',
+    desc: 'Private rooms, a ceremonial maloca, medicine gardens and riverside spaces in Sinchicuy, on the Amazon River near Iquitos, Peru.',
     eyebrow: 'The retreat',
-    heroAlt: 'A thatched tambo and a wooden cabin among rainforest trees in warm evening light',
-    stayEyebrow: 'Accommodation',
-    stayTitle: 'Your own <em>tambo</em> in the trees',
-    stay: [
-      'Each guest stays in a private tambo: a traditional raised wooden dwelling with a thatched roof, screened against insects and open to the sounds of the forest. During a dieta, your tambo becomes your sanctuary for rest, reflection and solitude.',
-      'Interiors are simple and considered: natural materials, a comfortable bed with mosquito net, a private bathroom, a hammock and a small terrace facing the trees. [Exact specifications to be confirmed.]',
-    ],
-    stayList: ['Private tambo with terrace', 'Private bathroom', 'Mosquito-screened', 'Hammock and reading space', 'Daily care visits during dieta', 'Filtered drinking water'],
+    heroAlt: 'A thatched room and a wooden cabin among rainforest trees in warm evening light',
     facEyebrow: 'Facilities',
     facTitle: 'Spaces for <em>ceremony,</em> rest and integration',
     gardEyebrow: 'Gardens & surroundings',
-    places: ['Main hall', 'Retreat room', 'Retreat room', 'The maloca', 'The land'],
     locEyebrow: 'Sinchicuy · Amazon River',
     locTitle: 'Our <em>location</em>',
     loc: [
@@ -44,20 +35,12 @@ const c = {
   },
   es: {
     title: 'El Retiro',
-    desc: 'Tambos privados, una maloca ceremonial, jardines medicinales y espacios junto al río en Sinchicuy, a orillas del río Amazonas cerca de Iquitos, Perú.',
+    desc: 'Habitaciones privadas, una maloca ceremonial, jardines medicinales y espacios junto al río en Sinchicuy, a orillas del río Amazonas cerca de Iquitos, Perú.',
     eyebrow: 'El retiro',
-    heroAlt: 'Un tambo con techo de hoja y una cabaña de madera entre árboles de la selva, con luz cálida de atardecer',
-    stayEyebrow: 'Alojamiento',
-    stayTitle: 'Tu propio <em>tambo</em> entre los árboles',
-    stay: [
-      'Cada huésped se aloja en un tambo privado: una vivienda tradicional de madera elevada con techo de hojas, protegida contra insectos y abierta a los sonidos del bosque. Durante la dieta, tu tambo se convierte en tu santuario de descanso, reflexión y soledad.',
-      'Los interiores son sencillos y cuidados: materiales naturales, una cama cómoda con mosquitero, baño privado, una hamaca y una pequeña terraza frente a los árboles. [Especificaciones exactas por confirmar.]',
-    ],
-    stayList: ['Tambo privado con terraza', 'Baño privado', 'Protección contra mosquitos', 'Hamaca y espacio de lectura', 'Visitas diarias durante la dieta', 'Agua potable filtrada'],
+    heroAlt: 'Una habitación con techo de hoja y una cabaña de madera entre árboles de la selva, con luz cálida de atardecer',
     facEyebrow: 'Instalaciones',
     facTitle: 'Espacios para la <em>ceremonia,</em> el descanso y la integración',
     gardEyebrow: 'Jardines y entorno',
-    places: ['Salón principal', 'Habitación del retiro', 'Habitación del retiro', 'La maloca', 'El terreno'],
     locEyebrow: 'Sinchicuy · Río Amazonas',
     locTitle: 'Nuestra <em>ubicación</em>',
     loc: [
@@ -82,37 +65,9 @@ const c = {
 <article id="the-retreat" class="chapter" data-chapter>
   <ChapterHead slug="the-retreat" lang={lang} scene="tambo" seed={3} photo="tambo-cabin" alt={c.heroAlt} index="II" eyebrow={c.eyebrow} title={c.title} />
 
-  <section class="py-28 md:py-44">
-    <div class="container-x">
-      <div class="grid gap-12 lg:grid-cols-12">
-        <SectionHead index="01" eyebrow={c.stayEyebrow} title={c.stayTitle} class="lg:col-span-5" />
-        <div class="lg:col-span-6 lg:col-start-7">
-          <div class="prose-lux" data-reveal>{c.stay.map((p) => <p>{p}</p>)}</div>
-          <ul class="mt-10 grid grid-cols-1 gap-x-8 border-t border-bone/10 sm:grid-cols-2" data-reveal>
-            {c.stayList.map((s) => <li class="flex items-center gap-3 border-b border-bone/10 py-4 text-sm text-bone/80"><span class="h-1 w-1 rounded-full bg-gold"></span>{s}</li>)}
-          </ul>
-        </div>
-      </div>
-
-      <!-- Photo cards of the buildings and land. Real photos to come. -->
-      <ul class="place-cards mt-20 md:mt-28">
-        {c.places.map((n, i) => (
-          <li data-reveal style={`--d:${i * 0.08}s`}>
-            <figure class="place-card" data-tilt>
-              <div class="place-card__img">
-                <Scene name={(['maloca', 'tambo', 'tambo', 'maloca', 'canopy'] as SceneName[])[i]} seed={i + 40} lang={lang} class="h-full w-full" />
-              </div>
-              <figcaption class="mt-4 font-display text-2xl">{n}</figcaption>
-            </figure>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
   <section class="bg-forest-900 py-28 md:py-40">
     <div class="container-x">
-      <SectionHead index="02" eyebrow={c.facEyebrow} title={c.facTitle} class="max-w-3xl" />
+      <SectionHead index="01" eyebrow={c.facEyebrow} title={c.facTitle} class="max-w-3xl" />
     </div>
   </section>
 
@@ -120,32 +75,8 @@ const c = {
     <div class="absolute inset-[-20%_0]" data-parallax="0.3"><Scene name="garden" seed={5} lang={lang} class="h-full w-full" /></div>
     <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/40 to-transparent"></div>
     <div class="container-x relative pb-20">
-      <SectionHead index="03" title={c.gardEyebrow} />
+      <SectionHead index="02" title={c.gardEyebrow} />
     </div>
   </section>
 
 </article>
-
-<style>
-  .place-cards {
-    display: grid;
-    gap: 1.25rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  @media (min-width: 900px) {
-    .place-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.5rem; }
-    .place-cards > li:nth-child(even) { margin-top: 3rem; }
-  }
-  .place-card__img {
-    aspect-ratio: 3 / 4;
-    overflow: hidden;
-    border-radius: 18px;
-    border: 1px solid rgb(242 214 151 / 0.22);
-    box-shadow: 0 24px 50px -28px rgb(0 0 0 / 0.8);
-    transition: border-color 0.6s, box-shadow 0.6s;
-  }
-  .place-card:hover .place-card__img {
-    border-color: rgb(242 214 151 / 0.55);
-    box-shadow: 0 30px 60px -26px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(242 214 151 / 0.2);
-  }
-</style>

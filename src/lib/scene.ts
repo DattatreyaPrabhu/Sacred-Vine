@@ -295,7 +295,7 @@ export const sceneLabels: Record<SceneName, { en: string; es: string }> = {
   maloca: { en: 'The maloca at night', es: 'La maloca de noche' },
   night: { en: 'Moonrise over the forest', es: 'Salida de la luna sobre el bosque' },
   garden: { en: 'The medicine garden', es: 'El jardín medicinal' },
-  tambo: { en: 'A private tambo', es: 'Un tambo privado' },
+  tambo: { en: 'A private room', es: 'Una habitación privada' },
   fire: { en: 'Evening fire', es: 'Fuego al anochecer' },
   leaf: { en: 'Leaf study', es: 'Estudio de hoja' },
 };
