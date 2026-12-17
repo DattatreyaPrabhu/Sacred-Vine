@@ -3,8 +3,11 @@
  * The opening of /discover: the journey from Iquitos to the retreat, told as you scroll.
  * A pinned stage crossfades through the beats in BEATS (src/data/chapters.ts): each one
  * drifts slowly forward, as if travelling, while a route map tracks the boat, then the walk.
- * When the owner's clips are added to BEATS[].video they play scrubbed by the scroll.
- * Without JS or with reduced motion it is a calm stack of full-width scenes.
+ * The opening title sits on the owner's photo of a plane over the Amazon (Into the Amazon).
+ * Beats with the owner's clips (BEATS[].video) play them in the background: slow, muted,
+ * seamless loops, a square crop on wide screens and the full upright clip on phones; a poster
+ * frame shows until the clip plays. Only the clip in view (and the next one) loads.
+ * Without JS or with reduced motion it is a calm stack of full-width scenes with still frames.
  * Motion: src/scripts/discover.ts.
  */
 import type { Lang } from '../config';
@@ -79,7 +82,25 @@ const WALK = 'M100 330 C 70 360, 120 390, 92 420 S 70 480, 120 520';
         <div class="rj__beat" data-rj-beat={i} data-at={b.at}>
           <div class="rj__media" data-rj-media>
             {b.video ? (
-              <video class="media-grade h-full w-full object-cover" src={b.video} muted playsinline preload={i < 2 ? 'auto' : 'metadata'} data-rj-video aria-hidden="true" />
+              <>
+                <picture>
+                  <source media="(max-aspect-ratio: 1/1)" srcset={b.video.posterTall} />
+                  <img class="rj__poster h-full w-full object-cover" src={b.video.posterWide} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+                </picture>
+                <video
+                  class="rj__video h-full w-full object-cover"
+                  muted
+                  loop
+                  playsinline
+                  disablepictureinpicture
+                  preload="none"
+                  data-rj-video
+                  data-wide={b.video.wide}
+                  data-tall={b.video.tall}
+                  aria-hidden="true"
+                  tabindex="-1"
+                />
+              </>
             ) : b.photo ? (
               <img class="media-grade h-full w-full object-cover" src={photoSrc(b.photo, 1280)} srcset={photoSrcset(b.photo)} sizes="100vw" alt="" loading={i === 0 ? 'eager' : 'lazy'} />
             ) : (
@@ -98,6 +119,9 @@ const WALK = 'M100 330 C 70 360, 120 390, 92 420 S 70 480, 120 520';
 
       <!-- Opening title over the first scene -->
       <div class="rj__intro" data-rj-intro>
+        <div class="rj__introbg" aria-hidden="true">
+          <img class="media-grade" src="/media/journey/00-into-amazon.webp" srcset="/media/journey/00-into-amazon-800.webp 800w, /media/journey/00-into-amazon.webp 1344w" sizes="100vw" alt="" width="1344" height="756" fetchpriority="high" decoding="async" />
+        </div>
         <div class="container-x">
           <p class="eyebrow text-gold-soft">{c.eyebrow}</p>
           <h1 class="rj__h1" set:html={c.title} />
@@ -201,8 +225,47 @@ const WALK = 'M100 330 C 70 360, 120 390, 92 420 S 70 480, 120 520';
   }
   .rj__intro {
     position: relative;
+    isolation: isolate;
+    overflow: hidden;
     padding: 10rem 0 5rem;
     background: var(--color-forest-950);
+  }
+  /* Into the Amazon: the owner's photo of a plane over the river, slowly drifting */
+  .rj__introbg { position: absolute; inset: 0; z-index: -1; }
+  .rj__introbg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 50%;
+    transform-origin: 62% 55%;
+    animation: rj-drift 34s ease-in-out infinite alternate;
+  }
+  .rj__introbg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to right, rgb(6 12 9 / 0.88), rgb(6 12 9 / 0.62) 40%, rgb(6 12 9 / 0.12) 72%),
+      linear-gradient(to top, rgb(6 12 9 / 0.75), transparent 40%),
+      linear-gradient(to bottom, rgb(6 12 9 / 0.45), transparent 25%);
+  }
+  .rj__intro :is(.rj__introtext, .eyebrow, .rj__cue) { text-shadow: 0 1px 14px rgb(6 12 9 / 0.85); }
+  @media (max-width: 767px) {
+    /* phones: the words sit across the middle of the photo, over the plane */
+    .rj__introbg img { object-position: 62% 50%; }
+    .rj__introbg::after {
+      background:
+        linear-gradient(to bottom, rgb(6 12 9 / 0.45), rgb(6 12 9 / 0.78) 28%, rgb(6 12 9 / 0.74) 70%, rgb(6 12 9 / 0.4));
+    }
+  }
+  @keyframes rj-drift { from { transform: scale(1.03); } to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); } }
+  /* Owner clips: the poster frame shows until the clip is playing, then the clip fades in */
+  .rj__media > picture { position: absolute; inset: 0; }
+  .rj__video { position: absolute; inset: 0; opacity: 0; transition: opacity 0.9s ease; }
+  .rj__video.is-playing { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .rj__introbg img { animation: none; }
+    .rj__video { display: none; }
   }
   .rj__h1 {
     margin-top: 1.5rem;
@@ -237,7 +300,7 @@ const WALK = 'M100 330 C 70 360, 120 390, 92 420 S 70 480, 120 520';
     display: flex;
     align-items: center;
     padding: 0;
-    background: radial-gradient(120% 90% at 20% 60%, rgb(6 12 9 / 0.82), rgb(6 12 9 / 0.35));
+    background: #060c09;
   }
   :global(.rj--live) .rj__cue { display: flex; align-items: center; gap: 1rem; margin-top: 3rem; color: rgb(251 244 230 / 0.65); }
   .rj__cueline { position: relative; width: 4rem; height: 1px; overflow: hidden; background: rgb(251 244 230 / 0.2); }

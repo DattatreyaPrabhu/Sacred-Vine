@@ -30,14 +30,26 @@ export const SECTION_SLUGS = new Set(['location', ...CHAPTERS.map((c) => c.slug)
 
 /**
  * The river journey that opens /discover: one beat per step, scroll-driven.
- * video: drop the owner's edited clip here (e.g. '/media/journey/02-river.mp4'); while it is
- * null the beat shows `photo` or a placeholder `scene`. Clips are scrubbed with the scroll.
+ * video: the owner's clip, made with clip('<name>') from files in public/media/journey/:
+ *   <name>-wide.mp4 (landscape screens; a square crop of upright phone clips, centred on the
+ *   people, boat or path), <name>-tall.mp4 (phones / portrait), and a .webp poster for each.
+ *   Clips are seamless loops (the end crossfades into the start, baked into the file), graded
+ *   gently golden, played slowly (0.7x), muted, in the background of their beat.
+ * Without a video the beat shows `photo` or a placeholder `scene` with "film coming soon".
  */
+export type BeatVideo = { wide: string; tall: string; posterWide: string; posterTall: string };
+const clip = (name: string): BeatVideo => ({
+  wide: `/media/journey/${name}-wide.mp4`,
+  tall: `/media/journey/${name}-tall.mp4`,
+  posterWide: `/media/journey/${name}-wide.webp`,
+  posterTall: `/media/journey/${name}-tall.webp`,
+});
+
 export type Beat = {
   key: string;
   scene: 'river' | 'mist' | 'dawn' | 'canopy' | 'garden' | 'tambo' | 'maloca' | 'night';
   photo?: string;
-  video: string | null;
+  video: BeatVideo | null;
   /** where the traveller is on the route map, 0 → 1 */
   at: number;
   en: { t: string; d: string };
@@ -46,27 +58,27 @@ export type Beat = {
 
 export const BEATS: Beat[] = [
   {
-    key: 'iquitos', scene: 'dawn', video: null, at: 0,
+    key: 'iquitos', scene: 'dawn', video: clip('01-iquitos'), at: 0,
     en: { t: 'Welcome to <em>Iquitos</em>', d: 'Upon arrival at Iquitos Airport, you will be welcomed by Augusto, who will organise your onward transportation.' },
     es: { t: 'Bienvenido a <em>Iquitos</em>', d: 'Al llegar al aeropuerto de Iquitos, te recibirá Augusto, quien organizará tu traslado.' },
   },
   {
-    key: 'river', scene: 'river', video: null, at: 0.18,
+    key: 'river', scene: 'river', video: clip('02-river'), at: 0.18,
     en: { t: 'Along the <em>Amazon River</em>', d: 'From Iquitos, you travel by boat along the Amazon River, taking in the surrounding rainforest and river landscape.' },
     es: { t: 'Por el <em>río Amazonas</em>', d: 'Desde Iquitos viajas en bote por el río Amazonas, contemplando la selva y el paisaje del río.' },
   },
   {
-    key: 'landing', scene: 'mist', video: null, at: 0.55,
+    key: 'landing', scene: 'mist', video: clip('03-landing'), at: 0.55,
     en: { t: 'Stepping onto <em>the land</em>', d: 'The boat comes in to the riverbank near Sinchicuy, and you step off onto Amazon soil.' },
     es: { t: 'Pisando <em>tierra</em>', d: 'El bote llega a la orilla cerca de Sinchicuy y bajas a tierra amazónica.' },
   },
   {
-    key: 'village', scene: 'tambo', video: null, at: 0.66,
+    key: 'village', scene: 'tambo', video: clip('04-village'), at: 0.66,
     en: { t: 'Through <em>Sinchicuy</em> village', d: 'Your path leads through Sinchicuy village, along the Amazon River.' },
     es: { t: 'Por el pueblo de <em>Sinchicuy</em>', d: 'Tu camino atraviesa el pueblo de Sinchicuy, a orillas del río Amazonas.' },
   },
   {
-    key: 'track', scene: 'garden', video: null, at: 0.8,
+    key: 'track', scene: 'garden', video: clip('05-track'), at: 0.8,
     en: { t: 'The long <em>dirt track</em>', d: 'From the village, you complete the final walk along the long dirt track towards the retreat centre.' },
     es: { t: 'El largo <em>camino de tierra</em>', d: 'Desde el pueblo, haces la caminata final por el largo camino de tierra hacia el centro de retiro.' },
   },

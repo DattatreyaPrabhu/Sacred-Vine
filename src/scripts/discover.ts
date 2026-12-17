@@ -1,8 +1,8 @@
 /**
  * Motion for the long Discover page:
  *   - the river journey: a pinned stage that crossfades scene to scene as you scroll, each
- *     scene drifting forward; owner clips (if any) are scrubbed by the scroll; a route map
- *     follows the boat, then the walk;
+ *     scene drifting forward; owner clips play in the background (slow, muted, looping;
+ *     only the clip in view and the next one load); a route map follows the boat, then the walk;
  *   - chapter headers: each chapter's card opens from card size to full width as it arrives;
  *   - the chapter rail: marks the chapter you are in.
  * Reduced motion: none of this runs, and the page is a calm static stack.
@@ -65,7 +65,51 @@ function init() {
   const walkLen = walk.getTotalLength();
   const RIVER_END = 0.55; // share of the route travelled by boat (matches BEATS[].at)
   const n = beats.length;
-  videos.forEach((v) => v && (v.pause(), (v.currentTime = 0)));
+
+  /* Owner clips: upright version on portrait screens, square crop on wide ones. Loaded only
+     when their beat is near; played only while visible; nothing loads with Save-Data on. */
+  const RATE = 0.7;
+  const portrait = window.matchMedia('(max-aspect-ratio: 1/1)');
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+  const pick = (v: HTMLVideoElement) => (portrait.matches ? v.dataset.tall! : v.dataset.wide!);
+  const slow = (v: HTMLVideoElement) => { v.defaultPlaybackRate = RATE; v.playbackRate = RATE; };
+  const arm = (v: HTMLVideoElement | null) => {
+    if (!v || saveData || v.dataset.armed === pick(v)) return;
+    v.dataset.armed = pick(v);
+    v.classList.remove('is-playing');
+    v.src = v.dataset.armed;
+    v.preload = 'auto';
+    slow(v);
+    v.load();
+  };
+  for (const v of videos) {
+    if (!v) continue;
+    const onMeta = () => slow(v);
+    const onPlaying = () => v.classList.add('is-playing');
+    v.addEventListener('loadedmetadata', onMeta);
+    v.addEventListener('playing', onPlaying);
+    cleanups.push(() => {
+      v.removeEventListener('loadedmetadata', onMeta);
+      v.removeEventListener('playing', onPlaying);
+      v.pause();
+    });
+  }
+  const want = new Array<boolean>(videos.length).fill(false);
+  const setPlaying = (k: number, on: boolean) => {
+    const v = videos[k];
+    if (!v || !v.dataset.armed || want[k] === on) return;
+    want[k] = on;
+    if (on) {
+      slow(v);
+      v.play().catch(() => { want[k] = false; });
+    } else v.pause();
+  };
+  // turning a tablet or resizing across square swaps every armed clip to the right version
+  const onOrient = () => videos.forEach((v, k) => {
+    if (v?.dataset.armed) { want[k] = false; v.dataset.armed = ''; arm(v); }
+  });
+  portrait.addEventListener('change', onOrient);
+  cleanups.push(() => portrait.removeEventListener('change', onOrient));
 
   const placeDot = (at: number) => {
     const p = at <= RIVER_END
@@ -90,6 +134,8 @@ function init() {
     const span = Math.max(1, r.height - vh);
     const p = clamp(-r.top / span);
     const x = p * (n - 0.35); // last scene holds for a moment before the page moves on
+    const near = r.top < vh * 2 && r.bottom > -vh;
+    const onScreen = r.top < vh && r.bottom > 0;
     const i = Math.min(n - 1, Math.floor(x));
     const local = x - i;
     for (let k = 0; k < n; k++) {
@@ -107,10 +153,12 @@ function init() {
       const co = k === n - 1 ? capIn : capIn * capOut;
       caps[k].style.opacity = String(co);
       caps[k].style.transform = `translate3d(0, ${(1 - capIn) * 28 + (1 - capOut) * -18}px, 0)`;
+      // clips: load this scene's and the next one's as the journey comes near; play while shown
+      // (the first one starts as the opening title begins to lift)
       const v = videos[k];
-      if (v && o > 0 && v.duration) {
-        const t = clamp(own / 1.3) * (v.duration - 0.05);
-        if (Math.abs(v.currentTime - t) > 0.04) v.currentTime = t;
+      if (v) {
+        if (near && k <= i + 1) arm(v);
+        setPlaying(k, near && onScreen && o > 0 && (k > 0 || x > 0.04));
       }
     }
     intro.style.opacity = String(1 - smooth(0.06, 0.3, x));
