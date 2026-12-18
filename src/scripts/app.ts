@@ -156,11 +156,19 @@ function setup() {
 
     if (waitEl && waiting.length) {
       const hold = (parseFloat(waitEl.dataset.heroWait || '2.5') || 2.5) * 1000;
+      // the site's opening logo screen (first page of a visit) counts as covering the page too
+      const introEl = document.getElementById('intro');
+      const introOn = () => {
+        if (!introEl) return false;
+        const c = getComputedStyle(introEl);
+        return c.display !== 'none' && c.visibility !== 'hidden' && Number(c.opacity) > 0.02;
+      };
       // covered = the passage, welcome, portal or sunrise layer is still over the page
       const covered = () =>
         root.classList.contains('is-voyaging') ||
         root.classList.contains('is-portaling') ||
-        !!document.querySelector('.voy, .portal, .sunrise');
+        !!document.querySelector('.voy, .portal, .sunrise') ||
+        introOn();
       // count only time the page is actually on screen and running (each frame counts for at most 0.1 s)
       let shown = 0;
       let last = performance.now();
