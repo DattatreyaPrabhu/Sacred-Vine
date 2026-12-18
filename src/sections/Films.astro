@@ -23,7 +23,7 @@ const films: { s: SceneName; seed: number; embed: string; en: { t: string; k: st
 ];
 const [featured, ...rest] = films;
 /** stills from the owner's photos until the films arrive, in the order of `rest` */
-const FILM_IMG = ['/media/stay/maloca-b-800.webp', '/media/stay/room1-a-800.webp', '/media/pillar-amazon-600.webp', '/media/journey/02-river-wide.webp', '/media/philosophy-hosts-600.webp'];
+const FILM_IMG = ['/media/moments/maloca-night-800.webp', '/media/stay/room1-a-800.webp', '/media/pillar-amazon-600.webp', '/media/journey/02-river-wide.webp', '/media/philosophy-hosts-600.webp'];
 
 const c = {
   en: {
@@ -48,7 +48,7 @@ const c = {
 ---
 
 <article id="films" class="chapter" data-chapter>
-  <ChapterHead lang={lang} slug="films" scene="night" seed={5} />
+  <ChapterHead lang={lang} slug="films" scene="night" seed={5} src="/media/moments/land-dusk.webp" />
   <!-- Editorial Index layout (owner, 2026-12-18): the films open in the same lightbox as before -->
   <div class="lx dx">
     <section class="lx-wrap dx-ftitle">

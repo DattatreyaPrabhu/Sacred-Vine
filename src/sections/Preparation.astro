@@ -110,7 +110,7 @@ const expPages = expRows.slice(expRows.indexOf(expCer!) + 1);
 /** photos beside the topics: Food, The weeks before, Body and mind */
 const TOPIC_IMG = ['/media/philosophy-visitors-600.webp', '/media/stay/maloca-b-800.webp', '/media/journey/05-track-tall.webp'];
 /** photos for What your days hold, in order */
-const DAY_IMG = ['/media/stay/maloca-a.webp', '/media/stay/room1-a.webp', '/media/pillar-amazon.webp', '/media/philosophy-hosts.webp', '/media/journey/02-river-wide.webp', '/media/stay/room2-b.webp'];
+const DAY_IMG = ['/media/moments/ceremony-circle-800.webp', '/media/stay/room1-a.webp', '/media/moments/flower-bath-800.webp', '/media/moments/conversation-800.webp', '/media/moments/canoe-800.webp', '/media/stay/room2-b.webp'];
 /** "<em>A</em> text, and <em>B</em> text." -> [{k: A, v: text,}, ...]: the owner's Food sentence set as lines, same words */
 const splitEm = (html: string) =>
   html.split('<em>').slice(1).map((part) => {
@@ -244,7 +244,7 @@ const splitTitle = (html: string) => {
     {expCer && (
       <section class="lx-bleed dx-cer" id={expCer.id}>
         <div class="lx-band lx-band--center" data-lx-unveil>
-          <div class="lx-band__img" data-follow="0.16" aria-hidden="true"><img src="/media/stay/maloca-c.webp" alt="" loading="lazy" decoding="async" /></div>
+          <div class="lx-band__img" data-follow="0.16" aria-hidden="true"><img src="/media/moments/maloca-night.webp" alt="" loading="lazy" decoding="async" style="object-position:50% 42%" /></div>
           <div class="lx-close dx-cer__in">
             <div>
               <p class="lx-eb dx-light-eb" data-reveal>{expCer.t}</p>

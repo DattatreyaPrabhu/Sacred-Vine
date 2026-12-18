@@ -104,10 +104,11 @@
 .lx-row__thumb { display: block; grid-column: 2 / -1; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 3px; }
 .lx-row__thumb img { width: 100%; height: 100%; object-fit: cover; filter: sepia(0.08); }
 @media (min-width: 900px) {
-  .lx-row { grid-template-columns: 5rem minmax(0, 1.25fr) minmax(0, 0.8fr) 9rem; padding-left: 0.25rem; }
-  .lx-row__d { display: block; max-width: 34ch; }
-  .lx-row__go { text-align: right; padding-right: 0.25rem; }
-  .lx-row__thumb { display: none; }
+  .lx-row { grid-template-columns: 5rem minmax(0, 1.25fr) minmax(0, 0.8fr) 13rem; column-gap: 2.5rem; padding-left: 0.25rem; }
+  .lx-row__n { grid-column: 1; grid-row: 1; }
+  .lx-row__t { grid-column: 2; grid-row: 1; }
+  .lx-row__d { display: block; grid-column: 3; grid-row: 1; max-width: 34ch; }
+  .lx-row__thumb { grid-column: 4; grid-row: 1; width: 13rem; aspect-ratio: 4 / 3; justify-self: end; }
 }
 .lx-row:hover::before, .lx-row:focus-visible::before, .lx-row.is-on::before { opacity: 1; }
 .lx-row:hover .lx-row__t, .lx-row:focus-visible .lx-row__t, .lx-row.is-on .lx-row__t { font-style: italic; color: var(--lx-accent); translate: 0.9rem 0; }

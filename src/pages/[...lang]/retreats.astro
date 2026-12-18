@@ -35,7 +35,6 @@ const c = {
     itinTitle: 'How your days <em>unfold</em>',
     shEyebrow: 'Meet the shamans',
     shTitle: 'Guided by <em>living</em> tradition',
-    photoSlot: 'A photograph of our healers will appear here',
     privEyebrow: 'Private sessions',
     privTitle: 'One-to-one <em>guidance</em>',
     returnTo: 'Return to',
@@ -56,7 +55,6 @@ const c = {
     itinTitle: 'Cómo se <em>despliegan</em> tus días',
     shEyebrow: 'Conoce a los chamanes',
     shTitle: 'Guiados por una tradición <em>viva</em>',
-    photoSlot: 'Aquí aparecerá una fotografía de nuestros sanadores',
     privEyebrow: 'Sesiones privadas',
     privTitle: 'Guía <em>personal</em>',
     returnTo: 'Volver a',
@@ -96,7 +94,6 @@ const c = {
               <span class="lx-row__n" data-pagefind-ignore>{String(i + 1).padStart(2, '0')}</span>
               <span class="lx-row__t lx-d">{p[lang].short}</span>
               <span class="lx-row__d">{p[lang].card}</span>
-              <span class="lx-row__go">{c.discover} <span aria-hidden="true">→</span></span>
               <span class="lx-row__thumb" data-portal-frame><img src={p.img} alt="" loading="lazy" decoding="async" style={`object-position:${p.pos}`} /></span>
             </a>
           </li>
@@ -131,8 +128,7 @@ const c = {
       <div class="lx-sham__art" data-reveal>
         <figure class="lx-arch" data-lx-unveil>
           <!-- TODO (owner): replace with a photo of the healers -->
-          <img src="/media/stay/maloca-b.webp" alt="" loading="lazy" />
-          <figcaption>{c.photoSlot}</figcaption>
+          <img src="/media/moments/maestro.webp" alt="" loading="lazy" style="object-position:50% 30%" />
         </figure>
       </div>
       <div>
