@@ -29,17 +29,17 @@
   --color-ruby-deep: #6e1424;
 
   /* Forest */
-  --color-forest-950: #0f1e17;
-  --color-forest-900: #162a20;
-  --color-forest-800: #1f3a2b; /* forest green */
-  --color-forest-700: #2d4c38;
+  --color-forest-950: #243328; /* lifted from #0f1e17 (owner, 2026-12-18: less black) */
+  --color-forest-900: #2b3c30;
+  --color-forest-800: #34493a; /* forest green */
+  --color-forest-700: #42604a;
   --color-moss: #56704f;
   --color-sage: #a3b08f;
 
   /* Earth */
   --color-earth: #5c3c22; /* earth brown */
-  --color-earth-800: #3d2816;
-  --color-ink: #1e140c; /* deepest earth */
+  --color-earth-800: #4a3420;
+  --color-ink: #2e2217; /* deepest earth (lifted from #1e140c) */
 
   /* Cosmos: the home page intro and navigation hub (owner brief, 2026-12-10) */
   --color-midnight: #05070f;
@@ -673,7 +673,7 @@ html.js [data-mask].is-in > * {
   background:
     radial-gradient(70vw 60vh at 88% 0%, rgba(201, 130, 43, 0.22), transparent 70%),
     radial-gradient(60vw 55vh at 0% 100%, rgba(212, 162, 76, 0.12), transparent 70%),
-    linear-gradient(180deg, rgba(15, 30, 23, 0.7), rgba(15, 30, 23, 0.8) 55%, rgba(24, 30, 19, 0.88));
+    linear-gradient(180deg, rgba(36, 51, 40, 0.62), rgba(36, 51, 40, 0.7) 55%, rgba(48, 50, 36, 0.78));
 }
 @keyframes bd-fade {
   0% { opacity: 0; }
@@ -827,4 +827,23 @@ body:not(.is-home) :is(main > section.bg-bone, main > section.bg-sand, main > se
 }
 html.js body:not(.is-home) main > section.is-lit::after {
   animation: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Owner, 2026-12-18: the long Discover page ("Into the Amazon") keeps   */
+/* its original deep tones until its theme is converted later.          */
+/* ------------------------------------------------------------------ */
+html[data-page='discover'] {
+  --color-forest-950: #0f1e17;
+  --color-forest-900: #162a20;
+  --color-forest-800: #1f3a2b;
+  --color-forest-700: #2d4c38;
+  --color-earth-800: #3d2816;
+  --color-ink: #1e140c;
+}
+html[data-page='discover'] .backdrop__tint {
+  background:
+    radial-gradient(70vw 60vh at 88% 0%, rgba(201, 130, 43, 0.22), transparent 70%),
+    radial-gradient(60vw 55vh at 0% 100%, rgba(212, 162, 76, 0.12), transparent 70%),
+    linear-gradient(180deg, rgba(15, 30, 23, 0.7), rgba(15, 30, 23, 0.8) 55%, rgba(24, 30, 19, 0.88));
 }

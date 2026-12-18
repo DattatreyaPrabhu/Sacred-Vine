@@ -155,6 +155,21 @@ function setup() {
       );
     });
 
+    // Slow follow (owner, 2026-12-18): photos behind titles drift a little behind the scroll.
+    // Opt-in with [data-follow]; the lagging scrub gives the slow-motion feel. Existing parallax is unchanged.
+    gsap.utils.toArray<HTMLElement>('[data-follow]').forEach((el) => {
+      const amt = parseFloat(el.dataset.follow || '0.16');
+      gsap.fromTo(
+        el,
+        { yPercent: -amt * 50 },
+        {
+          yPercent: amt * 50,
+          ease: 'none',
+          scrollTrigger: { trigger: el.parentElement || el, start: 'top bottom', end: 'bottom top', scrub: 1.8 },
+        },
+      );
+    });
+
     // Hero media zoom-out on scroll
     gsap.utils.toArray<HTMLElement>('[data-hero-media]').forEach((el) => {
       gsap.to(el, {
