@@ -193,12 +193,11 @@ const splitTitle = (html: string) => {
     {expDays && (
       <section class="lx-wrap dx-days" id={expDays.id}>
         <p class="lx-head" data-reveal><span class="lx-eb">{expDays.t}</span><i></i></p>
-        <ol class="dx-days__list" data-dx-index>
-          <figure class="dx-float" data-dx-float aria-hidden="true"><img alt="" /></figure>
+        <ol class="dx-days__list">
           {expDays.p.map((x, i) => {
             const [k, v] = splitTitle(x);
             return (
-              <li class="dx-day" data-lx-line data-dx-img={DAY_IMG[i]}>
+              <li class="dx-day" data-lx-line>
                 <span class="dx-day__n" data-pagefind-ignore aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 <h3 class="lx-d dx-day__t" set:html={k} />
                 <p class="dx-day__d" set:html={v} />
@@ -276,6 +275,4 @@ const splitTitle = (html: string) => {
 
 <script>
   import '../scripts/lux';
-  import { bindDayIndex } from '../scripts/dx';
-  document.addEventListener('astro:page-load', bindDayIndex);
 </script>
