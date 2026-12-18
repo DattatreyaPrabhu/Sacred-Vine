@@ -25,6 +25,27 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "SAMEORIGIN"
 
+# Removed pages (owner, 2026-12-18): Healing Journey → home, The Journey → Into the Amazon
+[[redirects]]
+  from = "/healing-journey"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/es/healing-journey"
+  to = "/es/"
+  status = 301
+
+[[redirects]]
+  from = "/the-journey"
+  to = "/discover"
+  status = 301
+
+[[redirects]]
+  from = "/es/the-journey"
+  to = "/es/discover"
+  status = 301
+
 # Chapters now live on the long Discover page (2026-12-11)
 [[redirects]]
   from = "/our-story"
