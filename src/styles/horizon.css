@@ -214,22 +214,22 @@
   inset: 0;
   opacity: 0;
   background:
-    radial-gradient(60% 55% at 47% 58%, #fffaf0 0%, #fbe9c4 40%, #f2d18f 75%, #e5b866 100%);
+    radial-gradient(60% 55% at 47% 58%, #ffffff 0%, #fcfbf8 40%, #f5f3ee 75%, #ece9e2 100%);
 }
 .sunrise__wash::after {
-  /* golden dust drifting as the light thins out */
+  /* white dust drifting as the light thins out (was golden) */
   content: '';
   position: absolute;
   inset: 0;
   background-image:
-    radial-gradient(1.5px 1.5px at 12% 22%, #fff6dc, transparent),
-    radial-gradient(1px 1px at 28% 68%, #ffe7ae, transparent),
-    radial-gradient(2px 2px at 44% 36%, #fff3d0, transparent),
-    radial-gradient(1px 1px at 61% 78%, #ffe1a0, transparent),
-    radial-gradient(1.5px 1.5px at 73% 28%, #fff6dc, transparent),
-    radial-gradient(2px 2px at 86% 62%, #ffe7ae, transparent),
-    radial-gradient(1px 1px at 92% 14%, #fff3d0, transparent),
-    radial-gradient(1.5px 1.5px at 6% 84%, #ffe1a0, transparent);
+    radial-gradient(1.5px 1.5px at 12% 22%, #ffffff, transparent),
+    radial-gradient(1px 1px at 28% 68%, #ffffff, transparent),
+    radial-gradient(2px 2px at 44% 36%, #ffffff, transparent),
+    radial-gradient(1px 1px at 61% 78%, #ffffff, transparent),
+    radial-gradient(1.5px 1.5px at 73% 28%, #ffffff, transparent),
+    radial-gradient(2px 2px at 86% 62%, #ffffff, transparent),
+    radial-gradient(1px 1px at 92% 14%, #ffffff, transparent),
+    radial-gradient(1.5px 1.5px at 6% 84%, #ffffff, transparent);
   background-size: 340px 340px;
   opacity: 0;
   transition: opacity 0.8s;
