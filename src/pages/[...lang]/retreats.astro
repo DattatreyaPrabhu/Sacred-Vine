@@ -8,20 +8,15 @@
  */
 import Base from '../../layouts/Base.astro';
 import '../../styles/retreats.css';
-import SectionHead from '../../components/SectionHead.astro';
-import Mist from '../../components/Mist.astro';
-import Sparkles from '../../components/Sparkles.astro';
-import SunRays from '../../components/SunRays.astro';
-import GoldDust from '../../components/GoldDust.astro';
+import '../../styles/lux.css';
 import TravelGlobe from '../../components/TravelGlobe.astro';
-import { href, langPaths, t } from '../../i18n/ui';
+import { href, langPaths } from '../../i18n/ui';
 import type { Lang } from '../../config';
 import { photoSrc, photoSrcset } from '../../lib/media';
 import { CLOSING, INFO_CARDS, ITINERARY, PACKAGES, SHAMANS } from '../../data/retreats';
 
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
-const ui = t(lang);
 // One itinerary for every package (owner, 2026-12-16): the plant dieta outline
 const itin = ITINERARY.dieta[lang];
 const shamanText = lang === 'es' ? SHAMANS.es : SHAMANS.en;
@@ -32,7 +27,15 @@ const c = {
     title: 'Retreats & Experiences',
     desc: 'Amazonian plant dietas and retreat experiences in the Peruvian Amazon: Ayahuasca, Ayahuma, Bobinsana and Chiric Sanango dietas, Shipibo-Konibo plant wisdom, group retreats and guided rainforest journeys.',
     eyebrow: 'Retreats & Experiences',
-    hero: 'Amazonian plant dietas <em>&amp;</em> retreat experiences',
+    hero: 'Amazonian plant <em>dietas</em>',
+    meta: ['7 retreats', '5 days · 1 week · 2 weeks', 'Up to 4 guests at a time'],
+    lead: 'Seven ways to sit with the plants of the Amazon, each held by the <em class="lx-acc">maestro and maestra</em> in a small, quiet circle.',
+    introText: [
+      'Every dieta follows the same gentle rhythm: arrival, the opening of the dieta, days of rest, ceremony and solitude, then closing and integration.',
+      'Choose a plant teacher, a group journey or a guided walk through the living forest. Not sure where to begin? Write to us and we will help you choose.',
+    ],
+    itinLede: 'The shared outline of every plant dieta. Your exact programme follows your length of stay and is confirmed with you.',
+    malocaAlt: 'The maloca, where ceremonies are held',
     gridEyebrow: 'The packages',
     gridTitle: 'Choose your <em>path</em>',
     discover: 'Discover',
@@ -40,7 +43,7 @@ const c = {
     itinTitle: 'How your days <em>unfold</em>',
     shEyebrow: 'Meet the shamans',
     shTitle: 'Guided by <em>living</em> tradition',
-    photoSlot: 'A photograph of our healers will appear here',
+    photoSlot: 'Photograph of our healers to come',
     privEyebrow: 'Private sessions',
     privTitle: 'One-to-one <em>guidance</em>',
     returnTo: 'Return to',
@@ -53,7 +56,15 @@ const c = {
     title: 'Retiros y Experiencias',
     desc: 'Dietas de plantas amazónicas y experiencias de retiro en la Amazonía peruana: dietas de Ayahuasca, Ayahuma, Bobinsana y Chiric Sanango, sabiduría shipibo-konibo, retiros en grupo y viajes guiados por la selva.',
     eyebrow: 'Retiros y Experiencias',
-    hero: 'Dietas de plantas amazónicas <em>y</em> experiencias de retiro',
+    hero: 'Dietas de plantas <em>amazónicas</em>',
+    meta: ['7 retiros', '5 días · 1 semana · 2 semanas', 'Hasta 4 huéspedes a la vez'],
+    lead: 'Siete maneras de estar con las plantas de la Amazonía, cada una acompañada por el <em class="lx-acc">maestro y la maestra</em> en un círculo pequeño y sereno.',
+    introText: [
+      'Cada dieta sigue el mismo ritmo sereno: la llegada, la apertura de la dieta, días de descanso, ceremonia y soledad, y luego el cierre y la integración.',
+      'Elige una planta maestra, un viaje en grupo o una caminata guiada por la selva viva. ¿No sabes por dónde empezar? Escríbenos y te ayudaremos a elegir.',
+    ],
+    itinLede: 'El esquema común de cada dieta de plantas. Tu programa exacto depende de la duración de tu estadía y se confirma contigo.',
+    malocaAlt: 'La maloca, donde se celebran las ceremonias',
     gridEyebrow: 'Los paquetes',
     gridTitle: 'Elige tu <em>camino</em>',
     discover: 'Descubrir',
@@ -61,7 +72,7 @@ const c = {
     itinTitle: 'Cómo se <em>despliegan</em> tus días',
     shEyebrow: 'Conoce a los chamanes',
     shTitle: 'Guiados por una tradición <em>viva</em>',
-    photoSlot: 'Aquí aparecerá una fotografía de nuestros sanadores',
+    photoSlot: 'Pronto, una foto de nuestros sanadores',
     privEyebrow: 'Sesiones privadas',
     privTitle: 'Guía <em>personal</em>',
     returnTo: 'Volver a',
@@ -73,175 +84,140 @@ const c = {
 }[lang];
 ---
 
-<Base lang={lang} title={c.title} description={c.desc}>
-  <!-- Hero: the same image the hub's warp portal opened onto -->
-  <section class="rx-hero">
-    <div class="rx-hero__media" data-hero-media>
-      <img src={photoSrc('tambo-clearing', 2000)} srcset={photoSrcset('tambo-clearing')} sizes="100vw" alt="" class="media-grade" style="object-position:50% 45%" fetchpriority="high" />
-    </div>
-    <div class="rx-hero__shade"></div>
-    <Mist opacity={0.65} />
-    <SunRays x="76%" y="-14%" />
-    <GoldDust />
-    <Sparkles count={24} seed={61} />
-    <!-- the photo alone (owner, 2026-12-16); a quiet gold line invites the scroll -->
-    <span class="rx-hero__cue" aria-hidden="true"><i></i></span>
-  </section>
-
-  <!-- Title (moved down from the photo, owner 2026-12-16) -->
-  <section class="relative overflow-hidden py-24 md:py-36">
-    <Sparkles count={18} seed={62} />
-    <div class="container-x">
-      <div class="mb-8 flex items-center gap-4 text-bone/80" data-reveal data-pagefind-ignore>
-        <span class="index-num text-gold">✦</span>
-        <span class="h-px w-12 bg-gradient-to-r from-gold to-transparent"></span>
-        <span class="eyebrow">{c.eyebrow}</span>
-      </div>
-      <h1 class="rx-title rx-shine text-[length:var(--text-headline)] leading-[1.02] text-balance uppercase tracking-[0.02em]" data-split set:html={c.hero} />
-      <div class="mt-10 md:mt-12" data-reveal style="--d:.15s">
-        <a href={href(lang, 'book')} class="btn btn-gold" data-magnetic><span>{c.book}</span></a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Packages -->
-  <section class="relative overflow-hidden pb-28 md:pb-40">
-    <div class="absolute inset-[-10%_0]" data-parallax="0.2" aria-hidden="true">
-      <img src={photoSrc('pavilion-cabin', 1280)} alt="" loading="lazy" class="media-grade h-full w-full object-cover opacity-25" />
-    </div>
-    <div class="absolute inset-0 bg-gradient-to-b from-forest-950 via-forest-950/80 to-forest-950" aria-hidden="true"></div>
-    <Mist position="mid" opacity={0.35} />
-    <div class="container-x relative">
-      <SectionHead index={String(PACKAGES.length).padStart(2, '0')} eyebrow={c.gridEyebrow} title={c.gridTitle} class="max-w-3xl" />
-      <ul class="pkg-grid mt-16 md:mt-24">
-        {PACKAGES.map((p, i) => (
-          <li data-reveal style={`--d:${(i % 3) * 0.1}s`}>
-            <a href={href(lang, `retreats/${p.slug}`)} class="pkg-card" data-tilt data-portal data-portal-slot data-cursor={c.discover}>
-              <span class="pkg-card__frame" data-portal-frame>
-                <img src={p.img} alt="" loading="lazy" decoding="async" class="media-grade" style={`object-position:${p.pos}`} />
-              </span>
-              <span class="tilt-glare" aria-hidden="true"></span>
-              <span class="pkg-card__body">
-                <span class="index-num text-gold" data-pagefind-ignore>{String(i + 1).padStart(2, '0')}</span>
-                <span class="pkg-card__title font-display">{p[lang].short}</span>
-                <span class="pkg-card__tag">{p[lang].tagline}</span>
-                <span class="pkg-card__go eyebrow">{c.discover} <span aria-hidden="true">→</span></span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <!-- Itinerary: one for every package (owner, 2026-12-16; moved here from the package pages) -->
-  <section id="itinerary" data-from-zone class="relative scroll-mt-28 overflow-hidden py-24 md:py-36">
-    <div class="absolute inset-[-10%_0]" data-parallax="0.2" aria-hidden="true">
-      <img src={photoSrc('tambo-cabin', 1280)} alt="" loading="lazy" class="media-grade h-full w-full object-cover opacity-30" />
-    </div>
-    <div class="absolute inset-0 bg-gradient-to-b from-forest-950 via-forest-950/75 to-forest-950" aria-hidden="true"></div>
-    <Mist position="mid" opacity={0.4} />
-    <div class="container-x relative grid gap-14 lg:grid-cols-12">
-      <div class="lg:col-span-4">
-        <div class="lg:sticky lg:top-40">
-          <SectionHead eyebrow={c.itinEyebrow} title={c.itinTitle} />
+<Base lang={lang} title={c.title} description={c.desc} tone="dark">
+  <div class="lx">
+    <!-- Framed hero: the photograph with the title over it (owner, 2026-12-18: Editorial Index) -->
+    <section class="lx-bleed">
+      <div class="lx-hero">
+        <div class="lx-hero__img" data-hero-media>
+          <img src={photoSrc('tambo-clearing', 2000)} srcset={photoSrcset('tambo-clearing')} sizes="100vw" alt="" style="object-position:50% 55%" fetchpriority="high" />
+        </div>
+        <div class="lx-hero__t">
+          <div>
+            <p class="lx-eb mb-5" data-hero-fade>{c.eyebrow} · Sinchicuy, {lang === 'es' ? 'Perú' : 'Peru'}</p>
+            <h1 class="lx-hero__h lx-d" data-split data-split-hero set:html={c.hero} />
+          </div>
+          <p class="lx-hero__meta" data-hero-fade>{c.meta.map((m) => <>{m}<br /></>)}</p>
         </div>
       </div>
-      <ol class="itin lg:col-span-7 lg:col-start-6">
-        {itin.map((ph, i) => (
-          <li data-reveal style={`--d:${i * 0.06}s`}>
-            <div class="glass-card" data-tilt="0.4">
-              <p class="eyebrow text-gold-soft">{ph.when}</p>
-              <h3 class="mt-3 font-display text-2xl md:text-3xl">{ph.t}</h3>
-              <p class="mt-3 leading-relaxed text-bone/72">{ph.d}</p>
-            </div>
+    </section>
+
+    <!-- Opening words -->
+    <section class="lx-wrap lx-intro">
+      <p class="lx-lead" data-reveal set:html={c.lead} />
+      <div class="lx-body" data-reveal style="--d:.1s">{c.introText.map((t) => <p>{t}</p>)}</div>
+    </section>
+
+    <!-- The index: one ruled row per retreat; a photograph follows the cursor -->
+    <section class="lx-wrap lx-index" data-lx-index aria-label={c.gridEyebrow}>
+      <ol>
+        {PACKAGES.map((p, i) => (
+          <li>
+            <a href={href(lang, `retreats/${p.slug}`)} class="lx-row" data-portal data-portal-slot data-lx-img={p.img} data-lx-pos={p.pos} data-cursor={c.discover}>
+              <span class="lx-row__n" data-pagefind-ignore>{String(i + 1).padStart(2, '0')}</span>
+              <span class="lx-row__t lx-d">{p[lang].short}</span>
+              <span class="lx-row__d">{p[lang].card}</span>
+              <span class="lx-row__go">{c.discover} <span aria-hidden="true">→</span></span>
+              <span class="lx-row__thumb" data-portal-frame><img src={p.img} alt="" loading="lazy" decoding="async" style={`object-position:${p.pos}`} /></span>
+            </a>
           </li>
         ))}
       </ol>
-    </div>
-  </section>
+      <div class="lx-float" aria-hidden="true"><span><img src={PACKAGES[0].img} alt="" /></span></div>
+    </section>
 
-  <!-- Meet the shamans (moved here from the package pages, 2026-12-16) -->
-  <section id="shamans" data-from-zone class="relative scroll-mt-28 overflow-hidden py-24 md:py-36">
-    <SunRays x="20%" y="-20%" intensity={0.55} />
-    <GoldDust density={0.8} />
-    <Sparkles count={22} seed={71} />
-    <div class="container-x relative grid items-start gap-14 lg:grid-cols-12">
-      <div class="lg:col-span-5 lg:sticky lg:top-32">
-        <div class="shaman-art" data-reveal>
-          <span class="shaman-art__ring" aria-hidden="true"></span>
-          <div class="shaman-art__photo">
-            <!-- TODO (owner): replace with a photo of the healers, e.g. <img src="/media/healers.webp" alt="…" /> -->
-            <div class="shaman-art__placeholder">
-              <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><circle cx="28" cy="28" r="27"></circle><path d="M28 10c6 7 6 15 0 22-6-7-6-15 0-22zM28 32v14M20 40c3-1 6 0 8 3 2-3 5-4 8-3"></path></svg>
-              <p class="eyebrow max-w-[18ch] leading-loose">{c.photoSlot}</p>
-            </div>
+    <!-- Itinerary: the days laid like journal pages over a photograph -->
+    <section id="itinerary" data-from-zone class="lx-bleed scroll-mt-24">
+      <div class="lx-band">
+        <div class="lx-band__img" data-parallax="0.12" aria-hidden="true"><img src={photoSrc('tambo-cabin', 2000)} alt="" loading="lazy" /></div>
+        <div class="lx-itin">
+          <div class="lx-itin__head">
+            <p class="lx-eb text-gold-soft" data-reveal>{c.itinEyebrow}</p>
+            <h2 class="lx-itin__h lx-d" data-split set:html={c.itinTitle} />
+            <p class="mt-6 max-w-sm leading-relaxed text-[#fff8ea]/80" data-reveal>{c.itinLede}</p>
           </div>
-          <div class="shaman-art__orb" aria-hidden="true"><img src="/media/pillar-safety.webp" alt="" loading="lazy" /></div>
+          <ol class="lx-paper" data-reveal>
+            {itin.map((ph) => (
+              <li class="lx-day">
+                <p class="lx-day__w">{ph.when}</p>
+                <h3 class="lx-day__t lx-d">{ph.t}</h3>
+                <p class="lx-day__d">{ph.d}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
-      <div class="lg:col-span-6 lg:col-start-7">
-        <SectionHead eyebrow={c.shEyebrow} title={c.shTitle} />
-        <div class="mt-10 grid gap-6 leading-relaxed text-bone/80 md:text-lg">
-          {shamanText.map((para, i) => <p data-reveal style={`--d:${i * 0.06}s`}>{para}</p>)}
-        </div>
-        <div class="glass-card mt-14" data-reveal>
-          <p class="eyebrow text-gold-soft">{c.privEyebrow}</p>
-          <h3 class="mt-4 font-display text-3xl md:text-4xl" set:html={c.privTitle} />
-          <div class="mt-6 grid gap-4 leading-relaxed text-bone/75">
-            {privateText.map((para) => <p>{para}</p>)}
-          </div>
+    </section>
+
+    <!-- Meet the shamans -->
+    <section id="shamans" data-from-zone class="lx-wrap lx-sham scroll-mt-24">
+      <div class="lx-sham__art" data-reveal>
+        <figure class="lx-arch">
+          <!-- TODO (owner): replace with a photo of the healers -->
+          <img src="/media/stay/maloca-b.webp" alt={c.malocaAlt} loading="lazy" />
+          <figcaption>{c.photoSlot}</figcaption>
+        </figure>
+      </div>
+      <div>
+        <p class="lx-head" data-reveal><span class="lx-eb">{c.shEyebrow}</span><i></i></p>
+        <h2 class="lx-h2 lx-d" data-split set:html={c.shTitle} />
+        <p class="lx-lead lx-lead--s mt-10" data-reveal>{shamanText[0]}</p>
+        <div class="lx-body mt-8 grid gap-5" data-reveal>{shamanText.slice(1).map((para) => <p>{para}</p>)}</div>
+        <div class="lx-note" data-reveal>
+          <p class="lx-eb text-[var(--lx-accent)]">{c.privEyebrow}</p>
+          <h3 class="lx-d" set:html={c.privTitle} />
+          <div class="lx-body mt-5 grid gap-4">{privateText.map((para) => <p>{para}</p>)}</div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- The way back to the package page the visitor came from (only with ?from=<package>) -->
-  <a href="#" class="rx-return" data-rx-return data-portal data-portal-slot hidden aria-live="polite" data-pagefind-ignore>
-    <span class="rx-return__orb" data-portal-frame><img src="" alt="" /><i aria-hidden="true"></i></span>
-    <span class="rx-return__tag"><span class="rx-return__text"><span class="rx-return__kicker">{c.returnTo}</span><span class="rx-return__name font-display"></span></span>
-    <span class="rx-return__arrow" aria-hidden="true">↩</span></span>
-  </a>
-  <script type="application/json" id="rx-packages" set:html={JSON.stringify(Object.fromEntries(PACKAGES.map((p) => [p.slug, { href: href(lang, `retreats/${p.slug}`), name: p[lang].short, img: p.img, pos: p.pos }])))} />
+    <!-- The way back to the package page the visitor came from (only with ?from=<package>) -->
+    <a href="#" class="rx-return" data-rx-return data-portal data-portal-slot hidden aria-live="polite" data-pagefind-ignore>
+      <span class="rx-return__orb" data-portal-frame><img src="" alt="" /><i aria-hidden="true"></i></span>
+      <span class="rx-return__tag"><span class="rx-return__text"><span class="rx-return__kicker">{c.returnTo}</span><span class="rx-return__name font-display"></span></span>
+      <span class="rx-return__arrow" aria-hidden="true">↩</span></span>
+    </a>
+    <script type="application/json" id="rx-packages" set:html={JSON.stringify(Object.fromEntries(PACKAGES.map((p) => [p.slug, { href: href(lang, `retreats/${p.slug}`), name: p[lang].short, img: p.img, pos: p.pos }])))} />
 
-  <!-- What's included / Fun stuff to bring -->
-  <section class="relative pb-28 md:pb-40">
-    <div class="container-x">
-      <SectionHead eyebrow={c.infoEyebrow} title={c.infoTitle} />
-      <ul class="mt-14 grid gap-6 md:grid-cols-2">
+    <!-- Good to know: What's included / What to bring, titles over the photographs -->
+    <section class="lx-bleed pb-[clamp(1rem,2.2vw,2rem)]">
+      <div class="lx-wrap mb-10 md:mb-14">
+        <p class="lx-head" data-reveal><span class="lx-eb">{c.infoEyebrow}</span><i></i></p>
+        <h2 class="lx-h2 lx-d" data-split set:html={c.infoTitle} />
+      </div>
+      <ul class="lx-pair">
         {INFO_CARDS.map((card, i) => (
-          <li data-reveal style={`--d:${i * 0.12}s`}>
-            <a href={href(lang, `retreats/${card.slug}`)} class="pkg-card pkg-card--wide" data-tilt="0.6" data-portal data-portal-slot data-cursor={c.discover}>
-              <span class="pkg-card__frame" data-portal-frame>
-                <img src={card.img} alt="" loading="lazy" decoding="async" class="media-grade" style={`object-position:${card.pos}`} />
-              </span>
-              <span class="tilt-glare" aria-hidden="true"></span>
-              <span class="pkg-card__body">
-                <span class="pkg-card__title font-display">{card[lang].title}</span>
-                <span class="pkg-card__tag">{card[lang].card}</span>
-                <span class="pkg-card__go eyebrow">{c.discover} <span aria-hidden="true">→</span></span>
+          <li data-reveal style={`--d:${i * 0.1}s`}>
+            <a href={href(lang, `retreats/${card.slug}`)} class="lx-card" data-portal data-portal-slot data-cursor={c.discover}>
+              <span data-portal-frame><img src={card.img} alt="" loading="lazy" decoding="async" style={`object-position:${card.pos}`} /></span>
+              <span class="lx-card__b">
+                <span><span class="lx-eb block">{c.infoEyebrow}</span><span class="lx-card__t lx-d block">{card[lang].title}</span></span>
+                <span class="lx-card__go">{c.discover} →</span>
               </span>
             </a>
           </li>
         ))}
       </ul>
-    </div>
-  </section>
+    </section>
 
-  <TravelGlobe lang={lang} />
+    <div class="lx-dusk mt-[clamp(4rem,8vw,7rem)]"><TravelGlobe lang={lang} /></div>
 
-  <!-- Closing invitation -->
-  <section class="relative overflow-hidden py-28 text-center md:py-44">
-    <SunRays x="50%" y="-30%" intensity={0.7} />
-    <GoldDust density={0.7} />
-    <div class="container-x relative">
-      <p class="rx-shine mx-auto max-w-4xl font-display text-[length:var(--text-headline)] leading-[1.08] text-balance" data-split set:html={CLOSING[lang].replace(/(Amazon|Amazonía)/, '<em>$1</em>')} />
-      <div class="mt-12 flex flex-wrap justify-center gap-3" data-reveal>
-        <a href={href(lang, 'book')} class="btn btn-gold" data-magnetic><span>{c.book}</span></a>
-        <a href={href(lang, 'contact')} class="btn btn-ghost" data-magnetic><span>{c.ask}</span></a>
+    <!-- Closing invitation: the sentence over a photograph -->
+    <section class="lx-bleed py-[clamp(0.6rem,2.2vw,2rem)]">
+      <div class="lx-band lx-band--center">
+        <div class="lx-band__img" data-parallax="0.12" aria-hidden="true"><img src={photoSrc('pavilion-cabin', 2000)} alt="" loading="lazy" /></div>
+        <div class="lx-close">
+          <div>
+            <p class="lx-d" data-split set:html={CLOSING[lang].replace(/(Amazon|Amazonía)/, '<em>$1</em>')} />
+            <div class="mt-12 flex flex-wrap justify-center gap-3" data-reveal>
+              <a href={href(lang, 'book')} class="lx-btn lx-btn--gold" data-magnetic><span>{c.book}</span></a>
+              <a href={href(lang, 'contact')} class="lx-btn lx-btn--light" data-magnetic><span>{c.ask}</span></a>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </Base>
 
 <script>
@@ -273,4 +249,54 @@ const c = {
     document.addEventListener('astro:before-swap', () => io.disconnect(), { once: true });
   }
   document.addEventListener('astro:page-load', bindReturn);
+
+  // The index: a framed photograph follows the cursor down the rows (desktop with a mouse).
+  // It is moved inside the row being read, so the portal opens from it when the row is chosen.
+  function bindIndex() {
+    const box = document.querySelector<HTMLElement>('[data-lx-index]');
+    const float = box?.querySelector<HTMLElement>('.lx-float');
+    if (!box || !float || !matchMedia('(hover: hover) and (min-width: 900px)').matches) return;
+    const img = float.querySelector('img')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0, current: HTMLElement | null = null;
+    const place = () => {
+      x += (tx - x) * (still ? 1 : 0.14);
+      y += (ty - y) * (still ? 1 : 0.14);
+      // x, y are in the index's own space; the photo lives inside the current row
+      const b = box.getBoundingClientRect();
+      const o = current ? current.getBoundingClientRect() : b;
+      float.style.transform = `translate3d(${x - (o.left - b.left)}px, ${y - (o.top - b.top)}px, 0) rotate(${still ? 0 : Math.max(-4, Math.min(4, (tx - x) * 0.04)) + 2}deg)`;
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.5 ? requestAnimationFrame(place) : 0;
+    };
+    const aim = (cx: number, cy: number) => {
+      const r = box.getBoundingClientRect();
+      const w = float.offsetWidth, h = float.offsetHeight;
+      tx = Math.min(r.width * 0.62, Math.max(r.width * 0.42, cx - r.left - w / 2));
+      ty = Math.min(r.height - h, Math.max(0, cy - r.top - h * 0.55));
+      if (!raf) raf = requestAnimationFrame(place);
+    };
+    const show = (row: HTMLElement) => {
+      if (current === row) return;
+      current?.classList.remove('is-on');
+      current = row;
+      row.classList.add('is-on');
+      img.src = row.dataset.lxImg || '';
+      img.style.objectPosition = row.dataset.lxPos || '';
+      row.querySelector('.lx-row__thumb')?.removeAttribute('data-portal-frame');
+      float.setAttribute('data-portal-frame', '');
+      row.appendChild(float);
+      float.classList.add('is-on');
+    };
+    const rows = [...box.querySelectorAll<HTMLElement>('.lx-row')];
+    rows.forEach((row) => {
+      row.addEventListener('pointerenter', (e) => { show(row); aim(e.clientX, e.clientY); });
+      row.addEventListener('focus', () => { show(row); const r = row.getBoundingClientRect(); aim(r.left + r.width * 0.55, r.top + r.height / 2); });
+    });
+    box.addEventListener('pointermove', (e) => aim(e.clientX, e.clientY));
+    box.addEventListener('pointerleave', () => { float.classList.remove('is-on'); current?.classList.remove('is-on'); current = null; });
+    // first placement without a slide in from the corner
+    const r0 = rows[0]?.getBoundingClientRect();
+    if (r0) { const b = box.getBoundingClientRect(); x = tx = b.width * 0.5; y = ty = r0.top - b.top; }
+  }
+  document.addEventListener('astro:page-load', bindIndex);
 </script>

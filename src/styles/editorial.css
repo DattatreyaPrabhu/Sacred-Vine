@@ -13,7 +13,7 @@
   background:
     radial-gradient(80% 35% at 85% 20%, rgb(58 44 22 / 0.22), transparent 70%),
     radial-gradient(80% 40% at 10% 80%, rgb(30 52 38 / 0.3), transparent 70%),
-    linear-gradient(#090d0a, #0b110d 50%, #090d0a);
+    linear-gradient(#222f26, #28372c 50%, #222f26);
 }
 
 .ed-part { padding-block: clamp(5rem, 12vh, 9rem); }

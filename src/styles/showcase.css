@@ -12,7 +12,7 @@
   background:
     radial-gradient(90% 40% at 15% 30%, rgb(58 44 22 / 0.28), transparent 70%),
     radial-gradient(80% 40% at 85% 75%, rgb(30 52 38 / 0.35), transparent 70%),
-    linear-gradient(#090d0a, #0b110d 50%, #090d0a);
+    linear-gradient(#222f26, #28372c 50%, #222f26);
 }
 
 /* ---------- I. The film ---------- */
@@ -20,7 +20,7 @@
   position: relative;
   height: 100svh;
   min-height: 34rem;
-  background: #070b08;
+  background: #1f2b22;
 }
 .sx-film__frame {
   position: absolute;
@@ -44,7 +44,7 @@
 .sx-film__dip {
   position: absolute;
   inset: 0;
-  background: #0c0905;
+  background: #2a2118;
   opacity: 0;
   pointer-events: none;
 }
@@ -243,7 +243,7 @@
   position: relative;
   overflow: hidden;
   aspect-ratio: 16 / 9;
-  background: #0b120e;
+  background: #25332a;
   box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.85);
 }
 .sx-shot--tall .sx-shot__frame { aspect-ratio: 3 / 4; }
