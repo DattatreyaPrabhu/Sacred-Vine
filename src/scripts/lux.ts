@@ -1,13 +1,13 @@
 /**
- * Editorial Index effects (owner, 2026-12-18), on the Retreats, package, Good to know and booking pages only.
+ * Editorial Index effects (owner, 2026-12-18), on the Retreats, package, Good to know and booking pages, and the Discover chapters in this style (every .lx block on a page).
  * Photos unveil like a curtain as they come into view; the hairlines under rows draw across.
  * Both are one-shot and skipped with reduced motion (the CSS shows everything at once then).
  */
 function bindLux() {
-  const root = document.querySelector('.lx');
-  if (!root) return;
+  const roots = [...document.querySelectorAll('.lx')];
+  if (!roots.length) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const els = [...root.querySelectorAll<HTMLElement>('[data-lx-unveil], [data-lx-line]')];
+  const els = roots.flatMap((root) => [...root.querySelectorAll<HTMLElement>('[data-lx-unveil], [data-lx-line]')]);
   if (still || !('IntersectionObserver' in window)) {
     els.forEach((el) => el.classList.add('is-in'));
     return;

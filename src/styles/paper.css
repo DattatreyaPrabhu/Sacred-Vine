@@ -122,8 +122,6 @@ html[data-page='discover'] #faq .bg-gold { background-color: var(--lx-accent); }
 html[data-page='discover'] #contact .bg-forest-900\/60 { background: #fbf6ea; border-color: var(--lx-rule); box-shadow: 0 30px 60px -40px rgb(92 60 34 / 0.35); }
 html[data-page='discover'] #contact .input { border-bottom-color: var(--lx-rule); color: var(--lx-ink); }
 html[data-page='discover'] #contact select.input option { background: #fbf6ea; color: var(--lx-ink); }
-html[data-page='discover'] #gallery [data-filter] { border-color: var(--lx-rule); color: var(--lx-soft); }
-html[data-page='discover'] #gallery [data-filter][aria-pressed='true'] { background: var(--lx-ink); border-color: var(--lx-ink); color: var(--lx-paper); }
 /* words and play buttons that sit on a film or photo tile stay light */
 html[data-page='discover'] :is(#films, #gallery) :is(a, button) :is(.absolute, [class*='backdrop-blur']) { --color-bone: #fbf4e6; }
 html[data-page='discover'] :is(#films, #gallery) :is(a, button) .absolute :is(h3, p, span) { color: #fbf4e6; }

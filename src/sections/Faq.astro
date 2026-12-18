@@ -123,55 +123,60 @@ const fill = (s: string) =>
     .replace('{location}', href(lang, 'location'))
     .replace('{retreats}', href(lang, 'retreats'))
     .replace('{book}', href(lang, 'book'));
+const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi'];
 ---
 
 <article id="faq" class="chapter" data-chapter>
   <ChapterHead lang={lang} slug="faq" scene="mist" seed={7} />
-  <section class="pt-16 pb-16 md:pt-24 md:pb-24">
-    <div class="container-x grid gap-10 lg:grid-cols-12">
-      <div class="lg:col-span-8">
-        <div class="mb-8 flex items-center gap-4 text-bone/80" data-reveal>
-          <span data-pagefind-ignore class="index-num text-gold">IX</span><span class="h-px w-10 bg-bone/40"></span><span class="eyebrow">{c.eyebrow}</span>
+  <!-- Editorial Index layout (owner, 2026-12-18): topics as a contents list that stays in view, questions as ruled lines -->
+  <div class="lx dx">
+    <section class="lx-wrap dx-faq">
+      <aside class="dx-faq__side">
+        <div class="dx-faq__stick">
+          <p class="lx-head" data-reveal><span class="lx-eb">IX · {c.eyebrow}</span><i></i></p>
+          <h2 class="lx-d dx-faq__t" data-split set:html={c.hero} />
+          <nav class="dx-toc" aria-label={c.eyebrow} data-dx-toc>
+            <ol>
+              {c.groups.map((g, gi) => (
+                <li><a href={`#faq-${gi + 1}`} data-dx-toc-link={`faq-${gi + 1}`}><i data-pagefind-ignore aria-hidden="true">{ROMAN[gi]}</i>{g.t}</a></li>
+              ))}
+            </ol>
+          </nav>
+          <p class="lx-body dx-faq__lede" data-reveal>{c.lede}</p>
+          <a href={href(lang, 'contact')} class="lx-btn dx-faq__ask" data-magnetic data-reveal><span>{c.ask}</span></a>
         </div>
-        <p class="max-w-[14ch] text-[length:var(--text-display)] leading-[1]" data-split set:html={c.hero} />
-      </div>
-      <div class="self-end lg:col-span-3 lg:col-start-10" data-reveal>
-        <p class="leading-relaxed text-bone/70">{c.lede}</p>
-        <a href={href(lang, 'contact')} class="btn btn-ghost mt-6" data-magnetic><span>{c.ask}</span></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="pb-28 md:pb-44">
-    <div class="container-x space-y-20 md:space-y-28">
-      {c.groups.map((g, gi) => (
-        <div class="grid gap-8 lg:grid-cols-12">
-          <h2 class="font-display text-4xl lg:col-span-3" data-reveal>
-            <span data-pagefind-ignore class="index-num mr-3 align-middle text-gold">0{gi + 1}</span>{g.t}
-          </h2>
-          <div class="border-t border-bone/15 lg:col-span-8 lg:col-start-5">
-            {g.qs.map((x) => (
-              <details class="faq group border-b border-bone/15" data-reveal>
-                <summary class="flex cursor-pointer list-none items-start justify-between gap-8 py-7 [&::-webkit-details-marker]:hidden">
-                  <span class="font-display text-2xl leading-snug transition group-open:italic md:text-[1.75rem]">{x.q}</span>
-                  <span class="relative mt-2 h-4 w-4 shrink-0" aria-hidden="true">
-                    <span class="absolute top-1/2 left-0 h-px w-full bg-gold"></span>
-                    <span class="absolute top-0 left-1/2 h-full w-px bg-gold transition duration-500 group-open:rotate-90 group-open:opacity-0"></span>
-                  </span>
-                </summary>
-                <div class="faq-body">
-                  <p class="max-w-2xl pb-8 leading-relaxed text-bone/70 [&_a]:text-gold-soft [&_a]:underline [&_a]:underline-offset-4" set:html={fill(x.a)} />
-                </div>
-              </details>
-            ))}
+      </aside>
+      <div class="dx-faq__main">
+        {c.groups.map((g, gi) => (
+          <div class="dx-faq__group" id={`faq-${gi + 1}`}>
+            <h3 class="lx-eb dx-faq__gt" data-reveal><i data-pagefind-ignore aria-hidden="true">{ROMAN[gi]}</i>{g.t}</h3>
+            <div class="dx-faq__qs">
+              {g.qs.map((x) => (
+                <details class="faq dx-q group" data-lx-line>
+                  <summary class="dx-q__s">
+                    <span class="lx-d dx-q__t">{x.q}</span>
+                    <span class="dx-q__pl" aria-hidden="true"><span></span><span></span></span>
+                  </summary>
+                  <div class="faq-body">
+                    <p class="lx-body dx-q__a" set:html={fill(x.a)} />
+                  </div>
+                </details>
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
-    </div>
-  </section>
+        ))}
+      </div>
+    </section>
+  </div>
 
   <CtaBand lang={lang} title={lang === 'es' ? '¿Aún tienes <em>preguntas?</em>' : 'Still have <em>questions?</em>'} />
 </article>
+
+<script>
+  import '../scripts/lux';
+  import { bindFaqToc } from '../scripts/dx';
+  document.addEventListener('astro:page-load', bindFaqToc);
+</script>
 
 <style>
   .faq::details-content {
