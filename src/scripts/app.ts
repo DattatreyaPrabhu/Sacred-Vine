@@ -120,11 +120,20 @@ function setup() {
   ctx = gsap.context(() => {
     if (reduced) return;
 
+    // Heroes marked [data-hero-wait="2.5"] (owner, 2026-12-18, /retreats): the photo shows first; the words
+    // wait until no transition layer covers the page, then that many seconds more, and rise in slow motion.
+    const waiting: gsap.core.Tween[] = [];
+    const waitEl = document.querySelector<HTMLElement>('[data-hero-wait]');
+
     // Split headlines into masked lines
     document.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
       const split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'split-line-inner' });
       const isHero = el.hasAttribute('data-split-hero');
       gsap.set(el, { visibility: 'visible' });
+      if (waitEl?.contains(el)) {
+        waiting.push(gsap.from(split.lines, { yPercent: 115, rotate: 2, duration: 3, stagger: 0.28, ease: 'power2.out', paused: true }));
+        return;
+      }
       gsap.from(split.lines, {
         yPercent: 115,
         rotate: 2,
@@ -138,8 +147,30 @@ function setup() {
 
     // Hero entrance helpers
     gsap.utils.toArray<HTMLElement>('[data-hero-fade]').forEach((el, i) => {
+      if (waitEl?.contains(el)) {
+        waiting.push(gsap.from(el, { opacity: 0, y: 24, duration: 2.6, ease: 'power2.out', paused: true }));
+        return;
+      }
       gsap.from(el, { opacity: 0, y: 24, duration: 1.4, ease: 'power3.out', delay: delay + 0.9 + i * 0.12 });
     });
+
+    if (waitEl && waiting.length) {
+      const hold = (parseFloat(waitEl.dataset.heroWait || '2.5') || 2.5) * 1000;
+      // covered = the passage, welcome, portal or sunrise layer is still over the page
+      const covered = () =>
+        root.classList.contains('is-voyaging') ||
+        root.classList.contains('is-portaling') ||
+        !!document.querySelector('.voy, .portal, .sunrise');
+      let since = performance.now();
+      let raf = 0;
+      const tick = (now: number) => {
+        if (covered()) since = now;
+        if (now - since >= hold) return waiting.forEach((t) => t.play());
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+      cleanups.push(() => cancelAnimationFrame(raf));
+    }
 
     // Parallax
     gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach((el) => {
