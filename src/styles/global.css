@@ -828,3 +828,22 @@ body:not(.is-home) :is(main > section.bg-bone, main > section.bg-sand, main > se
 html.js body:not(.is-home) main > section.is-lit::after {
   animation: none;
 }
+
+/* ------------------------------------------------------------------ */
+/* Owner, 2026-12-18: the long Discover page ("Into the Amazon") keeps   */
+/* its original deep tones until its theme is converted later.          */
+/* ------------------------------------------------------------------ */
+html[data-page='discover'] {
+  --color-forest-950: #0f1e17;
+  --color-forest-900: #162a20;
+  --color-forest-800: #1f3a2b;
+  --color-forest-700: #2d4c38;
+  --color-earth-800: #3d2816;
+  --color-ink: #1e140c;
+}
+html[data-page='discover'] .backdrop__tint {
+  background:
+    radial-gradient(70vw 60vh at 88% 0%, rgba(201, 130, 43, 0.22), transparent 70%),
+    radial-gradient(60vw 55vh at 0% 100%, rgba(212, 162, 76, 0.12), transparent 70%),
+    linear-gradient(180deg, rgba(15, 30, 23, 0.7), rgba(15, 30, 23, 0.8) 55%, rgba(24, 30, 19, 0.88));
+}
