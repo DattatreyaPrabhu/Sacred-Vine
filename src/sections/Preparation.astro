@@ -94,51 +94,188 @@ type Clim = { k: string; fig: string; v: string };
 type Row = { id?: string; t: string; p: string[]; note?: string; lead?: string; climate?: Clim[]; months?: string[]; rain?: string; dry?: string };
 /** Rainy season, roughly November to April (month index 0 = January). */
 const RAINY = new Set([10, 11, 0, 1, 2, 3]);
+const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi'];
+const prepRows = c.prep as Row[];
+const expRows = c.exp as Row[];
+const prepIntro = prepRows[0];
+const prepRemember = prepRows.find((r) => r.note);
+const prepTopics = prepRows.slice(1).filter((r) => r !== prepRemember);
+const expArrive = expRows[0];
+const expDaily = expRows[1];
+const expDays = expRows.find((r) => r.id === 'experiences');
+const expClim = expRows.find((r) => r.id === 'the-amazon');
+const expCer = expRows.find((r) => r.id === 'ceremonies');
+const expAcc = expRows[3];
+const expPages = expRows.slice(expRows.indexOf(expCer!) + 1);
+/** photos beside the topics: Food, The weeks before, Body and mind */
+const TOPIC_IMG = ['/media/philosophy-visitors-600.webp', '/media/stay/maloca-b-800.webp', '/media/journey/05-track-tall.webp'];
+/** photos for What your days hold, in order */
+const DAY_IMG = ['/media/stay/maloca-a.webp', '/media/stay/room1-a.webp', '/media/pillar-amazon.webp', '/media/philosophy-hosts.webp', '/media/journey/02-river-wide.webp', '/media/stay/room2-b.webp'];
+/** "<em>A</em> text, and <em>B</em> text." -> [{k: A, v: text,}, ...]: the owner's Food sentence set as lines, same words */
+const splitEm = (html: string) =>
+  html.split('<em>').slice(1).map((part) => {
+    const [k, rest] = part.split('</em>');
+    const v = rest.replace(/\s+(and|y)\s*$/, '').trim();
+    // a colon or comma straight after the phrase stays with it ("avoid recreational drugs:")
+    return /^[:,]/.test(v) ? { k: k + v[0], v: v.slice(1).trim() } : { k, v };
+  });
+/** "<em>Title.</em> Text" -> [Title., Text] */
+const splitTitle = (html: string) => {
+  const m = html.match(/^<em>(.*?)<\/em>\s*(.*)$/);
+  return m ? [m[1], m[2]] : ['', html];
+};
 ---
+
 <article id="preparation" class="chapter" data-chapter>
   <ChapterHead slug="preparation" lang={lang} scene="dawn" seed={11} src="/media/pillar-journey.webp" alt={c.heroAlt} index="✦" title={c.hero} />
 
-  <div class="ed">
-    {[
-      { index: '01', title: c.prepTitle, rows: c.prep as Row[] },
-      { index: '02', title: c.expTitle, rows: c.exp as Row[] },
-    ].map((part) => (
-      <section class="ed-part container-x">
-        <div class="ed-part__grid">
-          <SectionHead index={part.index} eyebrow="" title={part.title} class="ed-part__head" />
-          <div class="ed-part__body">
-            {part.rows.map((r) => (
-              <div class="ed-row" id={r.id} data-reveal>
-                {r.t && <h3>{r.t}</h3>}
-                {r.p.map((x) => <p set:html={x} />)}
-                {r.note && <p class="ed-plain">{r.note}</p>}
-                {r.climate && (
-                  <div class="clim">
-                    <p class="clim__lead" set:html={r.lead} />
-                    <dl class="clim__grid">
-                      {r.climate.map((x, i) => (
-                        <div class="clim__cell" data-reveal style={`--d:${i * 0.08}s`}>
-                          <dt class="clim__k">{x.k}</dt>
-                          <dd class="clim__fig">{x.fig}</dd>
-                          <dd class="clim__v">{x.v}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                    <div class="clim__year" data-reveal style="--d:.2s" aria-hidden="true">
-                      <ol>
-                        {r.months!.map((m, i) => <li class:list={[RAINY.has(i) ? 'is-rain' : 'is-dry']} style={`--i:${i}`}><span></span>{m}</li>)}
-                      </ol>
-                      <p class="clim__legend"><span class="is-rain"></span>{r.rain}<span class="is-dry"></span>{r.dry}</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
+  <!-- Editorial Index layout (owner, 2026-12-18): owner text only, the chapter header above is unchanged -->
+  <div class="lx dx">
+    <!-- i. Preparation -->
+    <section class="lx-wrap dx-open">
+      <div>
+        <p class="lx-head" data-reveal><span class="lx-eb" set:html={c.title.replace('&', '&amp;')} /><i></i></p>
+        <h2 class="lx-d dx-open__t" data-split set:html={c.prepTitle} />
+        <p class="lx-lead dx-open__lead" data-reveal>{prepIntro.p[0]}</p>
+      </div>
+      <div class="dx-open__img" data-lx-unveil><span class="lx-follow" data-follow="0.16"><img src="/media/tambo-clearing-1280.webp" alt="" loading="lazy" decoding="async" /></span></div>
+    </section>
+
+    <section class="lx-wrap dx-idx">
+      {prepTopics.map((r, i) => (
+        <div class="dx-row" data-lx-line>
+          <span class="dx-row__n" data-pagefind-ignore aria-hidden="true">{ROMAN[i]}</span>
+          <div class="dx-row__head">
+            <h3 class="lx-d dx-row__t" data-reveal>{r.t}</h3>
+            <div class="dx-row__thumb" data-lx-unveil><img src={TOPIC_IMG[i]} alt="" loading="lazy" decoding="async" /></div>
+          </div>
+          {i === 0 ? (
+            <ul class="dx-food" data-reveal>
+              {splitEm(r.p[0]).map((it) => <li><em set:html={it.k} /><span set:html={it.v} /></li>)}
+            </ul>
+          ) : i === 1 ? (
+            <div class="lx-body dx-cols" data-reveal>{r.p.map((x) => <p set:html={x} />)}</div>
+          ) : (
+            <p class="lx-lead dx-row__lead" data-reveal set:html={r.p[0]} />
+          )}
+        </div>
+      ))}
+    </section>
+
+    {prepRemember && (
+      <section class="dx-remember">
+        <span class="dx-orn" aria-hidden="true"><i></i><b></b><i></i></span>
+        <p class="lx-eb dx-remember__k" data-reveal>{ROMAN[prepTopics.length]} · {prepRemember.t}</p>
+        <p class="dx-remember__q" data-reveal set:html={prepRemember.p[0]} />
+        {prepRemember.note && <p class="lx-eb dx-remember__note" data-reveal>{prepRemember.note}</p>}
+      </section>
+    )}
+
+    <!-- ii. Expectations: opens over the owner's photo of the retreat house -->
+    <section class="lx-bleed">
+      <div class="lx-band dx-exp" data-lx-unveil>
+        <div class="lx-band__img" data-follow="0.16" aria-hidden="true"><img src="/media/journey/06-arrive-wide.webp" alt="" loading="lazy" decoding="async" /></div>
+        <div class="dx-exp__in">
+          <p class="lx-eb dx-light-eb" data-reveal set:html={c.title.replace('&', '&amp;')} />
+          <h2 class="lx-d dx-exp__t" data-split set:html={c.expTitle} />
+          <p class="lx-lead dx-exp__lead" data-reveal>{expArrive.p[0]}</p>
+        </div>
+      </div>
+    </section>
+
+    {expDaily && (
+      <section class="lx-wrap dx-daily">
+        <p class="lx-head" data-reveal><span class="lx-eb">{expDaily.t}</span><i></i></p>
+        <p class="lx-lead dx-daily__lead" data-reveal set:html={expDaily.p[0]} />
+      </section>
+    )}
+
+    {expDays && (
+      <section class="lx-wrap dx-days" id={expDays.id}>
+        <p class="lx-head" data-reveal><span class="lx-eb">{expDays.t}</span><i></i></p>
+        <ol class="dx-days__list" data-dx-index>
+          <figure class="dx-float" data-dx-float aria-hidden="true"><img alt="" /></figure>
+          {expDays.p.map((x, i) => {
+            const [k, v] = splitTitle(x);
+            return (
+              <li class="dx-day" data-lx-line data-dx-img={DAY_IMG[i]}>
+                <span class="dx-day__n" data-pagefind-ignore aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <h3 class="lx-d dx-day__t" set:html={k} />
+                <p class="dx-day__d" set:html={v} />
+                <span class="dx-day__thumb"><img src={DAY_IMG[i]} alt="" loading="lazy" decoding="async" /></span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    )}
+
+    {expAcc && (
+      <section class="lx-wrap dx-acc">
+        <div class="dx-acc__img" data-lx-unveil><span class="lx-follow" data-follow="0.16"><img src="/media/stay/room1-b.webp" alt="" loading="lazy" decoding="async" /></span></div>
+        <div>
+          <p class="lx-head" data-reveal><span class="lx-eb">{expAcc.t}</span><i></i></p>
+          <div class="lx-body dx-acc__body" data-reveal>{expAcc.p.map((x) => <p set:html={x} />)}</div>
+        </div>
+      </section>
+    )}
+
+    {expClim && (
+      <section class="lx-wrap dx-clim" id={expClim.id}>
+        <p class="lx-head" data-reveal><span class="lx-eb">{expClim.t}</span><i></i></p>
+        <h3 class="lx-d dx-clim__lead" data-split set:html={expClim.lead} />
+        <dl class="dx-clim__figs">
+          {expClim.climate!.map((x, i) => (
+            <div class="dx-clim__cell" data-reveal style={`--d:${i * 0.08}s`}>
+              <dt class="dx-clim__k">{x.k}</dt>
+              <dd class="lx-d dx-clim__fig">{x.fig}</dd>
+              <dd class="dx-clim__v">{x.v}</dd>
+            </div>
+          ))}
+        </dl>
+        <div class="dx-clim__year" data-reveal style="--d:.2s" aria-hidden="true">
+          <ol>
+            {expClim.months!.map((m, i) => <li class:list={[RAINY.has(i) ? 'is-rain' : 'is-dry']}><span></span>{m}</li>)}
+          </ol>
+          <p class="dx-clim__legend"><span class="is-rain"></span>{expClim.rain}<span class="is-dry"></span>{expClim.dry}</p>
+        </div>
+      </section>
+    )}
+
+    {expCer && (
+      <section class="lx-bleed dx-cer" id={expCer.id}>
+        <div class="lx-band lx-band--center" data-lx-unveil>
+          <div class="lx-band__img" data-follow="0.16" aria-hidden="true"><img src="/media/stay/maloca-c.webp" alt="" loading="lazy" decoding="async" /></div>
+          <div class="lx-close dx-cer__in">
+            <div>
+              <p class="lx-eb dx-light-eb" data-reveal>{expCer.t}</p>
+              <p class="lx-d dx-cer__q" data-reveal style="--d:.1s" set:html={expCer.p[0]} />
+            </div>
           </div>
         </div>
       </section>
-    ))}
+    )}
+
+    {expPages.length > 0 && (
+      <section class="lx-bleed dx-journal-wrap">
+        <div class="lx-band dx-journal" data-lx-unveil>
+          <div class="lx-band__img" data-follow="0.16" aria-hidden="true"><img src="/media/journey/02-river-wide.webp" alt="" loading="lazy" decoding="async" /></div>
+          {expPages.map((r, i) => (
+            <article class="dx-page" data-reveal style={`--d:${i * 0.12}s`}>
+              <h3 class="lx-d dx-page__t">{r.t}</h3>
+              {r.p.map((x) => <p set:html={x} />)}
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
   </div>
 
   <CtaBand lang={lang} title={cta.title} text={cta.text} />
 </article>
+
+<script>
+  import '../scripts/lux';
+  import { bindDayIndex } from '../scripts/dx';
+  document.addEventListener('astro:page-load', bindDayIndex);
+</script>
