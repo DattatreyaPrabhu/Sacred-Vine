@@ -33,6 +33,7 @@ Goal: a high-end, calm, premium site with excellent UI/UX that builds trust with
 - Photo theme (owner-supplied references): golden-hour rainforest clearings, thatched tambos, wooden cabins, warm haze. All future photos/video should match.
 - Moving backdrop behind the whole site (Backdrop.astro: crossfading photos + Ken Burns + drifting mist) and drifting mist in every hero (Mist.astro)
 - Real photos/film passed to Scene get an automatic golden-hour grade (.media-grade/.media-glow in global.css)
+- NEVER write our own copy (owner, 2026-12-18): use only the owner's text. The Amazon feel comes from the owner's photos. The owner rejected the five "Amazon feel" ideas (leaf shadows, canopy-parting opening, river line, moss filmstrip band, herbarium plates): do not use them.
 - NEVER change existing animations or videos (owner, 2026-12-18): the intro, hub, passage, river journey ("Into the Amazon" → arriving at the retreat), the Accommodation film, transitions. Colour changes must not touch their overlays/fades either. Keep the Amazon-immersion feel: photos in backgrounds matter.
 - Photos behind titles get a slow follow on scroll: `[data-follow="0.16"]` (app.ts, lagging scrub 1.8) inside a `.lx-follow` wrapper (lux.css). It is opt-in; the older `[data-parallax]` is unchanged.
 - Less black (owner, 2026-12-18): dark tones were lifted towards warm moss/olive; do not reintroduce near-black (#0x0x0x) backgrounds on inner pages.

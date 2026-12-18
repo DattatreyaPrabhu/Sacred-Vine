@@ -27,15 +27,7 @@ const c = {
     title: 'Retreats & Experiences',
     desc: 'Amazonian plant dietas and retreat experiences in the Peruvian Amazon: Ayahuasca, Ayahuma, Bobinsana and Chiric Sanango dietas, Shipibo-Konibo plant wisdom, group retreats and guided rainforest journeys.',
     eyebrow: 'Retreats & Experiences',
-    hero: 'Amazonian plant <em>dietas</em>',
-    meta: ['7 retreats', '5 days · 1 week · 2 weeks', 'Up to 4 guests at a time'],
-    lead: 'Seven ways to sit with the plants of the Amazon, each held by the <em class="lx-acc">maestro and maestra</em> in a small, quiet circle.',
-    introText: [
-      'Every dieta follows the same gentle rhythm: arrival, the opening of the dieta, days of rest, ceremony and solitude, then closing and integration.',
-      'Choose a plant teacher, a group journey or a guided walk through the living forest. Not sure where to begin? Write to us and we will help you choose.',
-    ],
-    itinLede: 'The shared outline of every plant dieta. Your exact programme follows your length of stay and is confirmed with you.',
-    malocaAlt: 'The maloca, where ceremonies are held',
+    hero: 'Amazonian plant dietas <em>&amp;</em> retreat experiences',
     gridEyebrow: 'The packages',
     gridTitle: 'Choose your <em>path</em>',
     discover: 'Discover',
@@ -43,7 +35,7 @@ const c = {
     itinTitle: 'How your days <em>unfold</em>',
     shEyebrow: 'Meet the shamans',
     shTitle: 'Guided by <em>living</em> tradition',
-    photoSlot: 'Photograph of our healers to come',
+    photoSlot: 'A photograph of our healers will appear here',
     privEyebrow: 'Private sessions',
     privTitle: 'One-to-one <em>guidance</em>',
     returnTo: 'Return to',
@@ -56,15 +48,7 @@ const c = {
     title: 'Retiros y Experiencias',
     desc: 'Dietas de plantas amazónicas y experiencias de retiro en la Amazonía peruana: dietas de Ayahuasca, Ayahuma, Bobinsana y Chiric Sanango, sabiduría shipibo-konibo, retiros en grupo y viajes guiados por la selva.',
     eyebrow: 'Retiros y Experiencias',
-    hero: 'Dietas de plantas <em>amazónicas</em>',
-    meta: ['7 retiros', '5 días · 1 semana · 2 semanas', 'Hasta 4 huéspedes a la vez'],
-    lead: 'Siete maneras de estar con las plantas de la Amazonía, cada una acompañada por el <em class="lx-acc">maestro y la maestra</em> en un círculo pequeño y sereno.',
-    introText: [
-      'Cada dieta sigue el mismo ritmo sereno: la llegada, la apertura de la dieta, días de descanso, ceremonia y soledad, y luego el cierre y la integración.',
-      'Elige una planta maestra, un viaje en grupo o una caminata guiada por la selva viva. ¿No sabes por dónde empezar? Escríbenos y te ayudaremos a elegir.',
-    ],
-    itinLede: 'El esquema común de cada dieta de plantas. Tu programa exacto depende de la duración de tu estadía y se confirma contigo.',
-    malocaAlt: 'La maloca, donde se celebran las ceremonias',
+    hero: 'Dietas de plantas amazónicas <em>y</em> experiencias de retiro',
     gridEyebrow: 'Los paquetes',
     gridTitle: 'Elige tu <em>camino</em>',
     discover: 'Descubrir',
@@ -72,7 +56,7 @@ const c = {
     itinTitle: 'Cómo se <em>despliegan</em> tus días',
     shEyebrow: 'Conoce a los chamanes',
     shTitle: 'Guiados por una tradición <em>viva</em>',
-    photoSlot: 'Pronto, una foto de nuestros sanadores',
+    photoSlot: 'Aquí aparecerá una fotografía de nuestros sanadores',
     privEyebrow: 'Sesiones privadas',
     privTitle: 'Guía <em>personal</em>',
     returnTo: 'Volver a',
@@ -94,19 +78,14 @@ const c = {
         </span></div>
         <div class="lx-hero__t">
           <div>
-            <p class="lx-eb mb-5" data-hero-fade>{c.eyebrow} · Sinchicuy, {lang === 'es' ? 'Perú' : 'Peru'}</p>
-            <h1 class="lx-hero__h lx-d" data-split data-split-hero set:html={c.hero} />
+            <p class="lx-eb mb-5" data-hero-fade>{c.eyebrow}</p>
+            <h1 class="lx-hero__h lx-d" style="max-width:17ch;font-size:clamp(2.5rem,5.8vw,5.4rem)" data-split data-split-hero set:html={c.hero} />
           </div>
-          <p class="lx-hero__meta" data-hero-fade>{c.meta.map((m) => <>{m}<br /></>)}</p>
         </div>
       </div>
     </section>
 
-    <!-- Opening words -->
-    <section class="lx-wrap lx-intro">
-      <p class="lx-lead" data-reveal set:html={c.lead} />
-      <div class="lx-body" data-reveal style="--d:.1s">{c.introText.map((t) => <p>{t}</p>)}</div>
-    </section>
+    <div class="h-[clamp(4rem,8vw,7rem)]" aria-hidden="true"></div>
 
     <!-- The index: one ruled row per retreat; a photograph follows the cursor -->
     <section class="lx-wrap lx-index" data-lx-index aria-label={c.gridEyebrow}>
@@ -134,7 +113,6 @@ const c = {
           <div class="lx-itin__head">
             <p class="lx-eb text-gold-soft" data-reveal>{c.itinEyebrow}</p>
             <h2 class="lx-itin__h lx-d" data-split set:html={c.itinTitle} />
-            <p class="mt-6 max-w-sm leading-relaxed text-[#fff8ea]/80" data-reveal>{c.itinLede}</p>
           </div>
           <ol class="lx-paper" data-reveal>
             {itin.map((ph) => (
@@ -154,7 +132,7 @@ const c = {
       <div class="lx-sham__art" data-reveal>
         <figure class="lx-arch">
           <!-- TODO (owner): replace with a photo of the healers -->
-          <img src="/media/stay/maloca-b.webp" alt={c.malocaAlt} loading="lazy" />
+          <img src="/media/stay/maloca-b.webp" alt="" loading="lazy" />
           <figcaption>{c.photoSlot}</figcaption>
         </figure>
       </div>

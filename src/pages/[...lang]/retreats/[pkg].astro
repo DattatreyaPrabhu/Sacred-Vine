@@ -32,7 +32,6 @@ const c = {
   en: {
     back: 'All packages',
     pkgLabel: 'Package',
-    meta: ['5 days · 1 week · 2 weeks', 'Up to 4 guests at a time', 'Sinchicuy, Peru'],
     sections: [['description', 'Description'], ['itinerary', 'Itinerary'], ['shamans', 'Meet the shamans'], ['book', 'Book a retreat']],
     descEyebrow: 'Description',
     itinEyebrow: 'Itinerary',
@@ -51,7 +50,6 @@ const c = {
   es: {
     back: 'Todos los paquetes',
     pkgLabel: 'Paquete',
-    meta: ['5 días · 1 semana · 2 semanas', 'Hasta 4 huéspedes a la vez', 'Sinchicuy, Perú'],
     sections: [['description', 'Descripción'], ['itinerary', 'Itinerario'], ['shamans', 'Conoce a los chamanes'], ['book', 'Reservar']],
     descEyebrow: 'Descripción',
     itinEyebrow: 'Itinerario',
@@ -91,7 +89,6 @@ const figure = FIGURES[idx % FIGURES.length];
             <h1 class="lx-hero__h lx-d" style="max-width:14ch" data-split data-split-hero>{p.title}</h1>
             <p class="lx-hero__tag" data-hero-fade>{p.tagline}</p>
           </div>
-          <p class="lx-hero__meta" data-hero-fade>{c.meta.map((m) => <>{m}<br /></>)}</p>
         </div>
       </div>
     </section>
