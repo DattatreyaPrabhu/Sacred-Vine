@@ -120,11 +120,20 @@ function setup() {
   ctx = gsap.context(() => {
     if (reduced) return;
 
+    // Heroes marked [data-hero-wait="2.5"] (owner, 2026-12-18, /retreats): the photo shows first; the words
+    // wait until no transition layer covers the page, then that many seconds more, and rise in slow motion.
+    const waiting: gsap.core.Tween[] = [];
+    const waitEl = document.querySelector<HTMLElement>('[data-hero-wait]');
+
     // Split headlines into masked lines
     document.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
       const split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'split-line-inner' });
       const isHero = el.hasAttribute('data-split-hero');
       gsap.set(el, { visibility: 'visible' });
+      if (waitEl?.contains(el)) {
+        waiting.push(gsap.from(split.lines, { yPercent: 115, rotate: 2, duration: 3, stagger: 0.28, ease: 'power2.out', paused: true }));
+        return;
+      }
       gsap.from(split.lines, {
         yPercent: 115,
         rotate: 2,
@@ -138,8 +147,42 @@ function setup() {
 
     // Hero entrance helpers
     gsap.utils.toArray<HTMLElement>('[data-hero-fade]').forEach((el, i) => {
+      if (waitEl?.contains(el)) {
+        waiting.push(gsap.from(el, { opacity: 0, y: 24, duration: 2.6, ease: 'power2.out', paused: true }));
+        return;
+      }
       gsap.from(el, { opacity: 0, y: 24, duration: 1.4, ease: 'power3.out', delay: delay + 0.9 + i * 0.12 });
     });
+
+    if (waitEl && waiting.length) {
+      const hold = (parseFloat(waitEl.dataset.heroWait || '2.5') || 2.5) * 1000;
+      // the site's opening logo screen (first page of a visit) counts as covering the page too
+      const introEl = document.getElementById('intro');
+      const introOn = () => {
+        if (!introEl) return false;
+        const c = getComputedStyle(introEl);
+        return c.display !== 'none' && c.visibility !== 'hidden' && Number(c.opacity) > 0.02;
+      };
+      // covered = the passage, welcome, portal or sunrise layer is still over the page
+      const covered = () =>
+        root.classList.contains('is-voyaging') ||
+        root.classList.contains('is-portaling') ||
+        !!document.querySelector('.voy, .portal, .sunrise') ||
+        introOn();
+      // count only time the page is actually on screen and running (each frame counts for at most 0.1 s)
+      let shown = 0;
+      let last = performance.now();
+      let raf = 0;
+      const tick = (now: number) => {
+        const dt = Math.min(now - last, 100);
+        last = now;
+        shown = covered() || document.hidden ? 0 : shown + dt;
+        if (shown >= hold) return waiting.forEach((t) => t.play());
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+      cleanups.push(() => cancelAnimationFrame(raf));
+    }
 
     // Parallax
     gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach((el) => {

@@ -32,7 +32,9 @@ function leave(link: HTMLAnchorElement) {
   const img = frame.querySelector<HTMLImageElement>('img[data-portal-img]') || frame.querySelector('img');
   const src = img ? img.currentSrc || img.src : '';
   const pos = img ? img.style.objectPosition || getComputedStyle(img).objectPosition : '50% 50%';
-  const r = frame.getBoundingClientRect();
+  // a hidden frame (e.g. the retreat list's thumbnail on wide screens): open from the link itself
+  const fr = frame.getBoundingClientRect();
+  const r = fr.width && fr.height ? fr : link.getBoundingClientRect();
   const radius = getComputedStyle(frame).borderRadius || '14px';
   const warp = link.dataset.portal === 'warp';
 

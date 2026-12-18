@@ -14,6 +14,8 @@
  * Reduced motion / no JS: the section stays a calm static page (see immersive.css).
  */
 
+import { tapAdvance, pageTop } from './tapscroll';
+
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Math helpers ---------- */
@@ -370,6 +372,16 @@ function init() {
   skip.addEventListener('click', onSkip);
   io.observe(section);
 
+  // Touch screens: a tap glides on to the next resting point (forest, headline, vine, the cards
+  // going round, the closing line), then on to the hub. Scrolling still works the same.
+  const STOPS = [0.2, 0.33, 0.45, 0.58, 0.72, 0.86, 0.98];
+  const untap = tapAdvance(section, () => {
+    const top = pageTop(section);
+    const span = section.offsetHeight - window.innerHeight;
+    const hub = document.getElementById('hub');
+    return [...STOPS.map((s) => top + s * span), ...(hub ? [pageTop(hub)] : [])];
+  });
+
   teardownFn = () => {
     cancelAnimationFrame(raf);
     io.disconnect();
@@ -377,6 +389,7 @@ function init() {
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('resize', onResize);
     skip.removeEventListener('click', onSkip);
+    untap();
   };
 }
 

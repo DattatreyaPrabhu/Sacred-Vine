@@ -60,7 +60,7 @@
 .sf-step__t { margin-top: 1rem; font-family: var(--font-display); font-size: clamp(1.6rem, 1.3rem + 0.8vw, 2.1rem); }
 .sf-step__d { margin-top: 0.8rem; max-width: 22rem; line-height: 1.75; color: rgb(251 244 230 / 0.7); }
 @media (min-width: 1024px) {
-  .sf-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem; padding-left: 0; padding-top: 3rem; }
+  .sf-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; padding-left: 0; padding-top: 3rem; }
   .sf-steps__track { left: 0; right: 0; top: 0.35rem; bottom: auto; width: auto; height: 1px; }
   .sf-steps__track span { transform-origin: left; transform: scaleX(0); }
   .sf-step__node { left: 0; top: calc(-3rem + 0.35rem - 0.35rem); }

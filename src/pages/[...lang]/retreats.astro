@@ -76,7 +76,7 @@ const c = {
         <div class="lx-hero__img"><span class="lx-follow" data-follow="0.18">
           <img src={photoSrc('tambo-clearing', 2000)} srcset={photoSrcset('tambo-clearing')} sizes="100vw" alt="" style="object-position:50% 55%" fetchpriority="high" />
         </span></div>
-        <div class="lx-hero__t">
+        <div class="lx-hero__t" data-hero-wait="2.5">
           <div>
             <p class="lx-eb mb-5" data-hero-fade>{c.eyebrow}</p>
             <h1 class="lx-hero__h lx-d" style="max-width:17ch;font-size:clamp(2.5rem,5.8vw,5.4rem)" data-split data-split-hero set:html={c.hero} />
@@ -102,7 +102,6 @@ const c = {
           </li>
         ))}
       </ol>
-      <div class="lx-float" aria-hidden="true"><span><img src={PACKAGES[0].img} alt="" /></span></div>
     </section>
 
     <!-- Itinerary: the days laid like journal pages over a photograph -->
@@ -229,53 +228,4 @@ const c = {
   }
   document.addEventListener('astro:page-load', bindReturn);
 
-  // The index: a framed photograph follows the cursor down the rows (desktop with a mouse).
-  // It is moved inside the row being read, so the portal opens from it when the row is chosen.
-  function bindIndex() {
-    const box = document.querySelector<HTMLElement>('[data-lx-index]');
-    const float = box?.querySelector<HTMLElement>('.lx-float');
-    if (!box || !float || !matchMedia('(hover: hover) and (min-width: 900px)').matches) return;
-    const img = float.querySelector('img')!;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let tx = 0, ty = 0, x = 0, y = 0, raf = 0, current: HTMLElement | null = null;
-    const place = () => {
-      x += (tx - x) * (still ? 1 : 0.14);
-      y += (ty - y) * (still ? 1 : 0.14);
-      // x, y are in the index's own space; the photo lives inside the current row
-      const b = box.getBoundingClientRect();
-      const o = current ? current.getBoundingClientRect() : b;
-      float.style.transform = `translate3d(${x - (o.left - b.left)}px, ${y - (o.top - b.top)}px, 0) rotate(${still ? 0 : Math.max(-4, Math.min(4, (tx - x) * 0.04)) + 2}deg)`;
-      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.5 ? requestAnimationFrame(place) : 0;
-    };
-    const aim = (cx: number, cy: number) => {
-      const r = box.getBoundingClientRect();
-      const w = float.offsetWidth, h = float.offsetHeight;
-      tx = Math.min(r.width * 0.62, Math.max(r.width * 0.42, cx - r.left - w / 2));
-      ty = Math.min(r.height - h, Math.max(0, cy - r.top - h * 0.55));
-      if (!raf) raf = requestAnimationFrame(place);
-    };
-    const show = (row: HTMLElement) => {
-      if (current === row) return;
-      current?.classList.remove('is-on');
-      current = row;
-      row.classList.add('is-on');
-      img.src = row.dataset.lxImg || '';
-      img.style.objectPosition = row.dataset.lxPos || '';
-      row.querySelector('.lx-row__thumb')?.removeAttribute('data-portal-frame');
-      float.setAttribute('data-portal-frame', '');
-      row.appendChild(float);
-      float.classList.add('is-on');
-    };
-    const rows = [...box.querySelectorAll<HTMLElement>('.lx-row')];
-    rows.forEach((row) => {
-      row.addEventListener('pointerenter', (e) => { show(row); aim(e.clientX, e.clientY); });
-      row.addEventListener('focus', () => { show(row); const r = row.getBoundingClientRect(); aim(r.left + r.width * 0.55, r.top + r.height / 2); });
-    });
-    box.addEventListener('pointermove', (e) => aim(e.clientX, e.clientY));
-    box.addEventListener('pointerleave', () => { float.classList.remove('is-on'); current?.classList.remove('is-on'); current = null; });
-    // first placement without a slide in from the corner
-    const r0 = rows[0]?.getBoundingClientRect();
-    if (r0) { const b = box.getBoundingClientRect(); x = tx = b.width * 0.5; y = ty = r0.top - b.top; }
-  }
-  document.addEventListener('astro:page-load', bindIndex);
 </script>

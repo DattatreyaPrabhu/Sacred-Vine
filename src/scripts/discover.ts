@@ -7,6 +7,8 @@
  *   - the chapter rail: marks the chapter you are in.
  * Reduced motion: none of this runs, and the page is a calm static stack.
  */
+import { tapAdvance, pageTop } from './tapscroll';
+
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a: number, b: number, v: number) => {
@@ -181,6 +183,17 @@ function init() {
       card.style.setProperty('--cs', String(1.12 - q * 0.12));
     }
   };
+  // Touch screens: a tap glides on to the next scene, resting where its caption is fully shown
+  // (the opening title, then each place), and at the end of the journey. Scrolling still works the same.
+  cleanups.push(
+    tapAdvance(rj, () => {
+      const top = pageTop(track);
+      const span = Math.max(1, track.offsetHeight - window.innerHeight);
+      const xs = beats.map((_, k) => (k === 0 ? 0.6 : k + 0.4));
+      return [...xs.map((x) => top + (x / (n - 0.35)) * span), top + span];
+    }),
+  );
+
   const req = () => (raf ||= requestAnimationFrame(frame));
   window.addEventListener('scroll', req, { passive: true });
   window.addEventListener('resize', req);

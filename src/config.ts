@@ -4,12 +4,10 @@
 export const SITE = {
   name: 'Sacred Vine',
   tagline: { en: 'Plant Dieta Retreat · Peruvian Amazon', es: 'Retiro de Dieta de Plantas · Amazonía Peruana' },
-  // TODO: real WhatsApp number in international format, digits only (e.g. 51987654321)
-  whatsapp: '51900000000',
-  // TODO: real contact email
-  email: 'hello@sacredvine.example',
-  // TODO: real phone number for display
-  phone: '+51 900 000 000',
+  // owner, 2026-12-18: one number and one email everywhere on the site
+  whatsapp: '51918064067',
+  email: 'guerramacedokevin@gmail.com',
+  phone: '+51 918 064 067',
   location: {
     en: 'Sinchicuy · Amazon River, Peru',
     es: 'Sinchicuy · Río Amazonas, Perú',
