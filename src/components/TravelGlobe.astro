@@ -8,8 +8,9 @@ import type { Lang } from '../config';
 import SectionHead from './SectionHead.astro';
 import '../styles/globe.css';
 import Sparkles from './Sparkles.astro';
-interface Props { lang: Lang; index?: string }
-const { lang, index } = Astro.props;
+/** bare: the globe alone, its column of words left out but its space kept (home page, owner 2026-12-18). */
+interface Props { lang: Lang; index?: string; bare?: boolean }
+const { lang, index, bare = false } = Astro.props;
 const c = {
   en: {
     eyebrow: 'Getting here',
@@ -41,7 +42,7 @@ const c = {
   <div class="absolute inset-0 bg-[radial-gradient(60%_50%_at_70%_50%,rgba(22,34,74,0.55),transparent_70%)]" aria-hidden="true"></div>
   <Sparkles count={30} seed={77} />
   <div class="container-x relative grid items-center gap-14 lg:grid-cols-12">
-    <div class="lg:col-span-5">
+    {bare ? <div class="hidden lg:col-span-5 lg:block" aria-hidden="true"></div> : <div class="lg:col-span-5">
       <SectionHead index={index} eyebrow={c.eyebrow} title={c.title} />
       <p class="eyebrow mt-8 text-bone/55" data-reveal>{c.flying} <span class="text-gold-soft" data-globe-from>London</span> → Lima</p>
       <ol class="globe-legs mt-8">
@@ -54,7 +55,7 @@ const c = {
       <ul class="tick-list mt-8 text-sm text-bone/65" data-reveal>
         {c.tips.map((tip) => <li>{tip}</li>)}
       </ul>
-    </div>
+    </div>}
     <div class="lg:col-span-7" data-reveal>
       <div class="globe-wrap" data-globe>
         <canvas role="img" aria-label={lang === 'es' ? 'Globo terráqueo con un avión volando hacia Lima, Perú' : 'A globe with a plane flying to Lima, Peru'}></canvas>

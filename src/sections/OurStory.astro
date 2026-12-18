@@ -12,7 +12,7 @@ const c = {
     eyebrow: 'Our story',
     guideTitle: 'What <em>guides</em> us',
     // the six themes, kept as one sentence (owner, 2026-12-17)
-    guides: 'We are guided by <em>a journey of transformation</em>, by <em>embracing new beginnings</em> and <em>finding clarity &amp; direction</em>, by <em>awakening self-awareness</em>, <em>living with purpose</em> and <em>spiritual growth</em>.',
+    guides: 'We are guided by <em>a journey of transformation</em>, <em>embracing new beginnings</em>, <em>finding clarity &amp; direction</em>, <em>provoking self-awareness</em>, <em>living with purpose</em> and <em>spiritual growth</em>.',
     whyTitle: 'We are here to <em>change lives</em>',
     why: [
       'We built this retreat to help transform people’s lives.',
@@ -23,18 +23,17 @@ const c = {
     teamEyebrow: 'The people',
     teamTitle: 'Who will <em>hold</em> your stay',
     team: [
-      { n: '[Name to be confirmed]', r: 'Founder · Guest care & integration', img: 'founder', alt: 'The founder of Sacred Vine on the veranda of a thatched room' },
-      { n: '[Name to be confirmed]', r: 'Maestro', img: 'maestro', alt: 'The maestro seated on a wooden veranda, wearing an embroidered shirt' },
-      { n: '[Name to be confirmed]', r: 'Maestra', img: 'maestra', alt: 'The maestra in a clearing, holding a small bowl of plants' },
+      { r: 'Founder · Guest care & integration', img: 'founder', alt: 'The founder of Sacred Vine on the veranda of a thatched room' },
+      { r: 'Maestro', img: 'maestro', alt: 'The maestro seated on a wooden veranda, wearing an embroidered shirt' },
+      { r: 'Maestra', img: 'maestra', alt: 'The maestra in a clearing, holding a small bowl of plants' },
     ],
-    teamNote: 'Names and full biographies will be added once supplied.',
   },
   es: {
     title: 'Nuestra Historia',
     desc: 'La visión, el origen y la inspiración detrás de Sacred Vine, un retiro de dieta de plantas en la Amazonía peruana.',
     eyebrow: 'Nuestra historia',
     guideTitle: 'Lo que nos <em>guía</em>',
-    guides: 'Nos guían <em>un camino de transformación</em>, <em>abrazar nuevos comienzos</em> y <em>encontrar claridad y dirección</em>, <em>despertar la conciencia de uno mismo</em>, <em>vivir con propósito</em> y el <em>crecimiento espiritual</em>.',
+    guides: 'Nos guían <em>un camino de transformación</em>, <em>abrazar nuevos comienzos</em>, <em>encontrar claridad y dirección</em>, <em>estimular la conciencia de uno mismo</em>, <em>vivir con propósito</em> y el <em>crecimiento espiritual</em>.',
     whyTitle: 'Estamos aquí para <em>cambiar vidas</em>',
     why: [
       'Creamos este retiro para ayudar a transformar la vida de las personas.',
@@ -45,11 +44,10 @@ const c = {
     teamEyebrow: 'Las personas',
     teamTitle: 'Quiénes <em>sostendrán</em> tu estadía',
     team: [
-      { n: '[Nombre por confirmar]', r: 'Fundador · Cuidado del huésped e integración', img: 'founder', alt: 'El fundador de Sacred Vine en la terraza de una habitación con techo de hojas' },
-      { n: '[Nombre por confirmar]', r: 'Maestro', img: 'maestro', alt: 'El maestro sentado en una terraza de madera, con una camisa bordada' },
-      { n: '[Nombre por confirmar]', r: 'Maestra', img: 'maestra', alt: 'La maestra en un claro, sosteniendo un pequeño cuenco de plantas' },
+      { r: 'Fundador · Cuidado del huésped e integración', img: 'founder', alt: 'El fundador de Sacred Vine en la terraza de una habitación con techo de hojas' },
+      { r: 'Maestro', img: 'maestro', alt: 'El maestro sentado en una terraza de madera, con una camisa bordada' },
+      { r: 'Maestra', img: 'maestra', alt: 'La maestra en un claro, sosteniendo un pequeño cuenco de plantas' },
     ],
-    teamNote: 'Los nombres y las biografías completas se añadirán cuando se reciban.',
   },
 }[lang];
 ---
@@ -94,13 +92,11 @@ const c = {
               />
             </div>
             <figcaption class="mt-6">
-              <p class="font-display text-3xl">{m.n}</p>
-              <p class="eyebrow mt-2 text-gold/80">{m.r}</p>
+              <p class="eyebrow text-gold/80">{m.r}</p>
             </figcaption>
           </figure>
         ))}
       </div>
-      <p class="mt-10 text-sm text-bone/45" data-reveal>{c.teamNote}</p>
     </div>
   </section>
 </article>

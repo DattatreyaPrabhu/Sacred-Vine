@@ -11,7 +11,7 @@ export type Chapter = { slug: string; img?: string; pos?: string };
 
 /** Order on the page. img = the hub card photo, used for the chapter header where there is one. */
 export const CHAPTERS: Chapter[] = [
-  { slug: 'our-story', img: '/media/philosophy-hosts.webp', pos: '50% 40%' },
+  { slug: 'our-story', img: '/media/our-story-team.webp', pos: '50% 38%' },
   { slug: 'accommodation', img: photoSrc('tambo-cabin', 2000), pos: '50% 50%' },
   { slug: 'preparation', img: '/media/pillar-journey.webp', pos: '45% 55%' },
   { slug: 'experiences', img: '/media/pillar-ceremonies.webp', pos: '50% 45%' },

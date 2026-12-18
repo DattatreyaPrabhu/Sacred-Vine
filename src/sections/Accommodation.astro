@@ -31,7 +31,6 @@ const c = {
     title: 'Accommodation',
     eyebrow: 'Accommodation',
     heroAlt: 'A thatched pavilion beside a wooden cabin in a rainforest clearing',
-    lede: 'A simple, considered home in the forest: somewhere to rest, reflect and listen during your stay.',
     filmEyebrow: 'Sinchicuy · Amazon River',
     filmTitle: 'The main <em>hall</em>',
     play: 'Play the film',
@@ -76,7 +75,6 @@ const c = {
     title: 'Alojamiento',
     eyebrow: 'Alojamiento',
     heroAlt: 'Una maloca de hoja junto a una cabaña de madera en un claro de la selva',
-    lede: 'Un hogar sencillo y cuidado en el bosque: un lugar para descansar, reflexionar y escuchar durante tu estadía.',
     filmEyebrow: 'Sinchicuy · Río Amazonas',
     filmTitle: 'El salón <em>principal</em>',
     play: 'Ver el video',
@@ -124,7 +122,7 @@ const srcset = (s: Shot) => `${M}/${s.src}-800.webp ${Math.min(800, s.w)}w, ${M}
 
 <article id="accommodation" class="chapter" data-chapter>
   <span id="the-retreat" aria-hidden="true"></span>
-  <ChapterHead slug="accommodation" lang={lang} scene="tambo" seed={9} photo="pavilion-cabin" alt={c.heroAlt} index="✦" eyebrow={c.eyebrow} lede={c.lede} />
+  <ChapterHead slug="accommodation" lang={lang} scene="tambo" seed={9} photo="pavilion-cabin" alt={c.heroAlt} index="✦" eyebrow={c.eyebrow} />
 
   <div class="sx" data-sx>
     <!-- I. The film: the main hall, full length -->
