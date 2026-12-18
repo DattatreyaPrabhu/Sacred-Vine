@@ -8,14 +8,12 @@
  *   II.  Editorial spreads: Room one, Room two (two photos each, overlapping, mirrored) and
  *        the maloca (three photos in a mosaic). Each shot opens with a slow clip-and-settle,
  *        drifts with the scroll, and catches a pass of warm light once.
- *   02   Everyday care (kept).
  * Subtle drifting mist and fine film grain belong to this section (owner request; the
  * site-wide rule keeps .mist for the home page only, so these use their own classes).
  * Motion: src/scripts/showcase.ts. Styles: src/styles/showcase.css. Without JS or with reduced
  * motion everything is shown at rest and the film waits for a Play button.
  */
 import '../styles/showcase.css';
-import '../styles/editorial.css';
 import ChapterHead from '../components/ChapterHead.astro';
 import SectionHead from '../components/SectionHead.astro';
 import type { Lang } from '../config';
@@ -62,14 +60,6 @@ const c = {
         ],
       },
     ],
-    careEyebrow: 'Everyday care',
-    careTitle: 'Looked after, <em>gently</em>',
-    care: [
-      { t: 'Dieta meals', d: 'Simple dieta meals, prepared to the guidance of the maestro and maestra and delivered to your room.' },
-      { t: 'Daily visits', d: 'A member of our team checks in with you every day of your dieta.' },
-      { t: 'Shared spaces', d: 'The maloca, the river deck and the integration house, for ceremony, conversation and meals outside of dieta.' },
-      { t: 'Practical details', d: 'Electricity, connectivity, laundry and room availability. [To be confirmed by the owner.]' },
-    ],
   },
   es: {
     title: 'Alojamiento',
@@ -105,14 +95,6 @@ const c = {
           shot('maloca-b', 1344, 756, 'La entrada abierta de la maloca, con las cortinas recogidas y colchonetas dentro'),
         ],
       },
-    ],
-    careEyebrow: 'Cuidado diario',
-    careTitle: 'Acompañado, con <em>suavidad</em>',
-    care: [
-      { t: 'Comidas de dieta', d: 'Comidas sencillas de dieta, preparadas según la guía del maestro y la maestra, y llevadas a tu habitación.' },
-      { t: 'Visitas diarias', d: 'Un miembro de nuestro equipo te visita cada día de tu dieta.' },
-      { t: 'Espacios compartidos', d: 'La maloca, el mirador del río y la casa de integración, para la ceremonia, la conversación y las comidas fuera de la dieta.' },
-      { t: 'Detalles prácticos', d: 'Electricidad, conectividad, lavandería y disponibilidad. [Por confirmar por el propietario.]' },
     ],
   },
 }[lang];
@@ -217,22 +199,6 @@ const srcset = (s: Shot) => `${M}/${s.src}-800.webp ${Math.min(800, s.w)}w, ${M}
     ))}
   </div>
 
-  <!-- 02 Everyday care -->
-  <section class="relative overflow-hidden py-28 md:py-44">
-    <div class="absolute inset-[-12%_0]" data-parallax="0.3">
-      <img src={`${M}/main-hall-interior.webp`} alt="" loading="lazy" class="h-full w-full object-cover" />
-    </div>
-    <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/82 to-forest-950/90"></div>
-    <div class="sx-haze sx-haze--low" aria-hidden="true"><span></span><span></span></div>
-    <div class="container-x relative">
-      <SectionHead index="02" eyebrow={c.careEyebrow} title={c.careTitle} class="max-w-2xl" />
-      <div class="mt-14 max-w-3xl lg:ml-auto lg:w-1/2">
-        {c.care.map((x) => (
-          <div class="ed-row" data-reveal><p><em>{x.t}.</em> {x.d}</p></div>
-        ))}
-      </div>
-    </div>
-  </section>
 </article>
 
 <script>

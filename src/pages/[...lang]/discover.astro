@@ -10,7 +10,6 @@ import RiverJourney from '../../components/RiverJourney.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import OurStory from '../../sections/OurStory.astro';
 import Preparation from '../../sections/Preparation.astro';
-import Experiences from '../../sections/Experiences.astro';
 import Accommodation from '../../sections/Accommodation.astro';
 import TheAmazon from '../../sections/TheAmazon.astro';
 import Safety from '../../sections/Safety.astro';
@@ -29,13 +28,13 @@ const { lang } = Astro.props as { lang: Lang };
 const c = {
   en: {
     title: 'Into the Amazon',
-    desc: 'The whole Sacred Vine journey on one page: from Iquitos by boat along the Amazon River to Sinchicuy, then our story, accommodation, preparation and expectations, experiences, the Amazon, safety, films, FAQ, gallery and contact.',
+    desc: 'The whole Sacred Vine journey on one page: from Iquitos by boat along the Amazon River to Sinchicuy, then our story, accommodation, preparation and expectations, the Amazon, safety, films, FAQ, gallery and contact.',
     chapters: 'Chapters',
     start: 'The journey',
   },
   es: {
     title: 'Hacia la Amazonía',
-    desc: 'Todo el viaje de Sacred Vine en una página: desde Iquitos en bote por el río Amazonas hasta Sinchicuy, y luego nuestra historia, el alojamiento, la preparación y expectativas, las experiencias, la Amazonía, la seguridad, películas, preguntas, galería y contacto.',
+    desc: 'Todo el viaje de Sacred Vine en una página: desde Iquitos en bote por el río Amazonas hasta Sinchicuy, y luego nuestra historia, el alojamiento, la preparación y expectativas, la Amazonía, la seguridad, películas, preguntas, galería y contacto.',
     chapters: 'Capítulos',
     start: 'El viaje',
   },
@@ -49,7 +48,6 @@ const name = (slug: string) => nav.find((n) => n.slug === slug)?.[lang] ?? slug;
   <OurStory lang={lang} />
   <Accommodation lang={lang} />
   <Preparation lang={lang} />
-  <Experiences lang={lang} />
   <TheAmazon lang={lang} />
   <Safety lang={lang} />
   <Films lang={lang} />

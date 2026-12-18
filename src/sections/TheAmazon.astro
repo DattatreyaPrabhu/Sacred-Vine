@@ -1,5 +1,4 @@
 ---
-import ChapterHead from '../components/ChapterHead.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Scene from '../components/Scene.astro';
 import type { Lang } from '../config';
@@ -11,20 +10,6 @@ const c = {
   en: {
     title: 'The Amazon',
     desc: 'The Peruvian Amazon: the rainforest, river and environment surrounding the Sacred Vine retreat, and what to expect during your stay.',
-    eyebrow: 'The Amazon',
-    hero: 'Where the forest is the <em>first</em> teacher',
-    lede: 'More than half of Peru is covered by Amazon rainforest. Our reserve sits within it: river, old trees and an extraordinary web of life.',
-    locEyebrow: 'Location',
-    locTitle: 'Remote enough for <em>silence,</em> close enough for care',
-    loc: [
-      'The retreat lies in Sinchicuy, on the Amazon River in the Peruvian Amazon. It is reached by a domestic flight from Lima to Iquitos, where Augusto welcomes you, then a boat journey along the Amazon River and a short final walk from the village. [Travel times to be confirmed.]',
-      'Its remoteness is intentional: no traffic, no neighbours, no noise but the forest. Medical facilities are within reach, and our emergency procedures are explained before arrival.',
-    ],
-    route: [
-      { k: '01', t: 'Lima', d: 'International arrival' },
-      { k: '02', t: 'Iquitos', d: 'Domestic flight · welcome by Augusto' },
-      { k: '03', t: 'Sinchicuy', d: 'Boat along the Amazon River · final walk' },
-    ],
     lifeEyebrow: 'The living forest',
     lifeTitle: 'A web of life <em>beyond</em> counting',
     life: [
@@ -52,20 +37,6 @@ const c = {
   es: {
     title: 'La Amazonía',
     desc: 'La Amazonía peruana: la selva, el río y el entorno que rodean el retiro Sacred Vine, y qué esperar de tu estadía.',
-    eyebrow: 'La Amazonía',
-    hero: 'Donde el bosque es el <em>primer</em> maestro',
-    lede: 'Más de la mitad del Perú está cubierta por selva amazónica. Nuestra reserva se encuentra en ella: río, árboles antiguos y una extraordinaria red de vida.',
-    locEyebrow: 'Ubicación',
-    locTitle: 'Lo bastante remoto para el <em>silencio,</em> lo bastante cerca para el cuidado',
-    loc: [
-      'El retiro se encuentra en Sinchicuy, a orillas del río Amazonas, en la Amazonía peruana. Se llega con un vuelo nacional de Lima a Iquitos, donde te recibe Augusto, luego un viaje en bote por el río Amazonas y una breve caminata final desde el pueblo. [Tiempos de viaje por confirmar.]',
-      'Su lejanía es intencional: sin tráfico, sin vecinos, sin más ruido que el del bosque. Hay centros médicos a nuestro alcance, y nuestros protocolos de emergencia se explican antes de la llegada.',
-    ],
-    route: [
-      { k: '01', t: 'Lima', d: 'Llegada internacional' },
-      { k: '02', t: 'Iquitos', d: 'Vuelo nacional · bienvenida de Augusto' },
-      { k: '03', t: 'Sinchicuy', d: 'Bote por el río Amazonas · caminata final' },
-    ],
     lifeEyebrow: 'El bosque vivo',
     lifeTitle: 'Una red de vida <em>incontable</em>',
     life: [
@@ -94,48 +65,9 @@ const c = {
 ---
 
 <article id="the-amazon" class="chapter" data-chapter>
-  <ChapterHead slug="the-amazon" lang={lang} scene="river" seed={9} index="IV" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} size="full" />
-
-  <section class="py-28 md:py-44">
-    <div class="container-x grid gap-16 lg:grid-cols-12">
-      <div class="lg:col-span-5">
-        <SectionHead index="01" eyebrow={c.locEyebrow} title={c.locTitle} />
-        <div class="prose-lux mt-10" data-reveal>{c.loc.map((p) => <p>{p}</p>)}</div>
-      </div>
-      <div class="lg:col-span-6 lg:col-start-7" data-reveal>
-        <div class="relative aspect-square overflow-hidden rounded-sm bg-forest-900">
-          <svg class="absolute inset-0 h-full w-full" viewBox="0 0 600 600" fill="none" aria-hidden="true">
-            {Array.from({ length: 14 }, (_, i) => (
-              <ellipse cx="330" cy="300" rx={40 + i * 26} ry={30 + i * 21} stroke="#c8a56b" stroke-opacity={0.05 + (i % 3) * 0.02} transform={`rotate(${-18 + i * 2} 330 300)`} />
-            ))}
-            <path d="M-20 420 C80 380 120 460 200 420 S300 300 360 330 S460 420 520 360 S600 260 640 280" stroke="#93a593" stroke-opacity="0.5" stroke-width="3" />
-            <path d="M120 -20 C160 80 120 160 200 220 S260 300 360 330" stroke="#93a593" stroke-opacity="0.3" stroke-width="1.5" />
-            <path d="M450 -20 C430 80 480 160 440 240 S420 320 460 380" stroke="#93a593" stroke-opacity="0.25" stroke-width="1.2" />
-            <circle cx="360" cy="330" r="46" fill="#c8a56b" fill-opacity="0.08" class="map-pulse" />
-            <circle cx="360" cy="330" r="7" fill="#c8a56b" />
-          </svg>
-          <div class="absolute top-[calc(55%-14px)] left-[calc(60%+22px)]">
-            <p class="font-display text-2xl">Sacred Vine</p>
-            <p class="eyebrow mt-1 text-bone/50">[Coordinates TBC]</p>
-          </div>
-          <span class="absolute bottom-3 left-3 rounded-full border border-white/15 bg-black/25 px-3 py-1 text-[0.6rem] tracking-[0.2em] text-white/70 uppercase">{lang === 'es' ? 'Mapa ilustrativo' : 'Illustrative map'}</span>
-        </div>
-        <ol class="mt-8 grid gap-6 sm:grid-cols-3">
-          {c.route.map((r) => (
-            <li class="border-t border-bone/15 pt-5">
-              <span data-pagefind-ignore class="index-num text-gold">{r.k}</span>
-              <p class="mt-2 font-display text-2xl">{r.t}</p>
-              <p class="mt-1 text-sm text-bone/55">{r.d}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </div>
-  </section>
-
   <section class="bg-forest-900 py-28 md:py-44">
     <div class="container-x">
-      <SectionHead index="02" eyebrow={c.lifeEyebrow} title={c.lifeTitle} class="max-w-3xl" />
+      <SectionHead index="01" eyebrow={c.lifeEyebrow} title={c.lifeTitle} class="max-w-3xl" />
       <div class="mt-16 grid gap-10 md:grid-cols-3">
         {c.life.map((l, i) => (
           <article class:list={['group', i === 1 && 'md:mt-24']} data-reveal style={`--d:${i * 0.1}s`}>
@@ -150,7 +82,7 @@ const c = {
 
   <section class="py-28 md:py-44">
     <div class="container-x grid gap-16 lg:grid-cols-12">
-      <SectionHead index="03" eyebrow={c.climateEyebrow} title={c.climateTitle} class="lg:col-span-5" />
+      <SectionHead index="02" eyebrow={c.climateEyebrow} title={c.climateTitle} class="lg:col-span-5" />
       <dl class="lg:col-span-6 lg:col-start-7">
         {c.climate.map((x, i) => (
           <div class="grid gap-2 border-b border-bone/10 py-7 first:pt-0 sm:grid-cols-3" data-reveal style={`--d:${i * 0.06}s`}>
@@ -166,7 +98,7 @@ const c = {
     <div class="absolute inset-[-20%_0]" data-parallax="0.3"><Scene name="mist" seed={3} lang={lang} class="h-full w-full" /></div>
     <div class="absolute inset-0 bg-forest-950/55"></div>
     <div class="container-x relative grid gap-12 py-28 lg:grid-cols-12">
-      <SectionHead index="04" eyebrow={c.stayEyebrow} title={c.stayTitle} class="lg:col-span-5" />
+      <SectionHead index="03" eyebrow={c.stayEyebrow} title={c.stayTitle} class="lg:col-span-5" />
       <div class="prose-lux lg:col-span-5 lg:col-start-8" data-reveal>
         {c.stay.map((p) => <p class="!opacity-90">{p}</p>)}
         <p class="eyebrow !mt-12 text-gold">{c.careEyebrow}</p>
@@ -175,14 +107,3 @@ const c = {
     </div>
   </section>
 </article>
-
-<style>
-  .map-pulse {
-    transform-origin: 360px 330px;
-    animation: map-pulse 3.5s ease-out infinite;
-  }
-  @keyframes map-pulse {
-    0% { transform: scale(0.3); opacity: 1; }
-    100% { transform: scale(1.6); opacity: 0; }
-  }
-</style>
