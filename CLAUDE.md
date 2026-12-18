@@ -133,7 +133,7 @@ The owner wants the site to feel like an immersive digital universe: cosmic spac
 - Founders' story: Solomon Martin and Michelle Martin went to the Peruvian Amazon in 2025 (owner text on Our Story).
 
 ## Open questions for the owner
-- Still off in Netlify: Forms (enquiries/applications are not received until enabled) and team login required for all versions (may block the public).
+- Netlify Forms enabled and team login turned off (2026-12-18); the four forms (enquiry, application, booking, booking-payment) were detected in deploy 6b24cebafa219b2baa708207 (a re-upload of main 48128ac). Email notifications for submissions still to be set up by the owner (Netlify: Forms → Form notifications).
 - Stripe: account + the three env vars above, to switch on card payments; PayPal needs an EEA/UK/CH Stripe account (or a separate PayPal setup).
 - Booking calendar: real closed/blocked dates, lead time, pay-on-arrival details (`PAY_ON_ARRIVAL`), preparation timings, and real guest testimonies/films/photos.
 - What's included lists "Power outlets" but not-included says "No PowerPoints": which is right?
@@ -149,6 +149,6 @@ The owner wants the site to feel like an immersive digital universe: cosmic spac
 5. Prices, real retreat dates, detailed itineraries, healer photos/bios, terms, cancellation policy, bank details, the medical reviewer's name and qualifications, the destination airport (all marked in `src/data/retreats.ts` and the booking pages).
 
 ## Next steps
-1. Confirm Netlify deploys from main and enable Forms detection.
+1. Owner: add email notifications for form submissions in Netlify.
 2. Replace placeholders (search the code for "[" brackets, "TODO" and "Placeholder").
 3. Programme lengths and ceremony counts (8/12/21 days) are illustrative and need owner confirmation.
