@@ -28,6 +28,14 @@ const c = {
 // The owner's own photographs (owner, 2026-12-18), grouped by the filters above.
 type Cat = Exclude<keyof typeof c.filters, 'all'>;
 const items: { src: string; full: string; cat: Cat; w: number; h: number }[] = [
+  { src: '/media/moments/land-dusk-800.webp', full: '/media/moments/land-dusk.webp', cat: 'retreat', w: 16, h: 9 },
+  { src: '/media/moments/ceremony-circle-800.webp', full: '/media/moments/ceremony-circle.webp', cat: 'ceremony', w: 3, h: 4 },
+  { src: '/media/moments/flower-bath-800.webp', full: '/media/moments/flower-bath.webp', cat: 'ceremony', w: 3, h: 4 },
+  { src: '/media/moments/canoe-800.webp', full: '/media/moments/canoe.webp', cat: 'river', w: 3, h: 4 },
+  { src: '/media/moments/smoke-blessing-800.webp', full: '/media/moments/smoke-blessing.webp', cat: 'ceremony', w: 4, h: 3 },
+  { src: '/media/moments/maestro-800.webp', full: '/media/moments/maestro.webp', cat: 'ceremony', w: 3, h: 4 },
+  { src: '/media/moments/conversation-800.webp', full: '/media/moments/conversation.webp', cat: 'retreat', w: 4, h: 3 },
+  { src: '/media/moments/maloca-night-800.webp', full: '/media/moments/maloca-night.webp', cat: 'ceremony', w: 3, h: 4 },
   { src: '/media/stay/maloca-a-800.webp', full: '/media/stay/maloca-a.webp', cat: 'ceremony', w: 4, h: 3 },
   { src: '/media/journey/02-river-wide.webp', full: '/media/journey/02-river-wide.webp', cat: 'river', w: 1, h: 1 },
   { src: '/media/pillar-amazon-600.webp', full: '/media/pillar-amazon.webp', cat: 'forest', w: 3, h: 4 },
@@ -47,7 +55,7 @@ const items: { src: string; full: string; cat: Cat; w: number; h: number }[] = [
 ---
 
 <article id="gallery" class="chapter" data-chapter>
-  <ChapterHead slug="gallery" lang={lang} scene="leaf" seed={2} index="VII" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
+  <ChapterHead slug="gallery" lang={lang} scene="leaf" seed={2} src="/media/moments/smoke-blessing.webp" index="VII" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
 
   <!-- Editorial Index layout (owner, 2026-12-18): the owner's photographs, same filters and lightbox -->
   <div class="lx dx">
