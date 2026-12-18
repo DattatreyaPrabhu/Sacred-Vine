@@ -311,3 +311,152 @@ html:has(#site-header.is-hidden) .lx-tabs { top: 0; }
 .lx-figure__img .lx-follow img { height: 100%; }
 .lx-card__frame { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
 .lx-card__frame img { z-index: auto; }
+
+/* ==========================================================================
+   New effects (owner, 2026-12-18), replacing the old card tilt, ring and cue
+   ========================================================================== */
+/* photographs unveil like a curtain rising, the picture settling as it opens */
+html.js .lx [data-lx-unveil] { clip-path: inset(100% 0 0 0 round 4px); }
+html.js .lx [data-lx-unveil] img { scale: 1.14; }
+html.js .lx [data-lx-unveil].is-in { clip-path: inset(0 0 0 0 round 4px); transition: clip-path 1.6s var(--ease-cinema); }
+html.js .lx [data-lx-unveil].is-in img { scale: 1; transition: scale 2.4s var(--ease-silk); }
+html.js .lx .lx-arch[data-lx-unveil] { clip-path: inset(100% 0 0 0 round 999px 999px 4px 4px); }
+html.js .lx .lx-arch[data-lx-unveil].is-in { clip-path: inset(0 0 0 0 round 999px 999px 4px 4px); }
+
+/* the hairline under a row draws itself from left to right */
+html.js .lx [data-lx-line] {
+  border-bottom-color: transparent !important;
+  background-image: linear-gradient(var(--lx-rule), var(--lx-rule));
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 0% 1px;
+}
+html.js .lx [data-lx-line].is-in { background-size: 100% 1px; transition: background-size 1.5s var(--ease-cinema) var(--d, 0s); }
+html.js .lx .lx-paper [data-lx-line]:last-child { background-image: none; }
+
+/* buttons fill from below, like the rest of the site */
+.lx-btn { position: relative; overflow: hidden; isolation: isolate; }
+.lx-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--lx-ink); translate: 0 101%; transition: translate 0.7s var(--ease-silk); }
+.lx-btn:hover { background: transparent; }
+.lx-btn:hover::before { translate: 0 0; }
+.lx-btn--solid::before, .lx-btn--gold::before { background: var(--lx-accent); }
+.lx-btn--light::before { background: #fff8ea; }
+.lx-btn--gold:hover { color: #fff8ea; background: linear-gradient(135deg, #f2d697, #d4a24c); }
+.lx-btn--solid:hover { background: var(--lx-ink); }
+
+/* photo cards: a fine gold frame draws inside the picture on hover */
+.lx-card::before, .lx-next::before {
+  content: ''; position: absolute; inset: clamp(0.8rem, 1.4vw, 1.2rem); z-index: 2; pointer-events: none;
+  border: 1px solid rgb(242 214 151 / 0.75); border-radius: 2px;
+  opacity: 0; scale: 1.03; transition: opacity 0.8s var(--ease-silk), scale 1s var(--ease-silk);
+}
+.lx-card:hover::before, .lx-card:focus-visible::before, .lx-next:hover::before, .lx-next:focus-visible::before { opacity: 1; scale: 1; }
+.lx-card__go, .lx-row__go { transition: letter-spacing 0.7s var(--ease-silk), color 0.4s; }
+.lx-card:hover .lx-card__go { letter-spacing: 0.36em; }
+
+/* the hero photograph settles into place when the page opens */
+.lx-hero__img { animation: lx-settle 2.2s var(--ease-silk) both; }
+@keyframes lx-settle { from { scale: 1.06; } to { scale: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lx-hero__img { animation: none; }
+  .lx-btn::before, .lx-card::before, .lx-next::before { transition: none; }
+}
+
+/* Good to know pages: three ruled columns, single-column lists */
+.lx-cols { display: grid; gap: 3rem; }
+@media (min-width: 900px) { .lx-cols { grid-template-columns: repeat(3, 1fr); gap: 3.5rem; } }
+.lx-list--one { grid-template-columns: 1fr !important; }
+.lx-paper.lx-list li { color: var(--lx-soft); }
+
+/* ==========================================================================
+   Booking journey on paper (book, payment, confirmed): colours only.
+   Steps, calendar, forms and scripts are unchanged.
+   ========================================================================== */
+.lx-hero--short { height: clamp(24rem, 58svh, 34rem); }
+.lx-hero--short .lx-hero__h { font-size: clamp(2.4rem, 5.2vw, 4.8rem); max-width: 16ch; }
+.lx-top--steps { padding-bottom: 1.4rem; }
+.lx-light .lx-bleed + section, .lx-light .lx-bleed + div + section { padding-top: clamp(3rem, 6vw, 5rem); }
+.lx-light { --color-bone: #2a2418; }
+.lx-light .lx-hero, .lx-light .lx-band, .lx-light .lx-card { --color-bone: #fff8ea; color: #fff8ea; }
+.lx-light [class*='text-bone'] { color: var(--lx-soft); }
+.lx-light .lx-hero [class*='text-bone'], .lx-light .lx-band [class*='text-bone'] { color: rgb(255 248 234 / 0.88); }
+.lx-light .text-gold-soft, .lx-light .text-gold, .lx-light .index-num { color: var(--lx-accent); }
+.lx-light .lx-hero .text-gold-soft, .lx-light .lx-band .text-gold-soft { color: #f2d697; }
+.lx-light .eyebrow { color: inherit; }
+.lx-light h1, .lx-light h2, .lx-light h3, .lx-light .font-display { color: inherit; }
+.lx-light [data-split] em, .lx-light .rx-shine em {
+  background-image: linear-gradient(100deg, #8a5418 0%, #c9822b 35%, #a8691f 55%, #d4a24c 80%, #8a5418 100%);
+  filter: none;
+}
+.lx-light .lx-hero [data-split] em, .lx-light .lx-band [data-split] em {
+  background-image: linear-gradient(100deg, #f7d891 0%, #d9a548 30%, #f3d48a 50%, #c4842f 75%, #ecc571 100%);
+}
+
+/* cards become paper with a hairline */
+.lx-light .glass-card, .lx-light .ticket, .lx-light .cf-cal {
+  background: #fbf6ea;
+  border: 1px solid var(--lx-rule);
+  box-shadow: 0 30px 60px -40px rgb(92 60 34 / 0.35);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  color: var(--lx-ink);
+}
+.lx-light .ticket__ref { color: var(--lx-accent); }
+.lx-light .review-row { border-bottom-color: var(--lx-rule); }
+.lx-light .review-row dt { color: #7a6e58; }
+
+/* buttons */
+.lx-light .btn-ghost { border-color: rgb(42 36 24 / 0.45); color: var(--lx-ink); }
+.lx-light .lx-band .btn-ghost, .lx-light .lx-hero .btn-ghost { border-color: rgb(255 248 234 / 0.7); color: #fff8ea; }
+
+/* steps */
+.lx-light .bk-steps li { border-color: var(--lx-rule); color: #8a7d64; background: rgb(251 246 234 / 0.7); }
+.lx-light .bk-steps li[data-state='current'] { background: var(--lx-ink); border-color: var(--lx-ink); color: var(--lx-paper); }
+.lx-light .bk-steps li[data-state='done'] { color: var(--lx-ink); border-color: var(--lx-accent); }
+.lx-light [data-bk-progress] { background: rgb(247 239 224 / 0.85); }
+
+/* step 1: lengths, rooms, guests */
+.lx-light .bk-blurb { color: var(--lx-accent); }
+.lx-light .bk-q, .lx-light .bk-howto { color: var(--lx-soft); }
+.lx-light .bk-howto span { color: var(--lx-gold); }
+.lx-light :is(.bk-len, .bk-room, .bk-stepper, .pay-opt, .chip) { border-color: var(--lx-rule); background: #fbf6ea; color: var(--lx-ink); }
+.lx-light .bk-len__d { color: #7a6e58; }
+.lx-light :is(.bk-len, .bk-room, .pay-opt):hover { border-color: var(--lx-gold); }
+.lx-light :is(.bk-len, .bk-room, .pay-opt):has(input:checked) {
+  border-color: var(--lx-accent);
+  background: linear-gradient(160deg, #f3e2bb, #fbf6ea);
+  box-shadow: 0 0 0 1px var(--lx-accent), 0 20px 40px -26px rgb(156 95 29 / 0.55);
+  color: var(--lx-ink);
+}
+.lx-light .bk-len:has(input:checked) .bk-len__d { color: var(--lx-accent); }
+.lx-light .bk-room svg, .lx-light .bk-stepper button, .lx-light .pay-promise svg { color: var(--lx-accent); }
+.lx-light .bk-stepper input { color: var(--lx-ink); }
+.lx-light .chip:has(input:checked) { background: var(--lx-ink); border-color: var(--lx-ink); color: var(--lx-paper); }
+.lx-light .bk-cal { box-shadow: 0 30px 60px -40px rgb(92 60 34 / 0.45), 0 0 0 1px var(--lx-rule); }
+
+/* forms */
+.lx-light .input { border-bottom-color: var(--lx-rule); color: var(--lx-ink); }
+.lx-light .input:focus { border-bottom-color: var(--lx-accent); }
+.lx-light select.input option { background: #fbf6ea; color: var(--lx-ink); }
+.lx-light .why, .lx-light .secure-note { color: #7a6e58; }
+.lx-light .why::before { color: var(--lx-accent); }
+.lx-light .pay-opt__brands span { border-color: var(--lx-rule); color: var(--lx-soft); }
+.lx-light .tick-list li::before { background: var(--lx-gold); box-shadow: none; }
+
+/* confirmed: route, checklist, timeline */
+.lx-light .cf-route__n { color: var(--lx-accent); }
+.lx-light .cf-tick { color: var(--lx-ink); }
+.lx-light .cf-tick__box { border-color: var(--lx-soft); }
+.lx-light .cf-tick:has(input:checked) .cf-tick__box { background: var(--lx-accent); border-color: var(--lx-accent); }
+.lx-light .cf-tick:has(input:checked) .cf-tick__box::after { border-color: #fff8ea; }
+.lx-light .cf-tick:has(input:checked) > span:last-child { color: #9a8e76; text-decoration-color: var(--lx-gold); }
+.lx-light .cf-pack-bar { background: var(--lx-rule); }
+.lx-light .itin::before { background: linear-gradient(to bottom, transparent, var(--lx-gold) 8%, var(--lx-gold) 92%, transparent); }
+.lx-light .itin li::before { background: var(--lx-gold); box-shadow: 0 0 0 5px rgb(185 134 47 / 0.15); }
+.lx-light .cf-route__n { background: #fbf6ea; border-color: var(--lx-accent); color: var(--lx-accent); }
+.lx-light .lx-dusk { --color-bone: #fbf4e6; color: #fbf4e6; }
+.lx-light .lx-dusk [class*='text-bone'] { color: rgb(251 244 230 / 0.72); }
+.lx-light .lx-dusk .text-gold-soft { color: #f2d697; }
+.lx-light .lx-dusk .glass-card { background: linear-gradient(145deg, rgba(251, 244, 230, 0.12), rgba(251, 244, 230, 0.03)); border-color: rgba(251, 244, 230, 0.18); color: #fbf4e6; }
+.lx-light .bk-cal__veil p { color: #fbf4e6; }
+.lx-light .bk-alert { color: var(--lx-ink); }

@@ -108,7 +108,7 @@ const figure = FIGURES[idx % FIGURES.length];
     </section>
 
     <figure class="lx-wrap lx-figure">
-      <div class="lx-figure__img" data-mask><span class="lx-follow" data-follow="0.16"><img src={figure} alt={c.alt} loading="lazy" /></span></div>
+      <div class="lx-figure__img" data-lx-unveil><span class="lx-follow" data-follow="0.16"><img src={figure} alt={c.alt} loading="lazy" /></span></div>
       <figcaption class="lx-figure__cap" data-reveal>{p.card}</figcaption>
     </figure>
 
@@ -118,14 +118,14 @@ const figure = FIGURES[idx % FIGURES.length];
           b.type === 'list' ? (
             <div class="lx-block" data-reveal>
               <h3 class="lx-block__t lx-d">{b.title}</h3>
-              <ul class="lx-list">{b.items.map((it) => <li>{it}</li>)}</ul>
+              <ul class="lx-list">{b.items.map((it) => <li data-lx-line>{it}</li>)}</ul>
             </div>
           ) : b.type === 'groups' ? (
             <div class="lx-block">
               {b.title && <h3 class="lx-block__t lx-d" data-reveal>{b.title}</h3>}
               <ol class="lx-groups">
                 {b.items.map((g, i) => (
-                  <li class="lx-group" data-reveal>
+                  <li class="lx-group" data-reveal data-lx-line>
                     <span class="lx-group__n" data-pagefind-ignore>{String(i + 1).padStart(2, '0')}</span>
                     <h4 class="lx-group__t lx-d">{g.t}</h4>
                     <div class="lx-group__b">
@@ -145,7 +145,7 @@ const figure = FIGURES[idx % FIGURES.length];
 
     <!-- 2. Itinerary: words over the photograph; the days themselves live on the Retreats page -->
     <section id="itinerary-note" class="lx-bleed scroll-mt-40">
-      <div class="lx-band">
+      <div class="lx-band" data-lx-unveil>
         <div class="lx-band__img" data-follow="0.16" aria-hidden="true"><img src={photoSrc('tambo-cabin', 2000)} alt="" loading="lazy" /></div>
         <div class="lx-inote">
           <div>
@@ -196,7 +196,7 @@ const figure = FIGURES[idx % FIGURES.length];
       <p class="lx-d mx-auto max-w-4xl text-[length:var(--text-title)] leading-[1.18] text-balance" data-split set:html={CLOSING[lang].replace(/(Amazon|Amazonía)(:?)/, '<em>$1$2</em>')} />
     </section>
     <div class="lx-bleed pb-[clamp(0.6rem,2.2vw,2rem)]">
-      <a href={href(lang, `retreats/${next.slug}`)} class="lx-next" data-portal data-portal-slot data-pagefind-ignore>
+      <a href={href(lang, `retreats/${next.slug}`)} class="lx-next" data-lx-unveil data-portal data-portal-slot data-pagefind-ignore>
         <span class="absolute inset-0 block overflow-hidden" data-portal-frame><span class="lx-follow" data-follow="0.16"><img src={next.img} alt="" loading="lazy" style={`object-position:${next.pos}`} /></span></span>
         <span class="lx-next__b">
           <span><span class="lx-eb mb-5 block text-gold-soft">{c.nextLabel} · {String(((idx + 1) % PACKAGES.length) + 1).padStart(2, '0')}</span><span class="lx-next__t lx-d block">{next[lang].short}</span></span>
@@ -208,6 +208,7 @@ const figure = FIGURES[idx % FIGURES.length];
 </Base>
 
 <script>
+  import '../../../scripts/lux';
   // Highlight the section the visitor is reading in the sticky section bar
   function bindRxNav() {
     const nav = document.querySelector('[data-rx-nav]');

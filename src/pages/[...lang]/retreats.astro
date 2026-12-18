@@ -91,8 +91,8 @@ const c = {
     <section class="lx-wrap lx-index" data-lx-index aria-label={c.gridEyebrow}>
       <ol>
         {PACKAGES.map((p, i) => (
-          <li>
-            <a href={href(lang, `retreats/${p.slug}`)} class="lx-row" data-portal data-portal-slot data-lx-img={p.img} data-lx-pos={p.pos} data-cursor={c.discover}>
+          <li data-reveal style={`--d:${(i % 4) * 0.06}s`}>
+            <a href={href(lang, `retreats/${p.slug}`)} class="lx-row" data-lx-line style={`--d:${(i % 4) * 0.08}s`} data-portal data-portal-slot data-lx-img={p.img} data-lx-pos={p.pos} data-cursor={c.discover}>
               <span class="lx-row__n" data-pagefind-ignore>{String(i + 1).padStart(2, '0')}</span>
               <span class="lx-row__t lx-d">{p[lang].short}</span>
               <span class="lx-row__d">{p[lang].card}</span>
@@ -107,7 +107,7 @@ const c = {
 
     <!-- Itinerary: the days laid like journal pages over a photograph -->
     <section id="itinerary" data-from-zone class="lx-bleed scroll-mt-24">
-      <div class="lx-band">
+      <div class="lx-band" data-lx-unveil>
         <div class="lx-band__img" data-follow="0.16" aria-hidden="true"><img src={photoSrc('tambo-cabin', 2000)} alt="" loading="lazy" /></div>
         <div class="lx-itin">
           <div class="lx-itin__head">
@@ -116,7 +116,7 @@ const c = {
           </div>
           <ol class="lx-paper" data-reveal>
             {itin.map((ph) => (
-              <li class="lx-day">
+              <li class="lx-day" data-lx-line>
                 <p class="lx-day__w">{ph.when}</p>
                 <h3 class="lx-day__t lx-d">{ph.t}</h3>
                 <p class="lx-day__d">{ph.d}</p>
@@ -130,7 +130,7 @@ const c = {
     <!-- Meet the shamans -->
     <section id="shamans" data-from-zone class="lx-wrap lx-sham scroll-mt-24">
       <div class="lx-sham__art" data-reveal>
-        <figure class="lx-arch">
+        <figure class="lx-arch" data-lx-unveil>
           <!-- TODO (owner): replace with a photo of the healers -->
           <img src="/media/stay/maloca-b.webp" alt="" loading="lazy" />
           <figcaption>{c.photoSlot}</figcaption>
@@ -166,7 +166,7 @@ const c = {
       <ul class="lx-pair">
         {INFO_CARDS.map((card, i) => (
           <li data-reveal style={`--d:${i * 0.1}s`}>
-            <a href={href(lang, `retreats/${card.slug}`)} class="lx-card" data-portal data-portal-slot data-cursor={c.discover}>
+            <a href={href(lang, `retreats/${card.slug}`)} class="lx-card" data-lx-unveil data-portal data-portal-slot data-cursor={c.discover}>
               <span class="lx-card__frame" data-portal-frame><span class="lx-follow" data-follow="0.16"><img src={card.img} alt="" loading="lazy" decoding="async" style={`object-position:${card.pos}`} /></span></span>
               <span class="lx-card__b">
                 <span><span class="lx-eb block">{c.infoEyebrow}</span><span class="lx-card__t lx-d block">{card[lang].title}</span></span>
@@ -182,7 +182,7 @@ const c = {
 
     <!-- Closing invitation: the sentence over a photograph -->
     <section class="lx-bleed py-[clamp(0.6rem,2.2vw,2rem)]">
-      <div class="lx-band lx-band--center">
+      <div class="lx-band lx-band--center" data-lx-unveil>
         <div class="lx-band__img" data-follow="0.16" aria-hidden="true"><img src={photoSrc('pavilion-cabin', 2000)} alt="" loading="lazy" /></div>
         <div class="lx-close">
           <div>
@@ -199,6 +199,7 @@ const c = {
 </Base>
 
 <script>
+  import '../../scripts/lux';
   // The way back: a floating medallion of the package the visitor came from (?from=<slug>),
   // shown while they read the Itinerary and Meet the shamans.
   function bindReturn() {
