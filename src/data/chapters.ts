@@ -14,7 +14,6 @@ export const CHAPTERS: Chapter[] = [
   { slug: 'our-story', img: '/media/our-story-team.webp', pos: '50% 38%' },
   { slug: 'accommodation', img: photoSrc('tambo-cabin', 2000), pos: '50% 50%' },
   { slug: 'preparation', img: '/media/pillar-journey.webp', pos: '45% 55%' },
-  { slug: 'the-amazon', img: '/media/pillar-amazon.webp', pos: '40% 50%' },
   { slug: 'safety', img: '/media/pillar-safety.webp', pos: '63% 50%' },
   { slug: 'films' },
   { slug: 'faq' },
@@ -25,8 +24,9 @@ export const CHAPTERS: Chapter[] = [
 /** Slugs that now live as sections of /discover (plus the opening, #location). */
 /** 'the-retreat' and 'ceremonies' were folded in (owner, 2026-12-17): #the-retreat is now on
  * Accommodation and #ceremonies on Expectations, so old links still land in the right place.
- * 'experiences' was folded into Expectations (owner, 2026-12-18): #experiences is its row there. */
-export const SECTION_SLUGS = new Set(['location', 'the-retreat', 'ceremonies', 'experiences', ...CHAPTERS.map((c) => c.slug)]);
+ * 'experiences' was folded into Expectations (owner, 2026-12-18): #experiences is its row there.
+ * 'the-amazon' was folded in too (2026-12-18): #the-amazon is the Climate & seasons row. */
+export const SECTION_SLUGS = new Set(['location', 'the-retreat', 'ceremonies', 'experiences', 'the-amazon', ...CHAPTERS.map((c) => c.slug)]);
 
 /**
  * The river journey that opens /discover: one beat per step, scroll-driven.

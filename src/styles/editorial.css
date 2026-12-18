@@ -98,3 +98,84 @@
   text-transform: uppercase;
   color: var(--color-gold-soft);
 }
+
+/* Climate & seasons inside Expectations (owner, 2026-12-18): four figures set like a
+   field guide, then the year as twelve slim bars (rainy in forest green, drier in gold). */
+.ed-row .clim__lead {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 1.2rem + 1.4vw, 2.5rem);
+  line-height: 1.15;
+  color: var(--color-bone);
+  text-wrap: balance;
+}
+.clim__lead em { font-style: italic; color: var(--color-gold-soft); }
+.clim__grid {
+  margin-top: 2.2rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid rgb(212 162 76 / 0.28);
+}
+.clim__cell {
+  padding: 1.6rem 1.2rem 1.7rem 0;
+  border-bottom: 1px solid rgb(251 244 230 / 0.08);
+}
+.clim__cell:nth-child(2n) { padding-left: 1.4rem; border-left: 1px solid rgb(251 244 230 / 0.08); }
+.clim__k {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+.clim__fig {
+  margin-top: 0.7rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 1.4rem + 1.5vw, 2.9rem);
+  line-height: 1;
+  color: var(--color-gold-soft);
+  font-variant-numeric: lining-nums;
+}
+.clim__v {
+  margin-top: 0.85rem;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: rgb(251 244 230 / 0.66);
+}
+.clim__year { margin-top: 2.4rem; }
+.clim__year ol { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.35rem; }
+.clim__year li {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: rgb(251 244 230 / 0.5);
+}
+.clim__year li span {
+  width: 100%;
+  height: 3.2rem;
+  border-radius: 2px;
+  transform-origin: bottom;
+  transition: transform 1.2s var(--ease-silk) calc(var(--i) * 0.05s);
+}
+.clim__year .is-rain span { background: linear-gradient(180deg, rgb(92 128 104 / 0.85), rgb(32 58 44 / 0.9)); }
+.clim__year .is-dry span { height: 2rem; margin-top: 1.2rem; background: linear-gradient(180deg, rgb(242 214 151 / 0.9), rgb(201 130 43 / 0.75)); }
+.clim__year:not(.is-in) li span { transform: scaleY(0.05); }
+.ed-row .clim__legend {
+  margin-top: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(251 244 230 / 0.55);
+}
+.clim__legend span { width: 0.7rem; height: 0.7rem; border-radius: 1px; }
+.clim__legend span + span, .clim__legend span:nth-of-type(2) { margin-left: 1rem; }
+.clim__legend .is-rain { background: rgb(92 128 104); }
+.clim__legend .is-dry { background: var(--color-gold-soft); }
+@media (prefers-reduced-motion: reduce) {
+  .clim__year li span { transition: none; }
+  .clim__year:not(.is-in) li span { transform: none; }
+}

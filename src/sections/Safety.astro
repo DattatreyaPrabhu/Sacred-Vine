@@ -3,8 +3,10 @@ import ChapterHead from '../components/ChapterHead.astro';
 import SectionHead from '../components/SectionHead.astro';
 import { href } from '../i18n/ui';
 import type { Lang } from '../config';
+import '../styles/safety.css';
 
 const { lang } = Astro.props as { lang: Lang };
+const ROMAN = ['I', 'II', 'III', 'IV'];
 
 const c = {
   en: {
@@ -60,6 +62,8 @@ const c = {
     ],
     disclaimer: 'The information on this page is general guidance, not medical advice. Always speak to your own doctor before making any decision about your health or medication. We make no claims that ayahuasca or plant dietas treat, cure or prevent any condition.',
     cta: 'Ask us a question',
+    important: 'Important',
+    steps: 'Before you travel',
   },
   es: {
     title: 'Seguridad y Evaluación',
@@ -114,6 +118,8 @@ const c = {
     ],
     disclaimer: 'La información de esta página es una orientación general, no un consejo médico. Habla siempre con tu propio médico antes de tomar decisiones sobre tu salud o medicación. No afirmamos que la ayahuasca o las dietas de plantas traten, curen o prevengan ninguna condición.',
     cta: 'Haznos una pregunta',
+    important: 'Importante',
+    steps: 'Antes de viajar',
   },
 }[lang];
 ---
@@ -121,83 +127,85 @@ const c = {
 <article id="safety" class="chapter" data-chapter>
   <ChapterHead slug="safety" lang={lang} scene="garden" seed={7} index="VI" eyebrow={c.eyebrow} title={c.hero} lede={c.lede} />
 
-  <section class="bg-clay/15 py-8">
-    <div class="container-x flex items-start gap-4" role="note">
-      <svg class="mt-0.5 shrink-0 text-gold" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"></path><path d="M12 10v4M12 17.5v.5"></path></svg>
-      <p class="max-w-4xl leading-relaxed text-bone/90">{c.alert}</p>
-    </div>
-  </section>
+  <div class="sf">
+    <!-- The one thing to remember, set as a statement between gold rules -->
+    <section class="sf-vow container-x" role="note">
+      <p class="sf-vow__tag" data-reveal><span class="sf-vow__pulse" aria-hidden="true"></span>{c.important}</p>
+      <p class="sf-vow__text" data-reveal style="--d:.1s">{c.alert.replace(/^(Important|Importante):\s*/, '')}</p>
+      <span class="sf-vow__rule" aria-hidden="true"><i></i></span>
+    </section>
 
-  <section class="py-28 md:py-40">
-    <div class="container-x">
+    <!-- 01 Four steps: stations on a gold line that draws itself -->
+    <section class="sf-part container-x">
       <SectionHead index="01" eyebrow={c.procEyebrow} title={c.procTitle} class="max-w-3xl" />
-      <ol class="mt-16 grid gap-px bg-bone/10 sm:grid-cols-2 lg:grid-cols-4">
+      <ol class="sf-steps" data-reveal>
+        <span class="sf-steps__track" aria-hidden="true"><span></span></span>
         {c.proc.map((p, i) => (
-          <li class="bg-forest-950 py-10 sm:px-8 sm:first:pl-0" data-reveal style={`--d:${i * 0.08}s`}>
-            <p class="font-display text-7xl text-gold/30 italic">{i + 1}</p>
-            <h3 class="mt-4 font-display text-3xl">{p.t}</h3>
-            <p class="mt-4 text-[0.95rem] leading-relaxed text-bone/70">{p.d}</p>
+          <li class="sf-step" style={`--i:${i}`}>
+            <span class="sf-step__node" aria-hidden="true"></span>
+            <span class="sf-step__num" data-pagefind-ignore aria-hidden="true">{ROMAN[i]}</span>
+            <h3 class="sf-step__t">{p.t}</h3>
+            <p class="sf-step__d">{p.d}</p>
           </li>
         ))}
       </ol>
-    </div>
-  </section>
+    </section>
 
-  <section class="bg-ruby-light py-28 text-ink md:py-40">
-    <div class="container-x grid gap-16 lg:grid-cols-12">
-      <div class="lg:col-span-4">
-        <SectionHead index="02" eyebrow={c.medsEyebrow} title={c.medsTitle} tone="dark" />
-        <p class="mt-8 leading-relaxed text-ink/70" data-reveal>{c.medsIntro}</p>
-      </div>
-      <div class="lg:col-span-7 lg:col-start-6">
-        <dl>
+    <!-- 02 Medications: a ledger on light ruby, heading held while the list scrolls -->
+    <section class="sf-ledger bg-ruby-light text-ink">
+      <div class="container-x sf-ledger__grid">
+        <div class="sf-ledger__aside">
+          <SectionHead index="02" eyebrow={c.medsEyebrow} title={c.medsTitle} tone="dark" />
+          <p class="sf-ledger__intro" data-reveal>{c.medsIntro}</p>
+          <p class="sf-ledger__note" data-reveal style="--d:.1s">{c.medsNote}</p>
+        </div>
+        <dl class="sf-ledger__list">
           {c.meds.map((m, i) => (
-            <div class="grid gap-3 border-b border-ink/15 py-7 first:pt-0 md:grid-cols-3" data-reveal style={`--d:${i * 0.04}s`}>
-              <dt class="font-display text-2xl">{m.t}</dt>
-              <dd class="leading-relaxed text-ink/70 md:col-span-2">{m.d}</dd>
+            <div class="sf-ledger__row" data-reveal style={`--d:${(i % 4) * 0.05}s`}>
+              <span class="sf-ledger__n" data-pagefind-ignore aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <dt>{m.t}</dt>
+              <dd>{m.d}</dd>
             </div>
           ))}
         </dl>
-        <p class="mt-10 rounded-2xl border border-clay/40 bg-clay/10 p-6 text-[0.95rem] leading-relaxed text-ink/80" data-reveal>{c.medsNote}</p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="py-28 md:py-40">
-    <div class="container-x grid gap-16 lg:grid-cols-12">
-      <div class="lg:col-span-4">
+    <!-- 03 Conditions: set as large lines, no boxes -->
+    <section class="sf-part container-x sf-cond">
+      <div class="sf-cond__head">
         <SectionHead index="03" eyebrow={c.condEyebrow} title={c.condTitle} />
-        <p class="mt-8 leading-relaxed text-bone/70" data-reveal>{c.condIntro}</p>
+        <p class="sf-cond__intro" data-reveal>{c.condIntro}</p>
       </div>
-      <div class="lg:col-span-7 lg:col-start-6">
-        <ul>
-          {c.cond.map((x, i) => (
-            <li class="flex gap-5 border-b border-bone/10 py-6 first:pt-0" data-reveal style={`--d:${i * 0.04}s`}>
-              <span data-pagefind-ignore class="index-num pt-1 text-gold">0{i + 1}</span>
-              <span class="font-display text-2xl leading-snug">{x}</span>
-            </li>
-          ))}
-        </ul>
-        <p class="mt-10 leading-relaxed text-bone/70" data-reveal>{c.condNote}</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="border-t border-bone/10 py-28 md:py-40">
-    <div class="container-x grid gap-16 lg:grid-cols-12">
-      <SectionHead index="04" eyebrow={c.siteEyebrow} title={c.siteTitle} class="lg:col-span-4" />
-      <ul class="grid gap-x-10 sm:grid-cols-2 lg:col-span-7 lg:col-start-6">
-        {c.site.map((s) => (
-          <li class="flex gap-4 border-b border-bone/10 py-6 leading-relaxed text-bone/80" data-reveal>
-            <svg class="mt-1 shrink-0 text-gold" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="m3 8.5 3 3 7-7"></path></svg>
-            {s}
-          </li>
+      <ul class="sf-cond__list">
+        {c.cond.map((x, i) => (
+          <li data-reveal style={`--d:${(i % 4) * 0.05}s`}><span class="sf-cond__dash" aria-hidden="true"></span>{x}</li>
         ))}
       </ul>
-    </div>
-    <div class="container-x mt-20 flex flex-col gap-8 border-t border-bone/10 pt-10 md:flex-row md:items-center md:justify-between">
-      <p class="max-w-3xl text-sm leading-relaxed text-bone/55">{c.disclaimer}</p>
-      <a href={href(lang, 'contact')} class="btn btn-ghost shrink-0" data-magnetic><span>{c.cta}</span></a>
-    </div>
-  </section>
+      <p class="sf-cond__note" data-reveal>{c.condNote}</p>
+    </section>
+
+    <!-- 04 Care through the night: the maloca after dark -->
+    <section class="sf-night">
+      <div class="sf-night__media" data-parallax="0.18" aria-hidden="true">
+        <img src="/media/stay/maloca-a.webp" srcset="/media/stay/maloca-a-800.webp 800w, /media/stay/maloca-a.webp 1344w" sizes="100vw" alt="" loading="lazy" decoding="async" />
+      </div>
+      <div class="sf-night__shade" aria-hidden="true"></div>
+      <div class="container-x sf-night__grid">
+        <SectionHead index="04" eyebrow={c.siteEyebrow} title={c.siteTitle} class="sf-night__head" />
+        <ul class="sf-night__list">
+          {c.site.map((x, i) => (
+            <li data-reveal style={`--d:${(i % 2) * 0.08}s`}><span class="sf-night__mark" aria-hidden="true"></span>{x}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Close -->
+    <section class="sf-close container-x">
+      <span class="sf-vow__rule" aria-hidden="true"><i></i></span>
+      <p class="sf-close__text" data-reveal>{c.disclaimer}</p>
+      <a href={href(lang, 'contact')} class="btn btn-ghost" data-magnetic data-reveal style="--d:.1s"><span>{c.cta}</span></a>
+    </section>
+  </div>
 </article>

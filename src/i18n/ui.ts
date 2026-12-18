@@ -11,7 +11,6 @@ export const nav = [
   { slug: 'our-story', en: 'Our Story', es: 'Nuestra Historia' },
   { slug: 'accommodation', en: 'Accommodation', es: 'Alojamiento' },
   { slug: 'preparation', en: 'Preparation & Expectations', es: 'Preparación y Expectativas' },
-  { slug: 'the-amazon', en: 'The Amazon', es: 'La Amazonía' },
   { slug: 'safety', en: 'Safety & Screening', es: 'Seguridad y Evaluación' },
   { slug: 'films', en: 'Films', es: 'Películas' },
   { slug: 'faq', en: 'FAQ', es: 'Preguntas' },

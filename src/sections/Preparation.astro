@@ -35,6 +35,12 @@ const c = {
         '<em>Rest &amp; solitude.</em> Unscheduled hours in your room, your hammock and your own thoughts. Nothing here is rushed.',
       ] },
       { t: 'Accommodation and facilities', p: ['Accommodation is shared or private, depending on the booking. You will find out about sleeping arrangements and bedding, bathroom and shower facilities, meal and dining arrangements and drinking water, as well as electricity and charging facilities, internet and mobile reception, where available.'] },
+      { id: 'the-amazon', t: 'Climate & seasons', lead: 'Warm, humid and <em>alive</em> all year', climate: [
+        { k: 'Temperature', fig: '25–33 °C', v: 'Usually around 25–33 °C by day, with cooler nights' },
+        { k: 'Humidity', fig: 'High', v: 'High year-round. Light, breathable clothing is essential' },
+        { k: 'Rainy season', fig: 'Nov – Apr', v: 'Roughly November to April: heavy showers, high rivers, lush forest' },
+        { k: 'Drier season', fig: 'May – Oct', v: 'Roughly May to October: more sun, lower rivers, sandy beaches' },
+      ], months: ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'], rain: 'Rainy', dry: 'Drier', p: [] },
       { id: 'ceremonies', t: 'Ceremony', p: ['Ceremonies are held with <em>icaros</em>, <em>mapacho</em> and <em>flower baths</em>.'] },
       { t: 'What actually happens', p: ['In the afternoon there is a light, early meal and rest; no food is eaten for several hours before ceremony. At dusk, guests gather in the maloca, where each person has a mattress, blanket, bucket and tissues, and facilitators review intentions and safety. The maestro and maestra open the space with icaros and mapacho smoke, and the medicine is served individually, in doses adjusted for each guest. Effects usually last four to six hours; purging (vomiting) is common and considered part of the cleansing, and facilitators remain present and available throughout. The ceremony is closed with song, and guests rest in the maloca or are accompanied back to their room. In the morning there is a gentle breakfast and an integration circle to share, listen and make sense of the night.'] },
       { t: 'The plant dieta', p: ['A dieta is the heart of Amazonian plant medicine. You drink a preparation of one master plant, chosen by the maestro or maestra, while following a strict, bland diet with no salt, sugar, oil or spices, and spending much of your time in quiet solitude in your room. Dietas are closed in ceremony and followed by a period of continued restrictions at home. Each stage is explained before you begin, and you are free to ask questions or stop at any time.'] },
@@ -66,6 +72,12 @@ const c = {
         '<em>Descanso y soledad.</em> Horas libres en tu habitación, tu hamaca y tus propios pensamientos. Aquí nada se apresura.',
       ] },
       { t: 'Alojamiento e instalaciones', p: ['El alojamiento es compartido o privado, según la reserva. Conocerás las camas y la ropa de cama, los baños y duchas, las comidas y el comedor y el agua potable, así como la electricidad y la carga de dispositivos, el internet y la señal móvil, donde estén disponibles.'] },
+      { id: 'the-amazon', t: 'Clima y estaciones', lead: 'Cálido, húmedo y <em>vivo</em> todo el año', climate: [
+        { k: 'Temperatura', fig: '25–33 °C', v: 'Normalmente entre 25 y 33 °C de día, con noches más frescas' },
+        { k: 'Humedad', fig: 'Alta', v: 'Alta todo el año. La ropa ligera y transpirable es esencial' },
+        { k: 'Temporada de lluvias', fig: 'Nov – Abr', v: 'Aproximadamente de noviembre a abril: lluvias intensas, ríos altos, bosque exuberante' },
+        { k: 'Temporada seca', fig: 'May – Oct', v: 'Aproximadamente de mayo a octubre: más sol, ríos bajos, playas de arena' },
+      ], months: ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'], rain: 'Lluvias', dry: 'Seca', p: [] },
       { id: 'ceremonies', t: 'Ceremonia', p: ['Las ceremonias se acompañan de <em>ícaros</em>, <em>mapacho</em> y <em>baños de flores</em>.'] },
       { t: 'Lo que realmente sucede', p: ['Por la tarde hay una comida ligera y temprana, y descanso; no se come durante varias horas antes de la ceremonia. Al atardecer, los huéspedes se reúnen en la maloca, donde cada persona tiene colchoneta, manta, balde y pañuelos, y los facilitadores repasan intenciones y seguridad. El maestro y la maestra abren el espacio con ícaros y humo de mapacho, y la medicina se sirve de forma individual, con dosis ajustadas a cada persona. Los efectos suelen durar entre cuatro y seis horas; la purga (vómito) es común y se considera parte de la limpieza, y los facilitadores permanecen presentes y disponibles en todo momento. La ceremonia se cierra con cantos, y los huéspedes descansan en la maloca o son acompañados de vuelta a su habitación. Por la mañana hay un desayuno suave y un círculo de integración para compartir, escuchar y dar sentido a la noche.'] },
       { t: 'La dieta de plantas', p: ['La dieta es el corazón de la medicina de plantas amazónica. Bebes una preparación de una planta maestra, elegida por el maestro o la maestra, mientras sigues una alimentación estricta y sencilla, sin sal, azúcar, aceite ni especias, y pasas gran parte del tiempo en silencio y soledad en tu habitación. Las dietas se cierran en ceremonia y van seguidas de un periodo de restricciones en casa. Cada etapa se explica antes de empezar, y eres libre de preguntar o detenerte en cualquier momento.'] },
@@ -78,7 +90,10 @@ const cta = {
   es: { title: 'Cuando estés listo, primero te <em>escucharemos.</em>', text: 'Cada estadía comienza con una postulación y una conversación personal con nuestro equipo.' },
 }[lang];
 
-type Row = { id?: string; t: string; p: string[]; note?: string };
+type Clim = { k: string; fig: string; v: string };
+type Row = { id?: string; t: string; p: string[]; note?: string; lead?: string; climate?: Clim[]; months?: string[]; rain?: string; dry?: string };
+/** Rainy season, roughly November to April (month index 0 = January). */
+const RAINY = new Set([10, 11, 0, 1, 2, 3]);
 ---
 <article id="preparation" class="chapter" data-chapter>
   <ChapterHead slug="preparation" lang={lang} scene="dawn" seed={11} src="/media/pillar-journey.webp" alt={c.heroAlt} index="✦" title={c.hero} />
@@ -97,6 +112,26 @@ type Row = { id?: string; t: string; p: string[]; note?: string };
                 {r.t && <h3>{r.t}</h3>}
                 {r.p.map((x) => <p set:html={x} />)}
                 {r.note && <p class="ed-plain">{r.note}</p>}
+                {r.climate && (
+                  <div class="clim">
+                    <p class="clim__lead" set:html={r.lead} />
+                    <dl class="clim__grid">
+                      {r.climate.map((x, i) => (
+                        <div class="clim__cell" data-reveal style={`--d:${i * 0.08}s`}>
+                          <dt class="clim__k">{x.k}</dt>
+                          <dd class="clim__fig">{x.fig}</dd>
+                          <dd class="clim__v">{x.v}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <div class="clim__year" data-reveal style="--d:.2s" aria-hidden="true">
+                      <ol>
+                        {r.months!.map((m, i) => <li class:list={[RAINY.has(i) ? 'is-rain' : 'is-dry']} style={`--i:${i}`}><span></span>{m}</li>)}
+                      </ol>
+                      <p class="clim__legend"><span class="is-rain"></span>{r.rain}<span class="is-dry"></span>{r.dry}</p>
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>
