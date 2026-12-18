@@ -136,7 +136,7 @@ html[data-page='discover'] .chapter :is(.chead, .sf-night) [data-split] em {
   background-image: linear-gradient(100deg, #f7d891 0%, #d9a548 30%, #f3d48a 50%, #c4842f 75%, #ecc571 100%);
 }
 html[data-page='discover'] .chapter .bg-ruby-light :is(h1, h2, h3, [data-split]) em {
-  background-image: linear-gradient(100deg, #6e1424 0%, #a8273a 30%, #b8662a 55%, #c9822b 75%, #6e1424 100%);
+  background-image: linear-gradient(100deg, #7a4a14 0%, #b9782a 35%, #94601d 55%, #c38d3d 80%, #7a4a14 100%);
 }
 /* the dark button keeps its light words */
 html[data-page='discover'] .chapter .btn-dark { --color-bone: #fbf4e6; color: #fbf4e6; }

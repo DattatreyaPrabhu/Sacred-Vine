@@ -23,7 +23,7 @@
   --color-bone: #fbf4e6; /* warm ivory */
   --color-sand: #f4e6c6; /* sunlit ivory */
   --color-parchment: #e9d3a3;
-  --color-ruby-light: #eec3c6; /* light ruby: highlight sections */
+  --color-ruby-light: #e9d8b1; /* highlight sections: warm golden sand (owner, 2026-12-18: no more pink; was #eec3c6) */
   --color-ruby-blush: #e3a9ae;
   --color-ruby: #9b1c31;
   --color-ruby-deep: #6e1424;
@@ -133,7 +133,7 @@
   .bg-ruby-light h2 em,
   .bg-ruby-light h3 em,
   .bg-ruby-light [data-split] em {
-    background-image: linear-gradient(100deg, #6e1424 0%, #a8273a 30%, #b8662a 55%, #c9822b 75%, #6e1424 100%);
+    background-image: linear-gradient(100deg, #7a4a14 0%, #b9782a 35%, #94601d 55%, #c38d3d 80%, #7a4a14 100%);
     background-size: 220% 100%;
     filter: none;
   }
@@ -400,11 +400,11 @@ main > section.bg-sand {
     radial-gradient(110% 55% at 50% 0%, rgba(242, 214, 151, 0.55), transparent 62%),
     radial-gradient(60% 40% at 100% 100%, rgba(212, 162, 76, 0.16), transparent 70%);
 }
-/* Light ruby sections: blush light from above, a deeper ruby glow below */
+/* Highlight sections (was light ruby): warm light from above, a deeper amber glow below */
 main > section.bg-ruby-light {
   background-image:
-    radial-gradient(110% 55% at 50% 0%, rgba(255, 232, 222, 0.6), transparent 62%),
-    radial-gradient(60% 45% at 100% 100%, rgba(155, 28, 49, 0.2), transparent 70%),
+    radial-gradient(110% 55% at 50% 0%, rgba(255, 246, 226, 0.6), transparent 62%),
+    radial-gradient(60% 45% at 100% 100%, rgba(160, 104, 38, 0.18), transparent 70%),
     radial-gradient(50% 40% at 0% 90%, rgba(212, 162, 76, 0.14), transparent 70%);
 }
 /* Feathered seam where a dark section meets ivory */
