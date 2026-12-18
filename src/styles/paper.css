@@ -1,0 +1,153 @@
+/*
+ * Ivory paper for the Discover chapters (owner, 2026-12-18): the same colours as the
+ * Retreats Editorial Index (lux.css). A colour layer only: no layout, motion, film,
+ * photo or wording changes. Kept as they were: the river journey, every chapter header
+ * photo (ChapterHead) with its shade, the Accommodation main-hall film and its dark frame,
+ * the light ruby CTA bands, and every photo/film placeholder tile.
+ * Scope: html[data-page='discover'] .chapter (imported by discover.astro only).
+ */
+html[data-page='discover'] .chapter {
+  --lx-paper: #f7efe0;
+  --lx-paper-2: #f1e5cc;
+  --lx-ink: #2a2418;
+  --lx-soft: #5f5543;
+  --lx-rule: #d3c29c;
+  --lx-accent: #9c5f1d;
+  --lx-gold: #b9862f;
+  --color-bone: #2a2418;
+  background: var(--lx-paper);
+  color: var(--lx-ink);
+}
+html[data-page='discover'] .chapter ::selection { background: #ecd7a6; color: #2a2418; }
+
+/* Light text kept wherever words sit on a photo or film */
+html[data-page='discover'] .chapter :is(.chead, .sx-film, .sf-night, [data-photo-band]) {
+  --color-bone: #fbf4e6;
+  color: #fbf4e6;
+}
+
+/* Grounds become paper */
+html[data-page='discover'] .chapter :is(.ed, .sx, .sf) { background: var(--lx-paper); }
+
+/* Type: headings ink, italic accents in the brown-gold of the Retreats page */
+html[data-page='discover'] .chapter > section :is(h2, h3),
+html[data-page='discover'] .chapter :is(.ed, .sx-intro, .sx-space, .sf-vow, .sf-part, .sf-ledger, .sf-close) :is(h2, h3) { color: var(--lx-ink); }
+html[data-page='discover'] .chapter :is(.text-gold, .text-gold-soft, .index-num) { color: var(--lx-accent); }
+html[data-page='discover'] .chapter .eyebrow { color: inherit; }
+html[data-page='discover'] .chapter [data-split] em {
+  background-image: linear-gradient(100deg, #8a5418 0%, #c9822b 35%, #a8691f 55%, #d4a24c 80%, #8a5418 100%);
+  filter: none;
+}
+html[data-page='discover'] .chapter :is(.chead, .sx-film, .sf-night) :is(.text-gold, .text-gold-soft) { color: var(--color-gold-soft); }
+html[data-page='discover'] .chapter :is(.chead, .sf-night) [data-split] em {
+  background-image: linear-gradient(100deg, #f7d891 0%, #d9a548 30%, #f3d48a 50%, #c4842f 75%, #ecc571 100%);
+}
+html[data-page='discover'] .chapter [class*='text-bone'] { color: var(--lx-soft); }
+html[data-page='discover'] .chapter :is(.chead, .sx-film, .sf-night) [class*='text-bone'] { color: rgb(251 244 230 / 0.72); }
+html[data-page='discover'] .chapter .prose-lux { color: var(--lx-soft); }
+html[data-page='discover'] .chapter .btn-ghost { border-color: rgb(42 36 24 / 0.45); color: var(--lx-ink); }
+
+/* Our Story */
+html[data-page='discover'] #our-story .guide-line { color: var(--lx-ink); }
+html[data-page='discover'] #our-story .guide-line em { color: var(--lx-accent); }
+
+/* Accommodation (the film and its frame stay dark) */
+html[data-page='discover'] .sx-intro__text { color: var(--lx-soft); }
+html[data-page='discover'] .sx-spec { border-top-color: var(--lx-rule); }
+html[data-page='discover'] .sx-spec li { border-bottom-color: var(--lx-rule); color: var(--lx-ink); }
+html[data-page='discover'] .sx-spec__n { color: var(--lx-accent); }
+html[data-page='discover'] .sx-space__num { -webkit-text-stroke-color: rgb(156 95 29 / 0.55); }
+html[data-page='discover'] .sx-space__name { color: var(--lx-ink); }
+html[data-page='discover'] .sx-space__rule { background: linear-gradient(to right, var(--lx-rule), transparent); }
+html[data-page='discover'] .sx-space--flip .sx-space__rule { background: linear-gradient(to left, var(--lx-rule), transparent); }
+html[data-page='discover'] .sx-shot__frame { background: var(--lx-paper-2); box-shadow: 0 40px 80px -46px rgb(92 60 34 / 0.55); }
+html[data-page='discover'] .sx-shot figcaption, html[data-page='discover'] .sx-shot__cap { color: var(--lx-soft); }
+
+/* Preparation & Expectations */
+html[data-page='discover'] .ed-part + .ed-part,
+html[data-page='discover'] .ed-row { border-top-color: var(--lx-rule); }
+html[data-page='discover'] :is(.ed-text, .ed-row p, .ed-note) { color: var(--lx-soft); }
+html[data-page='discover'] :is(.ed-text, .ed-row p) em { color: var(--lx-accent); }
+html[data-page='discover'] .ed .text-gold, html[data-page='discover'] .ed-row h3,
+html[data-page='discover'] .ed-row h4, html[data-page='discover'] .ed-label { color: var(--lx-accent); }
+html[data-page='discover'] .ed-note { border-left-color: var(--lx-gold); }
+html[data-page='discover'] .ed-link { color: var(--lx-accent); border-bottom-color: rgb(156 95 29 / 0.4); }
+html[data-page='discover'] .ed-link:hover { color: var(--lx-ink); border-color: var(--lx-accent); }
+html[data-page='discover'] .clim__lead { color: var(--lx-ink); }
+html[data-page='discover'] :is(.clim__lead em, .clim__fig, .clim__k) { color: var(--lx-accent); }
+html[data-page='discover'] .clim { border-top-color: var(--lx-rule); }
+html[data-page='discover'] .clim__cell { border-bottom-color: var(--lx-rule); border-left-color: var(--lx-rule); }
+html[data-page='discover'] .clim__cell p, html[data-page='discover'] .clim__d { color: var(--lx-soft); }
+html[data-page='discover'] :is(.clim__year, .clim__legend) { color: #7a6e58; }
+html[data-page='discover'] .clim__year .is-rain span { background: linear-gradient(180deg, #7d9a83, #4f6b56); }
+html[data-page='discover'] .clim__year .is-dry span { background: linear-gradient(180deg, #e3bd6c, #b9862f); }
+html[data-page='discover'] .clim__legend .is-rain { background: #6a8770; }
+html[data-page='discover'] .clim__legend .is-dry { background: #d4a24c; }
+
+/* Safety & Screening (owner: match everything, the ledger and the night photo too) */
+html[data-page='discover'] .sf-vow__tag { color: var(--lx-accent); }
+html[data-page='discover'] .sf-vow__pulse, html[data-page='discover'] .sf-vow__rule i { background: var(--lx-gold); }
+html[data-page='discover'] .sf-vow__text { color: var(--lx-ink); }
+html[data-page='discover'] .sf-vow__rule::before { background: linear-gradient(90deg, transparent, var(--lx-gold)); }
+html[data-page='discover'] .sf-vow__rule::after { background: linear-gradient(90deg, var(--lx-gold), transparent); }
+html[data-page='discover'] .sf-steps__track { background: var(--lx-rule); }
+html[data-page='discover'] .sf-step__node { background: var(--lx-paper); border-color: var(--lx-gold); box-shadow: 0 0 0 0.35rem var(--lx-paper), 0 0 1rem rgb(185 134 47 / 0.3); }
+html[data-page='discover'] .sf-step__num { -webkit-text-stroke-color: rgb(156 95 29 / 0.55); }
+html[data-page='discover'] .sf-step__t { color: var(--lx-ink); }
+html[data-page='discover'] .sf-step__d, html[data-page='discover'] .sf-cond__intro { color: var(--lx-soft); }
+html[data-page='discover'] .sf-ledger { background: var(--lx-paper-2); color: var(--lx-ink); }
+html[data-page='discover'] .sf-ledger__list { border-top-color: var(--lx-rule); }
+html[data-page='discover'] .sf-ledger__row { border-bottom-color: var(--lx-rule); }
+html[data-page='discover'] .sf-ledger__row::after { background: var(--lx-accent); }
+html[data-page='discover'] :is(.sf-ledger__n, .sf-ledger__note) { color: var(--lx-accent); border-color: var(--lx-accent); }
+html[data-page='discover'] .sf-ledger__note { color: var(--lx-soft); }
+html[data-page='discover'] .sf-cond__list li { border-bottom-color: var(--lx-rule); color: var(--lx-ink); }
+html[data-page='discover'] .sf-cond__dash { background: var(--lx-gold); }
+html[data-page='discover'] .sf-cond__note { border-left-color: var(--lx-gold); color: var(--lx-soft); }
+html[data-page='discover'] .sf-close__text { color: #7a6e58; }
+/* the night photo: same photo, the warm moss shading of the Retreats photo bands */
+html[data-page='discover'] .sf-night__media img { filter: saturate(0.9) brightness(0.78) sepia(0.12); }
+html[data-page='discover'] .sf-night__shade {
+  background:
+    linear-gradient(90deg, rgb(36 51 40 / 0.9) 0%, rgb(36 51 40 / 0.72) 45%, rgb(36 51 40 / 0.35) 100%),
+    linear-gradient(180deg, var(--lx-paper) 0%, transparent 14%, transparent 86%, var(--lx-paper) 100%);
+}
+html[data-page='discover'] .sf-night__list li { border-bottom-color: rgb(251 244 230 / 0.18); color: rgb(251 244 230 / 0.9); }
+
+/* FAQ, Films, Gallery, Contact (Tailwind utilities) */
+html[data-page='discover'] .chapter :is(.border-bone\/10, .border-bone\/15, .border-bone\/20) { border-color: var(--lx-rule); }
+html[data-page='discover'] .chapter .bg-bone\/40 { background-color: var(--lx-rule); }
+html[data-page='discover'] #faq details { border-color: var(--lx-rule); }
+html[data-page='discover'] #faq .bg-gold { background-color: var(--lx-accent); }
+html[data-page='discover'] #contact .bg-forest-900\/60 { background: #fbf6ea; border-color: var(--lx-rule); box-shadow: 0 30px 60px -40px rgb(92 60 34 / 0.35); }
+html[data-page='discover'] #contact .input { border-bottom-color: var(--lx-rule); color: var(--lx-ink); }
+html[data-page='discover'] #contact select.input option { background: #fbf6ea; color: var(--lx-ink); }
+html[data-page='discover'] #gallery [data-filter] { border-color: var(--lx-rule); color: var(--lx-soft); }
+html[data-page='discover'] #gallery [data-filter][aria-pressed='true'] { background: var(--lx-ink); border-color: var(--lx-ink); color: var(--lx-paper); }
+/* words and play buttons that sit on a film or photo tile stay light */
+html[data-page='discover'] :is(#films, #gallery) :is(a, button) :is(.absolute, [class*='backdrop-blur']) { --color-bone: #fbf4e6; }
+html[data-page='discover'] :is(#films, #gallery) :is(a, button) .absolute :is(h3, p, span) { color: #fbf4e6; }
+
+/* every italic accent in a heading on paper: the brown-gold of the Retreats page */
+html[data-page='discover'] .chapter :is(h1, h2, h3, .lede) em {
+  background-image: linear-gradient(100deg, #8a5418 0%, #c9822b 35%, #a8691f 55%, #d4a24c 80%, #8a5418 100%);
+  filter: none;
+}
+html[data-page='discover'] .chapter :is(.chead, .sx-film, .sf-night) :is(h1, h2, h3, .lede) em,
+html[data-page='discover'] .chapter :is(.chead, .sf-night) [data-split] em {
+  background-image: linear-gradient(100deg, #f7d891 0%, #d9a548 30%, #f3d48a 50%, #c4842f 75%, #ecc571 100%);
+}
+html[data-page='discover'] .chapter .bg-ruby-light :is(h1, h2, h3, [data-split]) em {
+  background-image: linear-gradient(100deg, #6e1424 0%, #a8273a 30%, #b8662a 55%, #c9822b 75%, #6e1424 100%);
+}
+/* the dark button keeps its light words */
+html[data-page='discover'] .chapter .btn-dark { --color-bone: #fbf4e6; color: #fbf4e6; }
+html[data-page='discover'] .chapter .sf-ledger :is(h2, h3, [data-split]) em {
+  background-image: linear-gradient(100deg, #8a5418 0%, #c9822b 35%, #a8691f 55%, #d4a24c 80%, #8a5418 100%);
+}
+/* chapter dots stay visible over ivory and over the films */
+html[data-page='discover'] .rail__dot { border-color: rgb(185 134 47 / 0.85); }
+/* section eyebrows (SectionHead) in the accent brown, as on the Retreats page */
+html[data-page='discover'] .chapter :is([class*='text-gold-soft\/'], [class*='text-gold\/']) { color: var(--lx-accent); }
+html[data-page='discover'] .chapter :is(.chead, .sx-film, .sf-night) :is([class*='text-gold-soft\/'], [class*='text-gold\/']) { color: rgb(242 214 151 / 0.85); }
+html[data-page='discover'] .chapter .from-gold { --tw-gradient-from: var(--lx-gold); }
