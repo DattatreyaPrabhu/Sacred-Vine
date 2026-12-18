@@ -161,11 +161,15 @@ function setup() {
         root.classList.contains('is-voyaging') ||
         root.classList.contains('is-portaling') ||
         !!document.querySelector('.voy, .portal, .sunrise');
-      let since = performance.now();
+      // count only time the page is actually on screen and running (each frame counts for at most 0.1 s)
+      let shown = 0;
+      let last = performance.now();
       let raf = 0;
       const tick = (now: number) => {
-        if (covered()) since = now;
-        if (now - since >= hold) return waiting.forEach((t) => t.play());
+        const dt = Math.min(now - last, 100);
+        last = now;
+        shown = covered() || document.hidden ? 0 : shown + dt;
+        if (shown >= hold) return waiting.forEach((t) => t.play());
         raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
