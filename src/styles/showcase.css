@@ -20,7 +20,7 @@
   position: relative;
   height: 100svh;
   min-height: 34rem;
-  background: #1f2b22;
+  background: #070b08;
 }
 .sx-film__frame {
   position: absolute;
@@ -44,7 +44,7 @@
 .sx-film__dip {
   position: absolute;
   inset: 0;
-  background: #2a2118;
+  background: #0c0905;
   opacity: 0;
   pointer-events: none;
 }

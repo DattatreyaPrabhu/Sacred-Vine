@@ -89,9 +89,9 @@ const c = {
     <!-- Framed hero: the photograph with the title over it (owner, 2026-12-18: Editorial Index) -->
     <section class="lx-bleed">
       <div class="lx-hero">
-        <div class="lx-hero__img" data-hero-media>
+        <div class="lx-hero__img"><span class="lx-follow" data-follow="0.18">
           <img src={photoSrc('tambo-clearing', 2000)} srcset={photoSrcset('tambo-clearing')} sizes="100vw" alt="" style="object-position:50% 55%" fetchpriority="high" />
-        </div>
+        </span></div>
         <div class="lx-hero__t">
           <div>
             <p class="lx-eb mb-5" data-hero-fade>{c.eyebrow} · Sinchicuy, {lang === 'es' ? 'Perú' : 'Peru'}</p>
@@ -129,7 +129,7 @@ const c = {
     <!-- Itinerary: the days laid like journal pages over a photograph -->
     <section id="itinerary" data-from-zone class="lx-bleed scroll-mt-24">
       <div class="lx-band">
-        <div class="lx-band__img" data-parallax="0.12" aria-hidden="true"><img src={photoSrc('tambo-cabin', 2000)} alt="" loading="lazy" /></div>
+        <div class="lx-band__img" data-follow="0.16" aria-hidden="true"><img src={photoSrc('tambo-cabin', 2000)} alt="" loading="lazy" /></div>
         <div class="lx-itin">
           <div class="lx-itin__head">
             <p class="lx-eb text-gold-soft" data-reveal>{c.itinEyebrow}</p>
@@ -189,7 +189,7 @@ const c = {
         {INFO_CARDS.map((card, i) => (
           <li data-reveal style={`--d:${i * 0.1}s`}>
             <a href={href(lang, `retreats/${card.slug}`)} class="lx-card" data-portal data-portal-slot data-cursor={c.discover}>
-              <span data-portal-frame><img src={card.img} alt="" loading="lazy" decoding="async" style={`object-position:${card.pos}`} /></span>
+              <span class="lx-card__frame" data-portal-frame><span class="lx-follow" data-follow="0.16"><img src={card.img} alt="" loading="lazy" decoding="async" style={`object-position:${card.pos}`} /></span></span>
               <span class="lx-card__b">
                 <span><span class="lx-eb block">{c.infoEyebrow}</span><span class="lx-card__t lx-d block">{card[lang].title}</span></span>
                 <span class="lx-card__go">{c.discover} →</span>
@@ -205,10 +205,10 @@ const c = {
     <!-- Closing invitation: the sentence over a photograph -->
     <section class="lx-bleed py-[clamp(0.6rem,2.2vw,2rem)]">
       <div class="lx-band lx-band--center">
-        <div class="lx-band__img" data-parallax="0.12" aria-hidden="true"><img src={photoSrc('pavilion-cabin', 2000)} alt="" loading="lazy" /></div>
+        <div class="lx-band__img" data-follow="0.16" aria-hidden="true"><img src={photoSrc('pavilion-cabin', 2000)} alt="" loading="lazy" /></div>
         <div class="lx-close">
           <div>
-            <p class="lx-d" data-split set:html={CLOSING[lang].replace(/(Amazon|Amazonía)/, '<em>$1</em>')} />
+            <p class="lx-d" data-split set:html={CLOSING[lang].replace(/(Amazon|Amazonía)(:?)/, '<em>$1$2</em>')} />
             <div class="mt-12 flex flex-wrap justify-center gap-3" data-reveal>
               <a href={href(lang, 'book')} class="lx-btn lx-btn--gold" data-magnetic><span>{c.book}</span></a>
               <a href={href(lang, 'contact')} class="lx-btn lx-btn--light" data-magnetic><span>{c.ask}</span></a>

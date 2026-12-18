@@ -84,7 +84,7 @@ const figure = FIGURES[idx % FIGURES.length];
     <!-- Framed hero: the image the index row's portal opened onto, the title over it -->
     <section class="lx-bleed">
       <div class="lx-hero">
-        <div class="lx-hero__img" data-hero-media><img src={wide} alt="" style={`object-position:${pkg.pos}`} fetchpriority="high" /></div>
+        <div class="lx-hero__img"><span class="lx-follow" data-follow="0.18"><img src={wide} alt="" style={`object-position:${pkg.pos}`} fetchpriority="high" /></span></div>
         <div class="lx-hero__t">
           <div>
             <p class="lx-eb mb-5" data-hero-fade>{c.pkgLabel} {String(idx + 1).padStart(2, '0')}</p>
@@ -111,7 +111,7 @@ const figure = FIGURES[idx % FIGURES.length];
     </section>
 
     <figure class="lx-wrap lx-figure">
-      <div class="lx-figure__img" data-mask><div class="h-full" data-parallax="0.1"><img src={figure} alt={c.alt} loading="lazy" /></div></div>
+      <div class="lx-figure__img" data-mask><span class="lx-follow" data-follow="0.16"><img src={figure} alt={c.alt} loading="lazy" /></span></div>
       <figcaption class="lx-figure__cap" data-reveal>{p.card}</figcaption>
     </figure>
 
@@ -149,7 +149,7 @@ const figure = FIGURES[idx % FIGURES.length];
     <!-- 2. Itinerary: words over the photograph; the days themselves live on the Retreats page -->
     <section id="itinerary-note" class="lx-bleed scroll-mt-40">
       <div class="lx-band">
-        <div class="lx-band__img" data-parallax="0.12" aria-hidden="true"><img src={photoSrc('tambo-cabin', 2000)} alt="" loading="lazy" /></div>
+        <div class="lx-band__img" data-follow="0.16" aria-hidden="true"><img src={photoSrc('tambo-cabin', 2000)} alt="" loading="lazy" /></div>
         <div class="lx-inote">
           <div>
             <p class="lx-eb text-gold-soft" data-reveal>02 · {c.itinEyebrow}</p>
@@ -196,11 +196,11 @@ const figure = FIGURES[idx % FIGURES.length];
 
     <!-- Closing invitation, then the next package as a whole photograph -->
     <section class="lx-wrap border-t border-[var(--lx-rule)] py-[clamp(4.5rem,9vw,8rem)] text-center">
-      <p class="lx-d mx-auto max-w-4xl text-[length:var(--text-title)] leading-[1.18] text-balance" data-split set:html={CLOSING[lang].replace(/(Amazon|Amazonía)/, '<em>$1</em>')} />
+      <p class="lx-d mx-auto max-w-4xl text-[length:var(--text-title)] leading-[1.18] text-balance" data-split set:html={CLOSING[lang].replace(/(Amazon|Amazonía)(:?)/, '<em>$1$2</em>')} />
     </section>
     <div class="lx-bleed pb-[clamp(0.6rem,2.2vw,2rem)]">
       <a href={href(lang, `retreats/${next.slug}`)} class="lx-next" data-portal data-portal-slot data-pagefind-ignore>
-        <span class="absolute inset-0 block" data-portal-frame><img src={next.img} alt="" loading="lazy" style={`object-position:${next.pos}`} /></span>
+        <span class="absolute inset-0 block overflow-hidden" data-portal-frame><span class="lx-follow" data-follow="0.16"><img src={next.img} alt="" loading="lazy" style={`object-position:${next.pos}`} /></span></span>
         <span class="lx-next__b">
           <span><span class="lx-eb mb-5 block text-gold-soft">{c.nextLabel} · {String(((idx + 1) % PACKAGES.length) + 1).padStart(2, '0')}</span><span class="lx-next__t lx-d block">{next[lang].short}</span></span>
           <span class="lx-eb hidden max-w-xs leading-loose md:block">{next[lang].tagline}</span>
